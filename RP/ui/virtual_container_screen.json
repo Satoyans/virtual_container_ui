@@ -1,44 +1,60 @@
 {
   "namespace": "virtual_container",
+  "vc_vanilla_root_panel@common.root_panel": {
+    "size": "$container_root_size",
+    "layer": 1,
+    "$container_title|default": "<UNDEF>",
+    "property_bag": {
+      "#ct": "$container_title"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:jucf')",
+        "target_property_name": "#ej"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+        "target_property_name": "#ei"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not (#ej or #ei))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      { "common_panel@common.common_panel": {} },
+      {
+        "container_panel": {
+          "type": "panel",
+          "layer": 5,
+          "controls": [
+            { "panel_top_half@virtual_container.panel_top_half": {} },
+            { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {} },
+            { "hotbar_grid@common.hotbar_grid_template": {} },
+            { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
+            { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } }
+          ]
+        }
+      },
+      { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+      { "gamepad_cursor@common.gamepad_cursor_button": {} }
+    ]
+  },
   "desktop_panel": {
     "modifications": [
       {
         "array_name": "controls",
         "operation": "insert_front",
         "value": [
-          {
-            "vc_ui_diag@vc_ui.diag_panel": {}
-          },
-          {
-            "vc_ui_overlay@vc_ui.debug_banner": {
-              "property_bag": {
-                "#ct": "$container_title"
-              },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "binding_condition": "always",
-                  "source_property_name": "(#ct = 'vc_ui:test')",
-                  "target_property_name": "#visible"
-                }
-              ]
-            }
-          },
-          {
-            "vc_ui_jucf_root@vc_ui.jucf_vc_root": {
-              "property_bag": {
-                "#ct": "$container_title"
-              },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "binding_condition": "always",
-                  "source_property_name": "((#ct = 'vc_ui:jucf') or (#ct = 'vc_ui:jucf:inv'))",
-                  "target_property_name": "#visible"
-                }
-              ]
-            }
-          }
+          { "vc_ui_diag@vc_ui.diag_panel": {} },
+          { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
+          { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} }
         ]
       },
       {
@@ -50,41 +66,7 @@
         "array_name": "controls",
         "operation": "insert_back",
         "value": [
-          {
-            "root_panel@common.root_panel": {
-              "size": "$container_root_size",
-              "layer": 1,
-              "property_bag": {
-                "#ct": "$container_title"
-              },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "binding_condition": "always",
-                  "source_property_name": "(not ((#ct = 'vc_ui:jucf') or (#ct = 'vc_ui:jucf:inv')))",
-                  "target_property_name": "#visible"
-                }
-              ],
-              "controls": [
-                { "common_panel@common.common_panel": {} },
-                {
-                  "container_panel": {
-                    "type": "panel",
-                    "layer": 5,
-                    "controls": [
-                      { "panel_top_half@virtual_container.panel_top_half": {} },
-                      { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {} },
-                      { "hotbar_grid@common.hotbar_grid_template": {} },
-                      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
-                      { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } }
-                    ]
-                  }
-                },
-                { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
-                { "gamepad_cursor@common.gamepad_cursor_button": {} }
-              ]
-            }
-          }
+          { "root_panel@virtual_container.vc_vanilla_root_panel": {} }
         ]
       }
     ]

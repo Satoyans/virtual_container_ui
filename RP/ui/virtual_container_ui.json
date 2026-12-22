@@ -31,13 +31,28 @@
     ]
   },
 
+  "debug_banner_bound@vc_ui.debug_banner": {
+    "$container_title|default": "<UNDEF>",
+    "property_bag": {
+      "#ct": "$container_title"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:test')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
   "diag_panel": {
     "type": "panel",
     "layer": 100,
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "offset": [4, 4],
-    "size": [264, 140],
+    "size": [214, 134],
     "$container_title|default": "<UNDEF>",
     "controls": [
       {
@@ -57,16 +72,16 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [4, 4],
-          "size": [256, 132],
+          "size": [206, 126],
           "layer": 1,
           "controls": [
             {
               "row_title": {
                 "type": "label",
-                "text": ";[VC_UI DIAG] desktop_panel",
+                "text": ";[VC_UI DIAG v6] desktop_panel",
                 "color": [0.4, 1.0, 0.6],
-                "font_scale_factor": 0.7,
-                "size": [256, 10],
+                "font_scale_factor": 0.62,
+                "size": [206, 9],
                 "shadow": true
               }
             },
@@ -74,15 +89,15 @@
               "row_ct": {
                 "type": "stack_panel",
                 "orientation": "horizontal",
-                "size": [256, 10],
+                "size": [206, 9],
                 "controls": [
                   {
                     "k": {
                       "type": "label",
                       "text": ";$ct=",
                       "color": [0.7, 0.85, 1.0],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
+                      "font_scale_factor": 0.62,
+                      "size": ["default", 9],
                       "shadow": true
                     }
                   },
@@ -91,8 +106,8 @@
                       "type": "label",
                       "text": "$container_title",
                       "color": [1.0, 1.0, 1.0],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
+                      "font_scale_factor": 0.62,
+                      "size": ["default", 9],
                       "shadow": true
                     }
                   }
@@ -100,53 +115,46 @@
               }
             },
             {
-              "row_ign": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": [256, 10],
-                "controls": [
+              "row_v_or": {
+                "type": "label",
+                "text": "#text",
+                "color": [0.65, 1.0, 0.85],
+                "font_scale_factor": 0.62,
+                "size": [206, 9],
+                "shadow": true,
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
                   {
-                    "k": {
-                      "type": "label",
-                      "text": ";ign:",
-                      "color": [0.7, 0.85, 1.0],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
-                      "shadow": true
-                    }
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf')",
+                    "target_property_name": "#ej"
                   },
                   {
-                    "m_test": {
-                      "type": "label",
-                      "text": ";test",
-                      "color": [0.4, 1.0, 0.6],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
-                      "shadow": true,
-                      "ignored": "(not ($container_title = 'vc_ui:test'))"
-                    }
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "target_property_name": "#ei"
                   },
                   {
-                    "m_jucf": {
-                      "type": "label",
-                      "text": ";jucf",
-                      "color": [1.0, 0.9, 0.4],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
-                      "shadow": true,
-                      "ignored": "(not ($container_title = 'vc_ui:jucf'))"
-                    }
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ej or #ei)",
+                    "target_property_name": "#or"
                   },
                   {
-                    "m_inv": {
-                      "type": "label",
-                      "text": ";inv",
-                      "color": [1.0, 0.65, 0.4],
-                      "font_scale_factor": 0.7,
-                      "size": ["default", 10],
-                      "shadow": true,
-                      "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))"
-                    }
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(not (#ej or #ei))",
+                    "target_property_name": "#nor"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(';v_or=' + #or + ' ;not=' + #nor)",
+                    "target_property_name": "#text"
                   }
                 ]
               }
@@ -156,8 +164,8 @@
                 "type": "label",
                 "text": "#text",
                 "color": [0.9, 0.9, 1.0],
-                "font_scale_factor": 0.7,
-                "size": [256, 10],
+                "font_scale_factor": 0.62,
+                "size": [206, 9],
                 "shadow": true,
                 "property_bag": {
                   "#ct": "$container_title"
@@ -177,8 +185,8 @@
                 "type": "label",
                 "text": "#text",
                 "color": [1.0, 0.9, 0.5],
-                "font_scale_factor": 0.7,
-                "size": [256, 10],
+                "font_scale_factor": 0.62,
+                "size": [206, 9],
                 "shadow": true,
                 "property_bag": {
                   "#ct": "$container_title"
@@ -212,9 +220,50 @@
               }
             },
             {
+              "row_vis_test": {
+                "type": "panel",
+                "size": [206, 9],
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf')",
+                    "target_property_name": "#ej"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "target_property_name": "#ei"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ej or #ei)",
+                    "target_property_name": "#visible"
+                  }
+                ],
+                "controls": [
+                  {
+                    "lbl": {
+                      "type": "label",
+                      "text": ";panel_vis=OK",
+                      "color": [0.4, 1.0, 0.4],
+                      "font_scale_factor": 0.62,
+                      "size": [206, 9],
+                      "shadow": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
               "diag_vc_slot0_grid": {
                 "type": "grid",
-                "size": [256, 76],
+                "size": [206, 66],
                 "collection_name": "virtual_container_items",
                 "grid_dimensions": [1, 1],
                 "maximum_grid_items": 1,
@@ -230,15 +279,15 @@
   "diag_vc_slot0_cell": {
     "type": "stack_panel",
     "orientation": "vertical",
-    "size": [256, 76],
+    "size": [206, 66],
     "controls": [
       {
         "row_vc0_h": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [0.85, 0.95, 0.85],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -261,9 +310,9 @@
         "row_p20": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [0.6, 0.95, 1.0],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -292,9 +341,9 @@
         "row_vis": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [0.7, 1.0, 0.7],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -335,9 +384,9 @@
         "row_sx": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -384,9 +433,9 @@
         "row_sy": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -433,9 +482,9 @@
         "row_ox": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -482,9 +531,9 @@
         "row_oy": {
           "type": "label",
           "text": "#text",
-          "size": [256, 10],
+          "size": [206, 9],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
+          "font_scale_factor": 0.62,
           "shadow": true,
           "bindings": [
             {
@@ -531,7 +580,32 @@
   },
 
   "jucf_vc_root@vc_ui.jucf_root": {
-    "$jucf_collection_name": "virtual_container_items"
+    "$jucf_collection_name": "virtual_container_items",
+    "$container_title|default": "<UNDEF>",
+    "layer": 20,
+    "property_bag": {
+      "#ct": "$container_title"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:jucf')",
+        "target_property_name": "#ej"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+        "target_property_name": "#ei"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ej or #ei)",
+        "target_property_name": "#visible"
+      }
+    ]
   },
 
   "jucf_root": {
@@ -656,6 +730,7 @@
               "inventory_spacer": {
                 "type": "panel",
                 "size": [1, 4],
+                "$container_title|default": "<UNDEF>",
                 "property_bag": {
                   "#ct": "$container_title"
                 },
@@ -673,6 +748,7 @@
               "player_inventory_wrapper": {
                 "type": "panel",
                 "size": [320, 96],
+                "$container_title|default": "<UNDEF>",
                 "property_bag": {
                   "#ct": "$container_title"
                 },
