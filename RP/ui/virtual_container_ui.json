@@ -1,0 +1,34 @@
+{
+  "namespace": "vc_ui",
+  "debug_banner": {
+    "type": "panel",
+    "layer": 50,
+    "anchor_from": "top_middle",
+    "anchor_to": "top_middle",
+    "offset": [0, 8],
+    "size": [220, 22],
+    "visible": "(not (($container_title - 'vc_ui:') = $container_title))",
+    "controls": [
+      {
+        "bg": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [0.08, 0.1, 0.14],
+          "alpha": 0.85,
+          "size": ["100%", "100%"]
+        }
+      },
+      {
+        "label": {
+          "type": "label",
+          "text": "VirtualContainer JSON UI Hook Active",
+          "color": [0.4, 1.0, 0.6],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "shadow": true,
+          "layer": 1
+        }
+      }
+    ]
+  }
+}
