@@ -32,6 +32,84 @@
     ]
   },
 
+  "vc_hook_badge": {
+    "type": "panel",
+    "layer": 100,
+    "anchor_from": "top_right",
+    "anchor_to": "top_right",
+    "offset": [-6, 6],
+    "size": [210, 32],
+    "controls": [
+      {
+        "bg": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [0.06, 0.16, 0.08],
+          "alpha": 0.88,
+          "size": ["100%", "100%"],
+          "layer": 0
+        }
+      },
+      {
+        "stack": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [4, 4],
+          "size": ["100% - 8px", "100% - 8px"],
+          "layer": 1,
+          "controls": [
+            {
+              "title": {
+                "type": "label",
+                "text": ";[VC_SCREEN desktop_panel HOOK OK]",
+                "color": [0.4, 1.0, 0.6],
+                "font_scale_factor": 0.72,
+                "size": ["100%", 10],
+                "shadow": true
+              }
+            },
+            {
+              "inner_grid": {
+                "type": "grid",
+                "size": ["100%", 10],
+                "collection_name": "container_items",
+                "grid_dimensions": [1, 1],
+                "maximum_grid_items": 1,
+                "grid_item_template": "vc_ui.vc_hook_slot0"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "vc_hook_slot0": {
+    "type": "label",
+    "text": "#text",
+    "size": ["100%", 10],
+    "color": [1.0, 1.0, 0.7],
+    "font_scale_factor": 0.72,
+    "shadow": true,
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "container_items",
+        "binding_condition": "always"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';inner_ci=' + #h)",
+        "target_property_name": "#text"
+      }
+    ]
+  },
+
   "diag_mini": {
     "type": "stack_panel",
     "orientation": "vertical",
@@ -39,7 +117,7 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "offset": [-140, -90],
-    "size": [220, "100%c"],
+    "size": [220, 22],
     "$screen_content|default": "<UNDEF>",
     "$container_title|default": "<UNDEF>",
     "controls": [
@@ -54,7 +132,7 @@
                 "type": "label",
                 "text": ";$inv_sc=",
                 "color": [0.4, 1.0, 0.9],
-                "font_scale_factor": 0.75,
+                "font_scale_factor": 0.72,
                 "shadow": true
               }
             },
@@ -63,7 +141,7 @@
                 "type": "label",
                 "text": "$screen_content",
                 "color": [1.0, 1.0, 0.6],
-                "font_scale_factor": 0.75,
+                "font_scale_factor": 0.72,
                 "shadow": true
               }
             }
@@ -81,7 +159,7 @@
                 "type": "label",
                 "text": ";$inv_ct=",
                 "color": [0.7, 0.85, 1.0],
-                "font_scale_factor": 0.75,
+                "font_scale_factor": 0.72,
                 "shadow": true
               }
             },
@@ -90,12 +168,46 @@
                 "type": "label",
                 "text": "$container_title",
                 "color": [1.0, 1.0, 1.0],
-                "font_scale_factor": 0.75,
+                "font_scale_factor": 0.72,
                 "shadow": true
               }
             }
           ]
         }
+      }
+    ]
+  },
+
+  "diag_collection_probe": {
+    "type": "grid",
+    "$probe_collection|default": "container_items",
+    "size": ["100%", 10],
+    "collection_name": "$probe_collection",
+    "grid_dimensions": [1, 1],
+    "maximum_grid_items": 1,
+    "grid_item_template": "vc_ui.diag_collection_probe_cell"
+  },
+
+  "diag_collection_probe_cell": {
+    "type": "label",
+    "text": "#text",
+    "size": ["100%", 10],
+    "color": [0.85, 0.95, 1.0],
+    "font_scale_factor": 0.7,
+    "shadow": true,
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "$probe_collection",
+        "binding_condition": "always"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + $probe_collection + '=' + #h)",
+        "target_property_name": "#text"
       }
     ]
   },
@@ -106,7 +218,7 @@
     "anchor_from": "top_left",
     "anchor_to": "top_left",
     "offset": [4, 4],
-    "size": [260, "100%c + 8px"],
+    "size": [280, 172],
     "$diag_panel_name|default": "unknown",
     "$screen_content|default": "<UNDEF>",
     "$container_title|default": "<UNDEF>",
@@ -128,7 +240,7 @@
           "anchor_from": "top_left",
           "anchor_to": "top_left",
           "offset": [4, 4],
-          "size": ["100% - 8px", "100%c"],
+          "size": ["100% - 8px", "100% - 8px"],
           "layer": 1,
           "controls": [
             {
@@ -142,7 +254,7 @@
                       "type": "label",
                       "text": ";[VC_UI DIAG] panel=",
                       "color": [0.4, 1.0, 0.6],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   },
@@ -151,7 +263,7 @@
                       "type": "label",
                       "text": "$diag_panel_name",
                       "color": [1.0, 1.0, 0.6],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   }
@@ -169,7 +281,7 @@
                       "type": "label",
                       "text": ";$sc=",
                       "color": [0.4, 1.0, 0.9],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   },
@@ -178,7 +290,7 @@
                       "type": "label",
                       "text": "$screen_content",
                       "color": [1.0, 1.0, 0.6],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   }
@@ -196,7 +308,7 @@
                       "type": "label",
                       "text": ";$ct=",
                       "color": [0.7, 0.85, 1.0],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   },
@@ -205,7 +317,7 @@
                       "type": "label",
                       "text": "$container_title",
                       "color": [1.0, 1.0, 1.0],
-                      "font_scale_factor": 0.75,
+                      "font_scale_factor": 0.7,
                       "shadow": true
                     }
                   }
@@ -213,9 +325,59 @@
               }
             },
             {
+              "probe_header": {
+                "type": "label",
+                "text": ";--- collection probes ---",
+                "color": [0.6, 0.7, 0.8],
+                "font_scale_factor": 0.68,
+                "size": ["100%", 9],
+                "shadow": true
+              }
+            },
+            {
+              "probe_container_items@vc_ui.diag_collection_probe": {
+                "$probe_collection": "container_items"
+              }
+            },
+            {
+              "probe_virtual_container_items@vc_ui.diag_collection_probe": {
+                "$probe_collection": "virtual_container_items"
+              }
+            },
+            {
+              "probe_virtual_items@vc_ui.diag_collection_probe": {
+                "$probe_collection": "virtual_items"
+              }
+            },
+            {
+              "probe_virtual_container@vc_ui.diag_collection_probe": {
+                "$probe_collection": "virtual_container"
+              }
+            },
+            {
+              "probe_generic_container_items@vc_ui.diag_collection_probe": {
+                "$probe_collection": "generic_container_items"
+              }
+            },
+            {
+              "probe_chest_items@vc_ui.diag_collection_probe": {
+                "$probe_collection": "chest_items"
+              }
+            },
+            {
+              "parse_header": {
+                "type": "label",
+                "text": ";--- container_items parse ---",
+                "color": [0.6, 0.7, 0.8],
+                "font_scale_factor": 0.68,
+                "size": ["100%", 9],
+                "shadow": true
+              }
+            },
+            {
               "diag_slot0_grid": {
                 "type": "grid",
-                "size": ["100%", "100%c"],
+                "size": ["100%", 60],
                 "collection_name": "container_items",
                 "grid_dimensions": [1, 1],
                 "maximum_grid_items": 1,
@@ -231,40 +393,15 @@
   "diag_slot0_cell": {
     "type": "stack_panel",
     "orientation": "vertical",
-    "size": ["100%", "100%c"],
+    "size": ["100%", 60],
     "controls": [
-      {
-        "row_h": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [0.95, 0.8, 1.0],
-          "font_scale_factor": 0.75,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';#h=' + #h)",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      },
       {
         "row_p20": {
           "type": "label",
           "text": "#text",
           "size": ["100%", 10],
           "color": [0.6, 0.95, 1.0],
-          "font_scale_factor": 0.75,
+          "font_scale_factor": 0.7,
           "shadow": true,
           "bindings": [
             {
@@ -295,7 +432,7 @@
           "text": "#text",
           "size": ["100%", 10],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.75,
+          "font_scale_factor": 0.7,
           "shadow": true,
           "bindings": [
             {
@@ -314,7 +451,25 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(';sx=' + (((';' + ('%.8s' * #p)) - (';' + ('%.4s' * #p))) * 1.0))",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
+              "target_property_name": "#sx"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#sx * 1.0)",
+              "target_property_name": "#sxn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';sx=' + #sx + ' ;n=' + #sxn)",
               "target_property_name": "#text"
             }
           ]
@@ -326,7 +481,7 @@
           "text": "#text",
           "size": ["100%", 10],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.75,
+          "font_scale_factor": 0.7,
           "shadow": true,
           "bindings": [
             {
@@ -345,7 +500,25 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(';sy=' + (((';' + ('%.12s' * #p)) - (';' + ('%.8s' * #p))) * 1.0))",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
+              "target_property_name": "#sy"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#sy * 1.0)",
+              "target_property_name": "#syn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';sy=' + #sy + ' ;n=' + #syn)",
               "target_property_name": "#text"
             }
           ]
@@ -357,7 +530,7 @@
           "text": "#text",
           "size": ["100%", 10],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.75,
+          "font_scale_factor": 0.7,
           "shadow": true,
           "bindings": [
             {
@@ -376,7 +549,25 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(';ox=' + (((';' + ('%.16s' * #p)) - (';' + ('%.12s' * #p))) * 1.0))",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
+              "target_property_name": "#ox"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#ox * 1.0)",
+              "target_property_name": "#oxn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';ox=' + #ox + ' ;n=' + #oxn)",
               "target_property_name": "#text"
             }
           ]
@@ -388,7 +579,7 @@
           "text": "#text",
           "size": ["100%", 10],
           "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.75,
+          "font_scale_factor": 0.7,
           "shadow": true,
           "bindings": [
             {
@@ -407,7 +598,25 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(';oy=' + (((';' + ('%.20s' * #p)) - (';' + ('%.16s' * #p))) * 1.0))",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
+              "target_property_name": "#oy"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#oy * 1.0)",
+              "target_property_name": "#oyn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';oy=' + #oy + ' ;n=' + #oyn)",
               "target_property_name": "#text"
             }
           ]
@@ -632,31 +841,61 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "((';' + ('%.2s' * #p)) = ';vc')",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #ps) = ';vc')",
         "target_property_name": "#visible"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(((';' + ('%.8s' * #p)) - (';' + ('%.4s' * #p))) * 1.0)",
+        "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
+        "target_property_name": "#sx"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sx * 1.0)",
         "target_property_name": "#size_binding_x"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(((';' + ('%.12s' * #p)) - (';' + ('%.8s' * #p))) * 1.0)",
+        "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
+        "target_property_name": "#sy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sy * 1.0)",
         "target_property_name": "#size_binding_y"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(((';' + ('%.16s' * #p)) - (';' + ('%.12s' * #p))) * 1.0)",
+        "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
+        "target_property_name": "#ox"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#ox * 1.0)",
         "target_property_name": "#anchored_offset_value_x"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(((';' + ('%.20s' * #p)) - (';' + ('%.16s' * #p))) * 1.0)",
+        "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
+        "target_property_name": "#oy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#oy * 1.0)",
         "target_property_name": "#anchored_offset_value_y"
       }
     ],
@@ -697,7 +936,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(not (((';' + ('%.4s' * #p)) - (';' + ('%.3s' * #p))) = '1'))",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(not ((('%.5s' * #ps) - ('%.4s' * #ps)) = '1'))",
         "target_property_name": "#visible"
       }
     ]
@@ -749,7 +994,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "((';' + #p) - (';' + ('%.20s' * #p)))",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#ps - ('%.21s' * #ps))",
         "target_property_name": "#hover_text"
       }
     ]
