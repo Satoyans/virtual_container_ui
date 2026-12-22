@@ -8,11 +8,14 @@ import {
   system,
   world,
 } from "@minecraft/server";
+import { JucfContainer, registerJucfContainerEvents } from "./vc_ui/jucfContainer";
 
 const VC_TITLE_PREFIX = "vc_ui:";
 const DEFAULT_CONTAINER_SIZE = 27;
 const MIN_CONTAINER_SIZE = 1;
 const MAX_CONTAINER_SIZE = 54;
+
+registerJucfContainerEvents();
 
 function clampContainerSize(value: number): number {
   const truncated = Math.trunc(value);
@@ -77,6 +80,110 @@ function openSampleVirtualContainer(player: Player, requestedSize = DEFAULT_CONT
   }
 }
 
+function openJucfDemo(player: Player, showInventory = false): void {
+  const ui = new JucfContainer({
+    size: 27,
+    titleSuffix: "Demo",
+    showInventory,
+  });
+
+  const starPositions: Array<{ x: number; y: number; label: string }> = [
+    { x: 151, y: 81, label: "中央" },
+    { x: 80, y: 36, label: "左上寄り" },
+    { x: 222, y: 36, label: "右上寄り" },
+    { x: 151, y: 120, label: "下中央" },
+  ];
+  let starStep = 0;
+  let goldExpanded = true;
+
+  ui.setElement(0, {
+    itemId: "minecraft:diamond",
+    x: 12,
+    y: 12,
+    width: 18,
+    height: 18,
+    name: "§b左上テスト (12, 12)",
+    lore: ["§7標準枠 18x18"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§b[jucf] 左上ダイヤ (12, 12) をクリック");
+    },
+  });
+
+  ui.setElement(1, {
+    itemId: "minecraft:emerald",
+    x: 290,
+    y: 12,
+    width: 18,
+    height: 18,
+    name: "§a右上テスト (290, 12)",
+    lore: ["§7標準枠 18x18"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§a[jucf] 右上エメラルド (290, 12) をクリック");
+    },
+  });
+
+  ui.setElement(2, {
+    itemId: "minecraft:nether_star",
+    x: starPositions[0].x,
+    y: starPositions[0].y,
+    width: 18,
+    height: 18,
+    name: "§eクリックで移動",
+    lore: ["§7画面を開いたまま座標を変更します"],
+    onClick: ({ player: p, ui: target }) => {
+      starStep = (starStep + 1) % starPositions.length;
+      const next = starPositions[starStep];
+      target.moveElement(2, next.x, next.y);
+      p.sendMessage(`§e[jucf] 移動: ${next.label} (${next.x}, ${next.y})`);
+    },
+  });
+
+  ui.setElement(3, {
+    itemId: "minecraft:gold_ingot",
+    x: 40,
+    y: 110,
+    width: 36,
+    height: 36,
+    name: "§6サイズ切替 (36x36 / 18x18)",
+    lore: ["§7クリックで枠と表示サイズを切り替えます"],
+    onClick: ({ player: p, ui: target }) => {
+      goldExpanded = !goldExpanded;
+      const nextSize = goldExpanded ? 36 : 18;
+      target.resizeElement(3, nextSize, nextSize);
+      p.sendMessage(`§6[jucf] 金インゴットのサイズ変更: ${nextSize}x${nextSize}`);
+    },
+  });
+
+  ui.setElement(4, {
+    itemId: "minecraft:amethyst_shard",
+    x: 230,
+    y: 120,
+    width: 18,
+    height: 18,
+    hideFrame: true,
+    name: "§d枠非表示テスト",
+    lore: ["§7hideFrame: true"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§d[jucf] 枠非表示アメジスト (230, 120) をクリック");
+    },
+  });
+
+  ui.setElement(5, {
+    itemId: "minecraft:iron_sword",
+    x: 140,
+    y: 145,
+    width: 18,
+    height: 18,
+    name: "§fレアリティ / アイテム種別確認",
+    lore: ["§7ヘッダ除去のテスト用"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§f[jucf] 鉄の剣 (140, 145) をクリック");
+    },
+  });
+
+  ui.open(player);
+}
+
 system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
@@ -113,6 +220,42 @@ system.beforeEvents.startup.subscribe((event) => {
       };
     }
   );
+
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:jucf",
+      description: "アイテム名座標指定（vc_ui:jucf）のデモ画面を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+      optionalParameters: [
+        {
+          name: "with_inv",
+          type: CustomCommandParamType.Boolean,
+        },
+      ],
+    },
+    (origin, withInv?: boolean) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "このコマンドはプレイヤーのみ実行できます。",
+        };
+      }
+
+      const showInventory = withInv === true;
+      system.run(() => {
+        if (entity.isValid) {
+          openJucfDemo(entity, showInventory);
+        }
+      });
+
+      return {
+        status: CustomCommandStatus.Success,
+        message: `vc_ui:jucf${showInventory ? ":inv" : ""} デモ画面を開きます。`,
+      };
+    }
+  );
 });
 
 world.afterEvents.itemUse.subscribe((event) => {
@@ -124,6 +267,9 @@ world.afterEvents.itemUse.subscribe((event) => {
 
 world.afterEvents.virtualContainerItemChange.subscribe((event) => {
   if (!event.container.title.startsWith(VC_TITLE_PREFIX)) {
+    return;
+  }
+  if (event.container.title.startsWith("vc_ui:jucf")) {
     return;
   }
 
@@ -139,6 +285,9 @@ world.afterEvents.virtualContainerItemChange.subscribe((event) => {
 
 world.afterEvents.virtualContainerClose.subscribe((event) => {
   if (!event.container.title.startsWith(VC_TITLE_PREFIX)) {
+    return;
+  }
+  if (event.container.title.startsWith("vc_ui:jucf")) {
     return;
   }
 

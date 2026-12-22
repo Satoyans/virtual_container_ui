@@ -1,0 +1,162 @@
+import { ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
+import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_PREFIX, encodeJucfItemName, hasJucfHeader, } from "./layoutCodec";
+const activeContainers = new Map();
+let eventsRegistered = false;
+function buildItemStack(slot, element) {
+    const item = new ItemStack(element.itemId, element.amount ?? 1);
+    item.nameTag = encodeJucfItemName(element.name, {
+        x: element.x,
+        y: element.y,
+        width: element.width ?? DEFAULT_SLOT_WIDTH,
+        height: element.height ?? DEFAULT_SLOT_HEIGHT,
+        hideFrame: element.hideFrame ?? false,
+    }, slot);
+    if (element.lore && element.lore.length > 0) {
+        item.setLore(element.lore);
+    }
+    return item;
+}
+function purgeJucfItemsFromPlayer(player) {
+    if (!player.isValid) {
+        return;
+    }
+    const inv = player.getComponent("minecraft:inventory")?.container;
+    if (!inv) {
+        return;
+    }
+    for (let i = 0; i < inv.size; i++) {
+        const item = inv.getItem(i);
+        if (item && hasJucfHeader(item.nameTag)) {
+            inv.setItem(i, undefined);
+        }
+    }
+}
+export function registerJucfContainerEvents() {
+    if (eventsRegistered) {
+        return;
+    }
+    eventsRegistered = true;
+    world.afterEvents.virtualContainerItemChange.subscribe((event) => {
+        const ui = activeContainers.get(event.container);
+        if (!ui) {
+            return;
+        }
+        const element = ui.getElement(event.slot);
+        if (!element) {
+            return;
+        }
+        const preventTake = element.preventTake ?? true;
+        const isTakenOrSwapped = event.beforeItemStack !== undefined;
+        if (preventTake && isTakenOrSwapped) {
+            ui.refreshSlot(event.slot);
+            system.run(() => {
+                purgeJucfItemsFromPlayer(event.player);
+                ui.refreshSlot(event.slot);
+            });
+        }
+        if (element.onClick && event.player.isValid) {
+            element.onClick({
+                player: event.player,
+                slot: event.slot,
+                ui,
+                element,
+            });
+        }
+    });
+    world.afterEvents.virtualContainerClose.subscribe((event) => {
+        const ui = activeContainers.get(event.container);
+        if (!ui) {
+            return;
+        }
+        if (event.player.isValid) {
+            purgeJucfItemsFromPlayer(event.player);
+        }
+        if (event.container.getViewers().length === 0) {
+            activeContainers.delete(event.container);
+        }
+    });
+}
+export class JucfContainer {
+    container;
+    size;
+    elements = new Map();
+    constructor(options) {
+        this.size = Math.max(1, Math.min(54, Math.trunc(options.size)));
+        const prefix = options.showInventory ? JUCF_PRESET_INV_PREFIX : JUCF_PRESET_PREFIX;
+        const title = options.titleSuffix ? `${prefix}:${options.titleSuffix}` : prefix;
+        this.container = world.virtualContainerManager.create({
+            size: this.size,
+            title,
+        });
+    }
+    getElement(slot) {
+        return this.elements.get(slot);
+    }
+    setElement(slot, element) {
+        if (slot < 0 || slot >= this.size) {
+            return this;
+        }
+        this.elements.set(slot, { ...element });
+        this.container.setItem(slot, buildItemStack(slot, element));
+        return this;
+    }
+    refreshSlot(slot) {
+        const element = this.elements.get(slot);
+        if (!element) {
+            return this;
+        }
+        this.container.setItem(slot, buildItemStack(slot, element));
+        return this;
+    }
+    moveElement(slot, x, y) {
+        const element = this.elements.get(slot);
+        if (!element) {
+            return this;
+        }
+        element.x = x;
+        element.y = y;
+        this.container.setItem(slot, buildItemStack(slot, element));
+        return this;
+    }
+    resizeElement(slot, width, height) {
+        const element = this.elements.get(slot);
+        if (!element) {
+            return this;
+        }
+        element.width = width;
+        element.height = height;
+        this.container.setItem(slot, buildItemStack(slot, element));
+        return this;
+    }
+    clearElement(slot) {
+        if (slot < 0 || slot >= this.size) {
+            return this;
+        }
+        this.elements.delete(slot);
+        this.container.setItem(slot, undefined);
+        return this;
+    }
+    open(player) {
+        activeContainers.set(this.container, this);
+        try {
+            this.container.open(player);
+        }
+        catch (error) {
+            if (this.container.getViewers().length === 0) {
+                activeContainers.delete(this.container);
+            }
+            const reason = error instanceof VirtualContainerOpenError
+                ? error.reason
+                : error instanceof Error
+                    ? error.message
+                    : String(error);
+            console.warn(`[vc_ui] JucfContainer の表示に失敗しました: ${reason}`);
+            if (player.isValid) {
+                player.sendMessage(`§c[vc_ui] コンテナを開けませんでした: ${reason}`);
+            }
+        }
+    }
+    close(player) {
+        return this.container.close(player);
+    }
+}
