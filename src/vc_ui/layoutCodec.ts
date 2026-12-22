@@ -2,6 +2,7 @@ export const JUCF_HEADER_MARKER = "vc";
 export const JUCF_HEADER_BYTES = 20;
 export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
+export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
 
 export const DEFAULT_SLOT_WIDTH = 18;
 export const DEFAULT_SLOT_HEIGHT = 18;

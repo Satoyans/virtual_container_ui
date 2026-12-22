@@ -23,7 +23,25 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(not (#ej or #ei))",
+        "source_property_name": "(#ct = 'vc_ui:jucf:pan')",
+        "target_property_name": "#ep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ej or #ei)",
+        "target_property_name": "#eji"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#eji or #ep)",
+        "target_property_name": "#any"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #any)",
         "target_property_name": "#visible"
       }
     ],
@@ -53,7 +71,8 @@
         "operation": "insert_front",
         "value": [
           { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
-          { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} }
+          { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} },
+          { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} }
         ]
       },
       {

@@ -234,6 +234,206 @@ function openJucfDemo(player: Player, showInventory = false): void {
   ui.open(player);
 }
 
+function openJucfPanDemo(player: Player): void {
+  const ui = new JucfContainer({
+    size: 27,
+    preset: "pan",
+  });
+
+  const starPositions: Array<{ x: number; y: number; label: string }> = [
+    { x: 140, y: 96, label: "左上(NW)" },
+    { x: 470, y: 96, label: "右上(NE)" },
+    { x: 470, y: 260, label: "右下(SE)" },
+    { x: 140, y: 260, label: "左下(SW)" },
+  ];
+  let starStep = 0;
+  let nwCount = 0;
+  let neCount = 0;
+  let swCount = 0;
+  let seCount = 0;
+
+  // 左上 (NW)
+  ui.setElement(0, {
+    itemId: "minecraft:diamond",
+    x: 16,
+    y: 16,
+    width: 18,
+    height: 18,
+    name: "§bNW ダイヤ (16, 16)",
+    lore: ["§7初期表示域のアイテム"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§b[pan] NW ダイヤ (16, 16) をクリック");
+    },
+  });
+
+  ui.setTextElement(1, {
+    x: 54,
+    y: 16,
+    width: 150,
+    height: 22,
+    hideFrame: false,
+    name: "§eNW カウントボタン (0)",
+    onClick: ({ player: p, ui: target }) => {
+      nwCount += 1;
+      target.updateElement(1, { name: `§eNW カウントボタン (${nwCount})` });
+      p.sendMessage(`§e[pan] NW ボタン (${nwCount})`);
+    },
+  });
+
+  ui.setTextElement(2, {
+    x: 16,
+    y: 48,
+    width: 250,
+    height: 14,
+    hideFrame: true,
+    name: "§7空白部分をドラッグして 640x360 全体を移動",
+    onClick: ({ player: p }) => {
+      p.sendMessage("§7[pan] NW 案内テキストをクリック");
+    },
+  });
+
+  ui.setElement(3, {
+    itemId: "minecraft:nether_star",
+    x: starPositions[0].x,
+    y: starPositions[0].y,
+    width: 18,
+    height: 18,
+    name: "§e4象限ワープスター",
+    lore: ["§7クリックで NW→NE→SE→SW を移動"],
+    onClick: ({ player: p, ui: target }) => {
+      starStep = (starStep + 1) % starPositions.length;
+      const next = starPositions[starStep];
+      target.moveElement(3, next.x, next.y);
+      p.sendMessage(`§e[pan] スター移動: ${next.label} (${next.x}, ${next.y})`);
+    },
+  });
+
+  // 右上 (NE)
+  ui.setElement(4, {
+    itemId: "minecraft:emerald",
+    x: 360,
+    y: 24,
+    width: 18,
+    height: 18,
+    name: "§aNE エメラルド (360, 24)",
+    lore: ["§7右へパンして表示"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§a[pan] NE エメラルド (360, 24) をクリック");
+    },
+  });
+
+  ui.setTextElement(5, {
+    x: 410,
+    y: 70,
+    width: 140,
+    height: 22,
+    hideFrame: false,
+    name: "§aNE ボタン (0)",
+    onClick: ({ player: p, ui: target }) => {
+      neCount += 1;
+      target.updateElement(5, { name: `§aNE ボタン (${neCount})` });
+      p.sendMessage(`§a[pan] NE ボタン (${neCount})`);
+    },
+  });
+
+  ui.setElement(6, {
+    itemId: "minecraft:gold_ingot",
+    x: 590,
+    y: 24,
+    width: 32,
+    height: 32,
+    name: "§6NE 金インゴット (590, 24)",
+    lore: ["§7右端付近の確認用 32x32"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§6[pan] NE 金インゴット (590, 24) をクリック");
+    },
+  });
+
+  // 左下 (SW)
+  ui.setElement(7, {
+    itemId: "minecraft:amethyst_shard",
+    x: 24,
+    y: 210,
+    width: 18,
+    height: 18,
+    name: "§dSW アメジスト (24, 210)",
+    lore: ["§7下へパンして表示"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§d[pan] SW アメジスト (24, 210) をクリック");
+    },
+  });
+
+  ui.setTextElement(8, {
+    x: 70,
+    y: 250,
+    width: 140,
+    height: 22,
+    hideFrame: false,
+    name: "§dSW ボタン (0)",
+    onClick: ({ player: p, ui: target }) => {
+      swCount += 1;
+      target.updateElement(8, { name: `§dSW ボタン (${swCount})` });
+      p.sendMessage(`§d[pan] SW ボタン (${swCount})`);
+    },
+  });
+
+  ui.setElement(9, {
+    itemId: "minecraft:iron_sword",
+    x: 24,
+    y: 316,
+    width: 24,
+    height: 24,
+    name: "§fSW 鉄の剣 (24, 316)",
+    lore: ["§7下端付近の確認用 24x24"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§f[pan] SW 鉄の剣 (24, 316) をクリック");
+    },
+  });
+
+  // 右下 (SE)
+  ui.setElement(10, {
+    itemId: "minecraft:compass",
+    x: 360,
+    y: 210,
+    width: 18,
+    height: 18,
+    name: "§9SE コンパス (360, 210)",
+    lore: ["§7右下へパンして表示"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§9[pan] SE コンパス (360, 210) をクリック");
+    },
+  });
+
+  ui.setTextElement(11, {
+    x: 420,
+    y: 250,
+    width: 150,
+    height: 22,
+    hideFrame: false,
+    name: "§bSE ボタン (0)",
+    onClick: ({ player: p, ui: target }) => {
+      seCount += 1;
+      target.updateElement(11, { name: `§bSE ボタン (${seCount})` });
+      p.sendMessage(`§b[pan] SE ボタン (${seCount})`);
+    },
+  });
+
+  ui.setElement(12, {
+    itemId: "minecraft:netherite_ingot",
+    x: 596,
+    y: 316,
+    width: 28,
+    height: 28,
+    name: "§8SE ネザライト (596, 316)",
+    lore: ["§7右下隅の確認用 28x28"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§7[pan] SE ネザライト (596, 316) をクリック");
+    },
+  });
+
+  ui.open(player);
+}
+
 system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
@@ -303,6 +503,35 @@ system.beforeEvents.startup.subscribe((event) => {
       return {
         status: CustomCommandStatus.Success,
         message: `vc_ui:jucf${showInventory ? ":inv" : ""} デモ画面を開きます。`,
+      };
+    }
+  );
+
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:pan",
+      description: "2D パン移動（vc_ui:jucf:pan）のデモ画面を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "このコマンドはプレイヤーのみ実行できます。",
+        };
+      }
+
+      system.run(() => {
+        if (entity.isValid) {
+          openJucfPanDemo(entity);
+        }
+      });
+
+      return {
+        status: CustomCommandStatus.Success,
+        message: "vc_ui:jucf:pan デモ画面を開きます。",
       };
     }
   );
