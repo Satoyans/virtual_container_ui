@@ -98,6 +98,7 @@
     "layer": 1,
     "$jucf_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
+    "$button_ref": "vc_ui.jucf_slot_button",
     "controls": [
       {
         "jucf_root_stack": {
@@ -308,7 +309,7 @@
     "layer": 1,
     "$jucf_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
-    "$jucf_button_ref": "vc_ui.jucf_pan_slot_button",
+    "$button_ref": "vc_ui.jucf_pan_slot_button",
     "controls": [
       {
         "jucf_pan_frame": {
@@ -805,8 +806,7 @@
   "jucf_container_item@common.container_item": {
     "$item_collection_name": "$jucf_collection_name",
     "$background_images": "vc_ui.jucf_cell_image",
-    "$jucf_button_ref|default": "vc_ui.jucf_slot_button",
-    "$button_ref": "$jucf_button_ref",
+    "$button_ref|default": "vc_ui.jucf_slot_button",
     "$item_renderer": "vc_ui.jucf_item_renderer",
     "$cell_image_size": ["100%", "100%"],
     "$item_renderer_panel_size": ["100%", "100%"],
