@@ -75,15 +75,43 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   if (!player.isValid) {
     return;
   }
+
+  const cursor = player.getComponent("minecraft:cursor_inventory");
+  if (cursor?.item && hasJucfHeader(cursor.item.nameTag)) {
+    cursor.clear();
+  }
+
   const inv = player.getComponent("minecraft:inventory")?.container;
-  if (!inv) {
+  if (inv) {
+    for (let i = 0; i < inv.size; i++) {
+      const item = inv.getItem(i);
+      if (item && hasJucfHeader(item.nameTag)) {
+        inv.setItem(i, undefined);
+      }
+    }
+  }
+
+  const nearbyItems = player.dimension.getEntities({
+    type: "minecraft:item",
+    location: player.location,
+    maxDistance: 4,
+  });
+  for (const entity of nearbyItems) {
+    const itemComp = entity.getComponent("minecraft:item");
+    if (itemComp && hasJucfHeader(itemComp.itemStack.nameTag)) {
+      entity.remove();
+    }
+  }
+}
+
+function returnItemToPlayer(player: Player, item: ItemStack): void {
+  if (!player.isValid) {
     return;
   }
-  for (let i = 0; i < inv.size; i++) {
-    const item = inv.getItem(i);
-    if (item && hasJucfHeader(item.nameTag)) {
-      inv.setItem(i, undefined);
-    }
+  const inv = player.getComponent("minecraft:inventory")?.container;
+  const leftover = inv ? inv.addItem(item) : item;
+  if (leftover) {
+    player.dimension.spawnItem(leftover, player.location);
   }
 }
 
@@ -105,10 +133,17 @@ export function registerJucfContainerEvents(): void {
     }
 
     const preventTake = element.preventTake ?? true;
-    const isTakenOrSwapped = event.beforeItemStack !== undefined;
+    const placedNonJucfItem =
+      event.itemStack && !hasJucfHeader(event.itemStack.nameTag)
+        ? event.itemStack.clone()
+        : undefined;
 
-    if (preventTake && isTakenOrSwapped) {
+    if (preventTake) {
       ui.refreshSlot(event.slot);
+      purgeJucfItemsFromPlayer(event.player);
+      if (placedNonJucfItem) {
+        returnItemToPlayer(event.player, placedNonJucfItem);
+      }
       system.run(() => {
         purgeJucfItemsFromPlayer(event.player);
         ui.refreshSlot(event.slot);

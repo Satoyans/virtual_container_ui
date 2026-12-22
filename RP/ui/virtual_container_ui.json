@@ -259,8 +259,28 @@
         }
       },
       { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
-      { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } },
-      { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+      {
+        "inv_cursor_layer": {
+          "type": "panel",
+          "size": ["100%", "100%"],
+          "$container_title|default": "<UNDEF>",
+          "property_bag": {
+            "#ct": "$container_title"
+          },
+          "bindings": [
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } },
+            { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} }
+          ]
+        }
+      },
       { "gamepad_cursor@common.gamepad_cursor_button": {} }
     ]
   },
