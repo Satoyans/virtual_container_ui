@@ -173,12 +173,12 @@
                       "type": "grid",
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
-                      "offset": [92, 3],
-                      "size": [190, 10],
+                      "offset": [84, 3],
+                      "size": [210, 10],
                       "layer": 3,
                       "collection_name": "$jucf_collection_name",
-                      "grid_dimensions": [1, 1],
-                      "maximum_grid_items": 1,
+                      "grid_dimensions": [2, 1],
+                      "maximum_grid_items": 2,
                       "grid_item_template": "vc_ui.jucf_drag_probe_cell"
                     }
                   },
@@ -302,8 +302,8 @@
   "jucf_drag_probe_cell": {
     "type": "label",
     "text": "#text",
-    "size": [190, 10],
-    "font_scale_factor": 0.65,
+    "size": [105, 10],
+    "font_scale_factor": 0.6,
     "color": [0.85, 0.9, 0.6],
     "shadow": true,
     "bindings": [
@@ -315,41 +315,8 @@
         "binding_condition": "always"
       },
       {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#h = '')",
-        "target_property_name": "#he"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(';h=[' + ('%.4s' * #h) + '] ;he=' + #he)",
-        "target_property_name": "#text"
-      }
-    ]
-  },
-
-  "jucf_slot_cell": {
-    "type": "panel",
-    "size": [1, 1],
-    "clips_children": false,
-    "controls": [
-      {
-        "slot_gate@vc_ui.jucf_slot_gate": {}
-      },
-      {
-        "main_ui@vc_ui.jucf_main_ui": {}
-      }
-    ]
-  },
-
-  "jucf_slot_gate": {
-    "type": "panel",
-    "size": [1, 1],
-    "bindings": [
-      {
-        "binding_name": "#hover_text",
-        "binding_name_override": "#h",
+        "binding_name": "#item_id_aux",
+        "binding_name_override": "#aux",
         "binding_type": "collection",
         "binding_collection_name": "$jucf_collection_name",
         "binding_condition": "always"
@@ -363,100 +330,19 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(not #he)",
-        "target_property_name": "#visible"
-      }
-    ],
-    "controls": [
-      {
-        "slot_cache@vc_ui.jucf_slot_cache": {}
+        "source_property_name": "(';he=' + #he + ' ;a=' + #aux)",
+        "target_property_name": "#text"
       }
     ]
   },
 
-  "jucf_slot_cache": {
+  "jucf_slot_cell": {
     "type": "panel",
     "size": [1, 1],
-    "property_bag": {
-      "#c_vis": false,
-      "#c_sx": 18.0,
-      "#c_sy": 18.0,
-      "#c_ox": 0.0,
-      "#c_oy": 0.0
-    },
-    "bindings": [
+    "clips_children": false,
+    "controls": [
       {
-        "binding_name": "#hover_text",
-        "binding_name_override": "#h",
-        "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
-        "binding_condition": "always_when_visible"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-        "target_property_name": "#p"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(';' + #p)",
-        "target_property_name": "#ps"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.3s' * #ps) = ';vc')",
-        "target_property_name": "#c_vis"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
-        "target_property_name": "#sx"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#sx * 1.0)",
-        "target_property_name": "#c_sx"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
-        "target_property_name": "#sy"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#sy * 1.0)",
-        "target_property_name": "#c_sy"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
-        "target_property_name": "#ox"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#ox * 1.0)",
-        "target_property_name": "#c_ox"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
-        "target_property_name": "#oy"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#oy * 1.0)",
-        "target_property_name": "#c_oy"
+        "main_ui@vc_ui.jucf_main_ui": {}
       }
     ]
   },
@@ -475,43 +361,76 @@
     },
     "bindings": [
       {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "always"
+      },
+      {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_control_name": "slot_cache",
-        "resolve_sibling_scope": true,
-        "source_property_name": "#c_vis",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #ps) = ';vc')",
         "target_property_name": "#visible"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_control_name": "slot_cache",
-        "resolve_sibling_scope": true,
-        "source_property_name": "#c_sx",
+        "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
+        "target_property_name": "#sx"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sx * 1.0)",
         "target_property_name": "#size_binding_x"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_control_name": "slot_cache",
-        "resolve_sibling_scope": true,
-        "source_property_name": "#c_sy",
+        "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
+        "target_property_name": "#sy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sy * 1.0)",
         "target_property_name": "#size_binding_y"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_control_name": "slot_cache",
-        "resolve_sibling_scope": true,
-        "source_property_name": "#c_ox",
+        "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
+        "target_property_name": "#ox"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#ox * 1.0)",
         "target_property_name": "#anchored_offset_value_x"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_control_name": "slot_cache",
-        "resolve_sibling_scope": true,
-        "source_property_name": "#c_oy",
+        "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
+        "target_property_name": "#oy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#oy * 1.0)",
         "target_property_name": "#anchored_offset_value_y"
       }
     ],
@@ -522,7 +441,7 @@
         }
       },
       {
-        "text_wrap@vc_ui.jucf_text_wrapper": {}
+        "text_label@vc_ui.jucf_text_label": {}
       }
     ]
   },
@@ -541,336 +460,159 @@
   "jucf_item_renderer": {
     "type": "panel",
     "size": ["100%", "100%"],
-    "controls": [
+    "bindings": [
       {
-        "item_gate": {
-          "type": "panel",
-          "size": [1, 1],
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "$jucf_collection_name",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#h = '')",
-              "target_property_name": "#he"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(not #he)",
-              "target_property_name": "#visible"
-            }
-          ],
-          "controls": [
-            {
-              "item_cache": {
-                "type": "panel",
-                "size": [1, 1],
-                "property_bag": {
-                  "#c_vis": false
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#hover_text",
-                    "binding_name_override": "#h",
-                    "binding_type": "collection",
-                    "binding_collection_name": "$jucf_collection_name",
-                    "binding_condition": "always_when_visible"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-                    "target_property_name": "#p"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(';' + #p)",
-                    "target_property_name": "#ps"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(('%.4s' * #ps) = ';vc0')",
-                    "target_property_name": "#c_vis"
-                  }
-                ]
-              }
-            }
-          ]
-        }
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "always"
       },
       {
-        "icon_wrap": {
-          "type": "panel",
-          "size": ["100%", "100%"],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_control_name": "item_cache",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#c_vis",
-              "target_property_name": "#visible"
-            }
-          ],
-          "controls": [
-            {
-              "icon@common.item_renderer": {
-                "size": ["100%", "100%"],
-                "anchor_from": "center",
-                "anchor_to": "center"
-              }
-            }
-          ]
-        }
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.4s' * #ps) = ';vc0')",
+        "target_property_name": "#visible"
       }
-    ]
-  },
-
-  "jucf_text_wrapper": {
-    "type": "panel",
-    "size": ["100%", "100%"],
-    "layer": 8,
+    ],
     "controls": [
       {
-        "text_gate": {
-          "type": "panel",
-          "size": [1, 1],
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "$jucf_collection_name",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#h = '')",
-              "target_property_name": "#he"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(not #he)",
-              "target_property_name": "#visible"
-            }
-          ],
-          "controls": [
-            {
-              "text_cache": {
-                "type": "panel",
-                "size": [1, 1],
-                "property_bag": {
-                  "#c_vis": false,
-                  "#c_text": ""
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#hover_text",
-                    "binding_name_override": "#h",
-                    "binding_type": "collection",
-                    "binding_collection_name": "$jucf_collection_name",
-                    "binding_condition": "always_when_visible"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-                    "target_property_name": "#p"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(';' + #p)",
-                    "target_property_name": "#ps"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(('%.4s' * #ps) = ';vc1')",
-                    "target_property_name": "#c_vis"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#ps - ('%.21s' * #ps))",
-                    "target_property_name": "#c_text"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      },
-      {
-        "text_label": {
-          "type": "label",
-          "text": "#text",
-          "color": [1.0, 1.0, 1.0],
-          "shadow": true,
-          "text_alignment": "center",
+        "icon@common.item_renderer": {
+          "size": ["100%", "100%"],
           "anchor_from": "center",
-          "anchor_to": "center",
-          "size": ["100% - 2px", "default"],
-          "max_size": ["100% - 2px", "100%"],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_control_name": "text_cache",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#c_vis",
-              "target_property_name": "#visible"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always_when_visible",
-              "source_control_name": "text_cache",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#c_text",
-              "target_property_name": "#text"
-            }
-          ]
+          "anchor_to": "center"
         }
       }
     ]
   },
 
-  "jucf_cell_image": {
-    "type": "panel",
-    "size": ["100%", "100%"],
-    "controls": [
+  "jucf_text_label": {
+    "type": "label",
+    "text": "#text",
+    "color": [1.0, 1.0, 1.0],
+    "shadow": true,
+    "text_alignment": "center",
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "size": ["100% - 2px", "default"],
+    "max_size": ["100% - 2px", "100%"],
+    "layer": 8,
+    "bindings": [
       {
-        "frame_gate": {
-          "type": "panel",
-          "size": [1, 1],
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "$jucf_collection_name",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#h = '')",
-              "target_property_name": "#he"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(not #he)",
-              "target_property_name": "#visible"
-            }
-          ],
-          "controls": [
-            {
-              "frame_cache": {
-                "type": "panel",
-                "size": [1, 1],
-                "property_bag": {
-                  "#c_vis": false
-                },
-                "bindings": [
-                  {
-                    "binding_name": "#hover_text",
-                    "binding_name_override": "#h",
-                    "binding_type": "collection",
-                    "binding_collection_name": "$jucf_collection_name",
-                    "binding_condition": "always_when_visible"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-                    "target_property_name": "#p"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(';' + #p)",
-                    "target_property_name": "#ps"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "('%.5s' * #ps)",
-                    "target_property_name": "#p5"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#p5 = ';vc00')",
-                    "target_property_name": "#a"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#p5 = ';vc02')",
-                    "target_property_name": "#b"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#p5 = ';vc10')",
-                    "target_property_name": "#c"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#p5 = ';vc12')",
-                    "target_property_name": "#d"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#a or #b)",
-                    "target_property_name": "#ab"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#c or #d)",
-                    "target_property_name": "#cd"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always_when_visible",
-                    "source_property_name": "(#ab or #cd)",
-                    "target_property_name": "#c_vis"
-                  }
-                ]
-              }
-            }
-          ]
-        }
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "always"
       },
       {
-        "img@common.cell_image": {
-          "size": ["100%", "100%"],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_control_name": "frame_cache",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#c_vis",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.4s' * #ps) = ';vc1')",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#ps - ('%.21s' * #ps))",
+        "target_property_name": "#text"
+      }
+    ]
+  },
+
+  "jucf_cell_image@common.cell_image": {
+    "size": ["100%", "100%"],
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "always"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.5s' * #ps)",
+        "target_property_name": "#p5"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#p5 = ';vc00')",
+        "target_property_name": "#a"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#p5 = ';vc02')",
+        "target_property_name": "#b"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#p5 = ';vc10')",
+        "target_property_name": "#c"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#p5 = ';vc12')",
+        "target_property_name": "#d"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#a or #b)",
+        "target_property_name": "#ab"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#c or #d)",
+        "target_property_name": "#cd"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ab or #cd)",
+        "target_property_name": "#visible"
       }
     ]
   },
