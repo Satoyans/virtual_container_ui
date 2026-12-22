@@ -1,0 +1,33 @@
+{
+  "namespace": "common",
+  "base_screen": {
+    "$container_title|default": "<UNDEF>",
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "vc_ui_base_diag@vc_ui.diag_panel": {
+              "$diag_panel_name": "base_screen",
+              "ignored": "($container_title = '<UNDEF>')"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "inventory_panel_bottom_half_with_label": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_front",
+        "value": [
+          {
+            "vc_ui_inv_diag@vc_ui.diag_mini": {}
+          }
+        ]
+      }
+    ]
+  }
+}

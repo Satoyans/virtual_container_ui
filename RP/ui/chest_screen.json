@@ -8,11 +8,6 @@
         "value": [
           {
             "vc_ui_overlay@vc_ui.debug_banner": {}
-          },
-          {
-            "vc_ui_diag@vc_ui.diag_panel": {
-              "$diag_panel_name": "small_chest_panel"
-            }
           }
         ]
       }
@@ -26,11 +21,6 @@
         "value": [
           {
             "vc_ui_overlay@vc_ui.debug_banner": {}
-          },
-          {
-            "vc_ui_diag@vc_ui.diag_panel": {
-              "$diag_panel_name": "large_chest_panel"
-            }
           }
         ]
       }

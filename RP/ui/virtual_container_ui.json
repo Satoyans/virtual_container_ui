@@ -32,6 +32,74 @@
     ]
   },
 
+  "diag_mini": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "layer": 99,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [-140, -90],
+    "size": [220, "100%c"],
+    "$screen_content|default": "<UNDEF>",
+    "$container_title|default": "<UNDEF>",
+    "controls": [
+      {
+        "row_sc": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": ["100%", 10],
+          "controls": [
+            {
+              "k": {
+                "type": "label",
+                "text": ";$inv_sc=",
+                "color": [0.4, 1.0, 0.9],
+                "font_scale_factor": 0.75,
+                "shadow": true
+              }
+            },
+            {
+              "v": {
+                "type": "label",
+                "text": "$screen_content",
+                "color": [1.0, 1.0, 0.6],
+                "font_scale_factor": 0.75,
+                "shadow": true
+              }
+            }
+          ]
+        }
+      },
+      {
+        "row_ct": {
+          "type": "stack_panel",
+          "orientation": "horizontal",
+          "size": ["100%", 10],
+          "controls": [
+            {
+              "k": {
+                "type": "label",
+                "text": ";$inv_ct=",
+                "color": [0.7, 0.85, 1.0],
+                "font_scale_factor": 0.75,
+                "shadow": true
+              }
+            },
+            {
+              "v": {
+                "type": "label",
+                "text": "$container_title",
+                "color": [1.0, 1.0, 1.0],
+                "font_scale_factor": 0.75,
+                "shadow": true
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
   "diag_panel": {
     "type": "panel",
     "layer": 99,
@@ -40,6 +108,7 @@
     "offset": [4, 4],
     "size": [260, "100%c + 8px"],
     "$diag_panel_name|default": "unknown",
+    "$screen_content|default": "<UNDEF>",
     "$container_title|default": "<UNDEF>",
     "controls": [
       {
@@ -90,7 +159,7 @@
               }
             },
             {
-              "row_var": {
+              "row_sc": {
                 "type": "stack_panel",
                 "orientation": "horizontal",
                 "size": ["100%", 10],
@@ -98,7 +167,34 @@
                   {
                     "k": {
                       "type": "label",
-                      "text": ";$var=",
+                      "text": ";$sc=",
+                      "color": [0.4, 1.0, 0.9],
+                      "font_scale_factor": 0.75,
+                      "shadow": true
+                    }
+                  },
+                  {
+                    "v": {
+                      "type": "label",
+                      "text": "$screen_content",
+                      "color": [1.0, 1.0, 0.6],
+                      "font_scale_factor": 0.75,
+                      "shadow": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row_ct": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": ["100%", 10],
+                "controls": [
+                  {
+                    "k": {
+                      "type": "label",
+                      "text": ";$ct=",
                       "color": [0.7, 0.85, 1.0],
                       "font_scale_factor": 0.75,
                       "shadow": true
@@ -111,84 +207,6 @@
                       "color": [1.0, 1.0, 1.0],
                       "font_scale_factor": 0.75,
                       "shadow": true
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row_bind": {
-                "type": "label",
-                "text": "#text",
-                "size": ["100%", 10],
-                "color": [1.0, 0.9, 0.6],
-                "font_scale_factor": 0.75,
-                "shadow": true,
-                "bindings": [
-                  {
-                    "binding_name": "#container_title",
-                    "binding_name_override": "#ct",
-                    "binding_condition": "always"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always",
-                    "source_property_name": "(';#bind=' + #ct)",
-                    "target_property_name": "#text"
-                  }
-                ]
-              }
-            },
-            {
-              "row_match": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": ["100%", 10],
-                "controls": [
-                  {
-                    "m_var": {
-                      "type": "label",
-                      "text": "#text",
-                      "color": [0.8, 1.0, 0.8],
-                      "font_scale_factor": 0.75,
-                      "shadow": true,
-                      "bindings": [
-                        {
-                          "binding_type": "view",
-                          "binding_condition": "always",
-                          "source_property_name": "(';m_var=' + (not ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title))))",
-                          "target_property_name": "#text"
-                        }
-                      ]
-                    }
-                  },
-                  {
-                    "sep": {
-                      "type": "label",
-                      "text": "  ",
-                      "font_scale_factor": 0.75
-                    }
-                  },
-                  {
-                    "m_bind": {
-                      "type": "label",
-                      "text": "#text",
-                      "color": [0.8, 1.0, 0.8],
-                      "font_scale_factor": 0.75,
-                      "shadow": true,
-                      "bindings": [
-                        {
-                          "binding_name": "#container_title",
-                          "binding_name_override": "#ct",
-                          "binding_condition": "always"
-                        },
-                        {
-                          "binding_type": "view",
-                          "binding_condition": "always",
-                          "source_property_name": "(';m_bind=' + (not ((';' + #ct - 'vc_ui:jucf') = (';' + #ct))))",
-                          "target_property_name": "#text"
-                        }
-                      ]
                     }
                   }
                 ]
@@ -272,7 +290,7 @@
         }
       },
       {
-        "row_nums": {
+        "row_sx": {
           "type": "label",
           "text": "#text",
           "size": ["100%", 10],
@@ -296,7 +314,100 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(';ok=' + ((';' + ('%.2s' * #p)) = ';vc') + ' ;sx=' + (((';' + ('%.8s' * #p)) - (';' + ('%.4s' * #p))) * 1.0) + ' ;sy=' + (((';' + ('%.12s' * #p)) - (';' + ('%.8s' * #p))) * 1.0) + ' ;ox=' + (((';' + ('%.16s' * #p)) - (';' + ('%.12s' * #p))) * 1.0) + ' ;oy=' + (((';' + ('%.20s' * #p)) - (';' + ('%.16s' * #p))) * 1.0))",
+              "source_property_name": "(';sx=' + (((';' + ('%.8s' * #p)) - (';' + ('%.4s' * #p))) * 1.0))",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_sy": {
+          "type": "label",
+          "text": "#text",
+          "size": ["100%", 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.75,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';sy=' + (((';' + ('%.12s' * #p)) - (';' + ('%.8s' * #p))) * 1.0))",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_ox": {
+          "type": "label",
+          "text": "#text",
+          "size": ["100%", 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.75,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';ox=' + (((';' + ('%.16s' * #p)) - (';' + ('%.12s' * #p))) * 1.0))",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_oy": {
+          "type": "label",
+          "text": "#text",
+          "size": ["100%", 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.75,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';oy=' + (((';' + ('%.20s' * #p)) - (';' + ('%.16s' * #p))) * 1.0))",
               "target_property_name": "#text"
             }
           ]
