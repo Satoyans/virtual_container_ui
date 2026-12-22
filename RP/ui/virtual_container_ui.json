@@ -7,7 +7,7 @@
     "anchor_to": "top_middle",
     "offset": [0, 8],
     "size": [220, 22],
-    "visible": "(not (($container_title - 'vc_ui:') = $container_title))",
+    "visible": "((not (($container_title - 'vc_ui:') = $container_title)) and (($container_title - 'vc_ui:jucf') = $container_title))",
     "controls": [
       {
         "bg": {
@@ -28,6 +28,275 @@
           "shadow": true,
           "layer": 1
         }
+      }
+    ]
+  },
+
+  "jucf_small_screen_panel@vc_ui.jucf_screen_panel": {
+    "$jucf_grid_dimensions": [9, 3],
+    "$jucf_max_items": 27
+  },
+
+  "jucf_large_screen_panel@vc_ui.jucf_screen_panel": {
+    "$jucf_grid_dimensions": [9, 6],
+    "$jucf_max_items": 54
+  },
+
+  "jucf_screen_panel": {
+    "type": "panel",
+    "$jucf_grid_dimensions|default": [9, 3],
+    "$jucf_max_items|default": 27,
+    "$jucf_show_inventory|default": "(not (($container_title - 'vc_ui:jucf:inv') = $container_title))",
+    "controls": [
+      { "container_gamepad_helpers@common.container_gamepad_helpers": {} },
+      {
+        "flying_item_renderer@common.flying_item_renderer": {
+          "layer": 100
+        }
+      },
+      { "selected_item_details_factory@common.selected_item_details_factory": {} },
+      { "item_lock_notification_factory@common.item_lock_notification_factory": {} },
+      {
+        "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
+      },
+      {
+        "jucf_root_stack": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "size": [320, "100%c"],
+          "controls": [
+            {
+              "jucf_canvas": {
+                "type": "panel",
+                "size": [320, 180],
+                "layer": 2,
+                "controls": [
+                  {
+                    "canvas_bg": {
+                      "type": "image",
+                      "texture": "textures/ui/White",
+                      "color": [0.06, 0.08, 0.12],
+                      "alpha": 0.88,
+                      "size": ["100%", "100%"],
+                      "layer": 0
+                    }
+                  },
+                  {
+                    "canvas_border": {
+                      "type": "image",
+                      "texture": "textures/ui/focus_border_white",
+                      "color": [0.45, 0.55, 0.7],
+                      "alpha": 0.65,
+                      "size": ["100%", "100%"],
+                      "layer": 1
+                    }
+                  },
+                  {
+                    "canvas_title": {
+                      "type": "label",
+                      "text": "$container_title",
+                      "color": [0.75, 0.85, 0.95],
+                      "font_scale_factor": 0.8,
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "offset": [6, 3],
+                      "layer": 3,
+                      "shadow": true
+                    }
+                  },
+                  {
+                    "close_button@common.close_button": {
+                      "anchor_from": "top_right",
+                      "anchor_to": "top_right",
+                      "offset": [-2, 2],
+                      "layer": 20
+                    }
+                  },
+                  {
+                    "jucf_slot_grid": {
+                      "type": "grid",
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "size": ["100%", "100%"],
+                      "layer": 5,
+                      "collection_name": "container_items",
+                      "grid_dimensions": "$jucf_grid_dimensions",
+                      "maximum_grid_items": "$jucf_max_items",
+                      "grid_item_template": "vc_ui.jucf_slot_cell"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "inventory_spacer": {
+                "type": "panel",
+                "size": [1, 4],
+                "ignored": "(not $jucf_show_inventory)"
+              }
+            },
+            {
+              "player_inventory_wrapper": {
+                "type": "panel",
+                "size": [320, 96],
+                "ignored": "(not $jucf_show_inventory)",
+                "controls": [
+                  {
+                    "inventory_bg@common.dialog_background_opaque": {
+                      "size": [176, 96],
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "layer": 1
+                    }
+                  },
+                  {
+                    "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {
+                      "anchor_from": "center",
+                      "anchor_to": "center",
+                      "offset": [0, 0],
+                      "layer": 3
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "jucf_slot_cell": {
+    "type": "panel",
+    "size": [1, 1],
+    "controls": [
+      {
+        "main_ui@vc_ui.jucf_main_ui": {}
+      }
+    ]
+  },
+
+  "jucf_main_ui": {
+    "type": "panel",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": [1, 1],
+    "use_anchored_offset": true,
+    "property_bag": {
+      "#anchored_offset_value_x": 0.0,
+      "#anchored_offset_value_y": 0.0,
+      "#size_binding_x": 18.0,
+      "#size_binding_y": 18.0
+    },
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#h",
+        "binding_type": "collection",
+        "binding_collection_name": "container_items",
+        "binding_condition": "always_when_visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.2s' * #p) = 'vc')",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(((';' + ('%.8s' * #p)) - (';' + ('%.4s' * #p))) * 1.0)",
+        "target_property_name": "#size_binding_x"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(((';' + ('%.12s' * #p)) - (';' + ('%.8s' * #p))) * 1.0)",
+        "target_property_name": "#size_binding_y"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(((';' + ('%.16s' * #p)) - (';' + ('%.12s' * #p))) * 1.0)",
+        "target_property_name": "#anchored_offset_value_x"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(((';' + ('%.20s' * #p)) - (';' + ('%.16s' * #p))) * 1.0)",
+        "target_property_name": "#anchored_offset_value_y"
+      }
+    ],
+    "controls": [
+      {
+        "slot_item@vc_ui.jucf_container_item": {
+          "size": ["100%", "100%"]
+        }
+      }
+    ]
+  },
+
+  "jucf_container_item@common.container_item": {
+    "$item_collection_name": "container_items",
+    "$background_images": "vc_ui.jucf_cell_image",
+    "$button_ref": "vc_ui.jucf_slot_button",
+    "$item_renderer_panel_size": ["100%", "100%"],
+    "$item_renderer_size": ["100% - 2px", "100% - 2px"],
+    "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
+  },
+
+  "jucf_cell_image@common.cell_image": {
+    "size": ["100%", "100%"],
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_control_name": "main_ui",
+        "source_property_name": "(not (((';' + ('%.4s' * #p)) - (';' + ('%.3s' * #p))) = '1'))",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "jucf_slot_button@common.container_slot_button_prototype": {
+    "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
+  },
+
+  "jucf_highlight_slot_panel": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "highlight@common.highlight_slot": {
+          "size": ["100%", "100%"]
+        }
+      },
+      {
+        "hover_text@vc_ui.jucf_hover_text": {}
+      }
+    ]
+  },
+
+  "jucf_hover_text": {
+    "type": "custom",
+    "renderer": "hover_text_renderer",
+    "layer": 60,
+    "allow_clipping": false,
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_control_name": "main_ui",
+        "source_property_name": "((';' + #p) - (';' + ('%.20s' * #p)))",
+        "target_property_name": "#hover_text"
       }
     ]
   }
