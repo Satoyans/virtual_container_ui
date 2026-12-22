@@ -1,41 +1,5 @@
 {
   "namespace": "chest",
-  "small_chest_screen": {
-    "variables": [
-      {
-        "requires": "$desktop_screen",
-        "$screen_content": "chest.small_chest_panel",
-        "$screen_bg_content": "common.screen_background"
-      },
-      {
-        "requires": "$pocket_screen",
-        "$screen_content": "pocket_containers.small_chest_panel"
-      },
-      {
-        "requires": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
-        "$screen_content": "vc_ui.jucf_small_screen_panel",
-        "$screen_bg_content": "common.screen_background"
-      }
-    ]
-  },
-  "large_chest_screen": {
-    "variables": [
-      {
-        "requires": "$desktop_screen",
-        "$screen_content": "chest.large_chest_panel",
-        "$screen_bg_content": "common.screen_background"
-      },
-      {
-        "requires": "$pocket_screen",
-        "$screen_content": "pocket_containers.large_chest_panel"
-      },
-      {
-        "requires": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
-        "$screen_content": "vc_ui.jucf_large_screen_panel",
-        "$screen_bg_content": "common.screen_background"
-      }
-    ]
-  },
   "small_chest_panel": {
     "modifications": [
       {
@@ -44,6 +8,40 @@
         "value": [
           {
             "vc_ui_overlay@vc_ui.debug_banner": {}
+          },
+          {
+            "vc_ui_jucf_root@vc_ui.jucf_small_root": {
+              "ignored": "(($container_title - 'vc_ui:jucf') = $container_title)"
+            }
+          }
+        ]
+      },
+      {
+        "control_name": "root_panel",
+        "operation": "replace",
+        "value": [
+          {
+            "root_panel@common.root_panel": {
+              "ignored": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
+              "layer": 1,
+              "controls": [
+                { "common_panel@common.common_panel": {} },
+                {
+                  "chest_panel": {
+                    "type": "panel",
+                    "layer": 5,
+                    "controls": [
+                      { "small_chest_panel_top_half@chest.small_chest_panel_top_half": {} },
+                      { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {} },
+                      { "hotbar_grid@common.hotbar_grid_template": {} },
+                      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} }
+                    ]
+                  }
+                },
+                { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+                { "gamepad_cursor@common.gamepad_cursor_button": {} }
+              ]
+            }
           }
         ]
       }
@@ -57,6 +55,40 @@
         "value": [
           {
             "vc_ui_overlay@vc_ui.debug_banner": {}
+          },
+          {
+            "vc_ui_jucf_root@vc_ui.jucf_large_root": {
+              "ignored": "(($container_title - 'vc_ui:jucf') = $container_title)"
+            }
+          }
+        ]
+      },
+      {
+        "control_name": "root_panel",
+        "operation": "replace",
+        "value": [
+          {
+            "root_panel@common.root_panel": {
+              "ignored": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
+              "layer": 1,
+              "controls": [
+                { "common_panel@common.common_panel": {} },
+                {
+                  "chest_panel": {
+                    "type": "panel",
+                    "layer": 5,
+                    "controls": [
+                      { "large_chest_panel_top_half@chest.large_chest_panel_top_half": {} },
+                      { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {} },
+                      { "hotbar_grid@common.hotbar_grid_template": {} },
+                      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} }
+                    ]
+                  }
+                },
+                { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+                { "gamepad_cursor@common.gamepad_cursor_button": {} }
+              ]
+            }
           }
         ]
       }
