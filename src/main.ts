@@ -241,10 +241,10 @@ function openJucfPanDemo(player: Player): void {
   });
 
   const starPositions: Array<{ x: number; y: number; label: string }> = [
-    { x: 140, y: 96, label: "左上(NW)" },
-    { x: 470, y: 96, label: "右上(NE)" },
     { x: 470, y: 260, label: "右下(SE)" },
     { x: 140, y: 260, label: "左下(SW)" },
+    { x: 140, y: 96, label: "左上(NW)" },
+    { x: 470, y: 96, label: "右上(NE)" },
   ];
   let starStep = 0;
   let nwCount = 0;
@@ -286,7 +286,7 @@ function openJucfPanDemo(player: Player): void {
     width: 250,
     height: 14,
     hideFrame: true,
-    name: "§7空白部分をドラッグして 640x360 全体を移動",
+    name: "§7右ドラッグで 640x360 を自在に移動",
     onClick: ({ player: p }) => {
       p.sendMessage("§7[pan] NW 案内テキストをクリック");
     },
@@ -299,7 +299,7 @@ function openJucfPanDemo(player: Player): void {
     width: 18,
     height: 18,
     name: "§e4象限ワープスター",
-    lore: ["§7クリックで NW→NE→SE→SW を移動"],
+    lore: ["§7クリックで SE→SW→NW→NE を移動"],
     onClick: ({ player: p, ui: target }) => {
       starStep = (starStep + 1) % starPositions.length;
       const next = starPositions[starStep];
@@ -428,6 +428,18 @@ function openJucfPanDemo(player: Player): void {
     lore: ["§7右下隅の確認用 28x28"],
     onClick: ({ player: p }) => {
       p.sendMessage("§7[pan] SE ネザライト (596, 316) をクリック");
+    },
+  });
+
+  ui.setTextElement(13, {
+    x: 340,
+    y: 292,
+    width: 240,
+    height: 14,
+    hideFrame: true,
+    name: "§7右ドラッグで左・上(SW/NE/NW)へ移動",
+    onClick: ({ player: p }) => {
+      p.sendMessage("§7[pan] SE 案内テキストをクリック");
     },
   });
 

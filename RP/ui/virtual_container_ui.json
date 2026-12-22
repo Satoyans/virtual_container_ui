@@ -308,6 +308,7 @@
     "layer": 1,
     "$jucf_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
+    "$jucf_button_ref": "vc_ui.jucf_pan_slot_button",
     "controls": [
       {
         "jucf_pan_frame": {
@@ -351,7 +352,7 @@
                             "type": "input_panel",
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
-                            "offset": [322, 198],
+                            "offset": [0, 0],
                             "size": [640, 360],
                             "draggable": "both",
                             "contained": true,
@@ -359,7 +360,7 @@
                             "layer": 2,
                             "button_mappings": [
                               {
-                                "from_button_id": "button.menu_select",
+                                "from_button_id": "button.menu_secondary_select",
                                 "to_button_id": "button.menu_select",
                                 "mapping_type": "pressed",
                                 "button_up_right_of_first_refusal": true
@@ -606,7 +607,7 @@
             {
               "pan_hint": {
                 "type": "label",
-                "text": "ドラッグで上下左右に移動",
+                "text": "右ドラッグで移動 / 左クリックで操作",
                 "color": [0.65, 0.78, 0.9],
                 "font_scale_factor": 0.7,
                 "anchor_from": "top_right",
@@ -804,7 +805,8 @@
   "jucf_container_item@common.container_item": {
     "$item_collection_name": "$jucf_collection_name",
     "$background_images": "vc_ui.jucf_cell_image",
-    "$button_ref": "vc_ui.jucf_slot_button",
+    "$jucf_button_ref|default": "vc_ui.jucf_slot_button",
+    "$button_ref": "$jucf_button_ref",
     "$item_renderer": "vc_ui.jucf_item_renderer",
     "$cell_image_size": ["100%", "100%"],
     "$item_renderer_panel_size": ["100%", "100%"],
@@ -1011,6 +1013,31 @@
 
   "jucf_slot_button@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
+  },
+
+  "jucf_pan_slot_button@common.container_slot_button_prototype": {
+    "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed",
+        "button_up_right_of_first_refusal": true
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.shape_drawing",
+        "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed"
+      }
+    ]
   },
 
   "jucf_highlight_slot_panel": {
