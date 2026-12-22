@@ -23,7 +23,8 @@ export function formatSize4(value) {
  * 20 バイト固定長 ASCII ヘッダ + §r + 表示名 を生成する。
  *
  * [0..1]   "vc"   (2B: 有効マーカー)
- * [2..3]   flags  (2B: byte2="0" 予約, byte3="0" 枠表示 / "1" 枠非表示)
+ * [2..3]   flags  (2B: byte2="0" 通常 / "1" テキストのみ / "2" 透明クリック領域,
+ *                      byte3=bit0: 枠非表示(1) / bit1: ホバー非表示(2) -> "0".."3")
  * [4..7]   sizeX  (4B: 半角スペース左詰め整数)
  * [8..11]  sizeY  (4B: 半角スペース左詰め整数)
  * [12..15] offX   (4B: 半角スペース左詰め符号付整数)
@@ -40,7 +41,9 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const gridRow = Math.floor(slotIndex / 9);
     const offX = layout.x - gridCol;
     const offY = layout.y - gridRow;
-    const flags = layout.hideFrame ? "01" : "00";
+    const modeChar = layout.mode === "text" ? "1" : layout.mode === "hitbox" ? "2" : "0";
+    const flagBits = (layout.hideFrame ? 1 : 0) + (layout.hideHover ? 2 : 0);
+    const flags = `${modeChar}${flagBits}`;
     return (`${JUCF_HEADER_MARKER}` +
         `${flags}` +
         `${formatSize4(width)}` +
@@ -85,9 +88,12 @@ export function decodeJucfHeader(text) {
     if ([width, height, offsetX, offsetY].some((n) => Number.isNaN(n))) {
         return undefined;
     }
+    const mode = flags[0] === "1" ? "text" : flags[0] === "2" ? "hitbox" : "item";
     return {
         flags,
-        hideFrame: flags[1] === "1",
+        mode,
+        hideFrame: flags[1] === "1" || flags[1] === "3",
+        hideHover: flags[1] === "2" || flags[1] === "3",
         width,
         height,
         offsetX,

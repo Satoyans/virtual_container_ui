@@ -11,9 +11,12 @@ import {
   DEFAULT_SLOT_WIDTH,
   JUCF_PRESET_INV_PREFIX,
   JUCF_PRESET_PREFIX,
+  JucfDisplayMode,
   encodeJucfItemName,
   hasJucfHeader,
 } from "./layoutCodec";
+
+export type { JucfDisplayMode };
 
 export interface JucfClickContext {
   player: Player;
@@ -23,12 +26,14 @@ export interface JucfClickContext {
 }
 
 export interface JucfElementOptions {
-  itemId: string;
+  itemId?: string;
   x: number;
   y: number;
   width?: number;
   height?: number;
+  mode?: JucfDisplayMode;
   hideFrame?: boolean;
+  hideHover?: boolean;
   name: string;
   lore?: string[];
   amount?: number;
@@ -46,7 +51,7 @@ const activeContainers = new Map<VirtualContainer, JucfContainer>();
 let eventsRegistered = false;
 
 function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
-  const item = new ItemStack(element.itemId, element.amount ?? 1);
+  const item = new ItemStack(element.itemId ?? "minecraft:paper", element.amount ?? 1);
   item.nameTag = encodeJucfItemName(
     element.name,
     {
@@ -54,7 +59,9 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
       y: element.y,
       width: element.width ?? DEFAULT_SLOT_WIDTH,
       height: element.height ?? DEFAULT_SLOT_HEIGHT,
+      mode: element.mode ?? "item",
       hideFrame: element.hideFrame ?? false,
+      hideHover: element.hideHover ?? false,
     },
     slot
   );
@@ -160,6 +167,40 @@ export class JucfContainer {
     }
     this.elements.set(slot, { ...element });
     this.container.setItem(slot, buildItemStack(slot, element));
+    return this;
+  }
+
+  public setTextElement(slot: number, options: Omit<JucfElementOptions, "mode">): this {
+    return this.setElement(slot, {
+      ...options,
+      itemId: options.itemId ?? "minecraft:paper",
+      mode: "text",
+      hideHover: options.hideHover ?? true,
+    });
+  }
+
+  public setHitboxElement(
+    slot: number,
+    options: Omit<JucfElementOptions, "mode" | "name"> & { name?: string }
+  ): this {
+    return this.setElement(slot, {
+      ...options,
+      itemId: options.itemId ?? "minecraft:paper",
+      name: options.name ?? "",
+      mode: "hitbox",
+      hideFrame: options.hideFrame ?? true,
+      hideHover: options.hideHover ?? true,
+    });
+  }
+
+  public updateElement(slot: number, patch: Partial<JucfElementOptions>): this {
+    const element = this.elements.get(slot);
+    if (!element) {
+      return this;
+    }
+    const next: JucfElementOptions = { ...element, ...patch };
+    this.elements.set(slot, next);
+    this.container.setItem(slot, buildItemStack(slot, next));
     return this;
   }
 

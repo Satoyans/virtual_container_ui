@@ -3,13 +3,15 @@ import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_PRESET_INV_PREFIX, JUCF_P
 const activeContainers = new Map();
 let eventsRegistered = false;
 function buildItemStack(slot, element) {
-    const item = new ItemStack(element.itemId, element.amount ?? 1);
+    const item = new ItemStack(element.itemId ?? "minecraft:paper", element.amount ?? 1);
     item.nameTag = encodeJucfItemName(element.name, {
         x: element.x,
         y: element.y,
         width: element.width ?? DEFAULT_SLOT_WIDTH,
         height: element.height ?? DEFAULT_SLOT_HEIGHT,
+        mode: element.mode ?? "item",
         hideFrame: element.hideFrame ?? false,
+        hideHover: element.hideHover ?? false,
     }, slot);
     if (element.lore && element.lore.length > 0) {
         item.setLore(element.lore);
@@ -98,6 +100,34 @@ export class JucfContainer {
         }
         this.elements.set(slot, { ...element });
         this.container.setItem(slot, buildItemStack(slot, element));
+        return this;
+    }
+    setTextElement(slot, options) {
+        return this.setElement(slot, {
+            ...options,
+            itemId: options.itemId ?? "minecraft:paper",
+            mode: "text",
+            hideHover: options.hideHover ?? true,
+        });
+    }
+    setHitboxElement(slot, options) {
+        return this.setElement(slot, {
+            ...options,
+            itemId: options.itemId ?? "minecraft:paper",
+            name: options.name ?? "",
+            mode: "hitbox",
+            hideFrame: options.hideFrame ?? true,
+            hideHover: options.hideHover ?? true,
+        });
+    }
+    updateElement(slot, patch) {
+        const element = this.elements.get(slot);
+        if (!element) {
+            return this;
+        }
+        const next = { ...element, ...patch };
+        this.elements.set(slot, next);
+        this.container.setItem(slot, buildItemStack(slot, next));
         return this;
     }
     refreshSlot(slot) {

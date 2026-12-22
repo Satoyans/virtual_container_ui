@@ -66,6 +66,7 @@ function openJucfDemo(player, showInventory = false) {
     ];
     let starStep = 0;
     let goldExpanded = true;
+    let textClickCount = 0;
     ui.setElement(0, {
         itemId: "minecraft:diamond",
         x: 12,
@@ -143,6 +144,52 @@ function openJucfDemo(player, showInventory = false) {
         lore: ["§7ヘッダ除去のテスト用"],
         onClick: ({ player: p }) => {
             p.sendMessage("§f[jucf] 鉄の剣 (140, 145) をクリック");
+        },
+    });
+    ui.setTextElement(6, {
+        x: 96,
+        y: 12,
+        width: 128,
+        height: 22,
+        hideFrame: false,
+        name: "§eテキストボタン (0)",
+        onClick: ({ player: p, ui: target }) => {
+            textClickCount += 1;
+            target.updateElement(6, { name: `§eテキストボタン (${textClickCount})` });
+            p.sendMessage(`§e[jucf] テキストボタンをクリック (${textClickCount})`);
+        },
+    });
+    ui.setTextElement(7, {
+        x: 96,
+        y: 40,
+        width: 128,
+        height: 14,
+        hideFrame: true,
+        name: "§b枠なしテキスト表示",
+        onClick: ({ player: p }) => {
+            p.sendMessage("§b[jucf] 枠なしテキスト表示 (96, 40) をクリック");
+        },
+    });
+    ui.setTextElement(8, {
+        x: 236,
+        y: 44,
+        width: 74,
+        height: 12,
+        hideFrame: true,
+        name: "§8↓透明ボタン",
+        onClick: ({ player: p }) => {
+            p.sendMessage("§7[jucf] 案内ラベル (236, 44) をクリック");
+        },
+    });
+    ui.setHitboxElement(9, {
+        x: 242,
+        y: 58,
+        width: 62,
+        height: 40,
+        onClick: ({ player: p, ui: target }) => {
+            textClickCount += 1;
+            target.updateElement(6, { name: `§eテキストボタン (${textClickCount})` });
+            p.sendMessage("§d[jucf] 透明クリック領域 (242, 58, 62x40) をクリック");
         },
     });
     ui.open(player);
