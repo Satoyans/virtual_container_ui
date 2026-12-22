@@ -11,18 +11,19 @@
           },
           {
             "vc_ui_jucf_root@vc_ui.jucf_small_root": {
-              "ignored": "(($container_title - 'vc_ui:jucf') = $container_title)"
+              "ignored": "((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title))"
             }
           }
         ]
       },
       {
+        "array_name": "controls",
         "control_name": "root_panel",
         "operation": "replace",
         "value": [
           {
             "root_panel@common.root_panel": {
-              "ignored": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
+              "ignored": "(not ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title)))",
               "layer": 1,
               "controls": [
                 { "common_panel@common.common_panel": {} },
@@ -58,18 +59,19 @@
           },
           {
             "vc_ui_jucf_root@vc_ui.jucf_large_root": {
-              "ignored": "(($container_title - 'vc_ui:jucf') = $container_title)"
+              "ignored": "((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title))"
             }
           }
         ]
       },
       {
+        "array_name": "controls",
         "control_name": "root_panel",
         "operation": "replace",
         "value": [
           {
             "root_panel@common.root_panel": {
-              "ignored": "(not (($container_title - 'vc_ui:jucf') = $container_title))",
+              "ignored": "(not ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title)))",
               "layer": 1,
               "controls": [
                 { "common_panel@common.common_panel": {} },

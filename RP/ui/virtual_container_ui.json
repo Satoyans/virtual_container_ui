@@ -7,7 +7,7 @@
     "anchor_to": "top_middle",
     "offset": [0, 8],
     "size": [220, 22],
-    "visible": "((not (($container_title - 'vc_ui:') = $container_title)) and (($container_title - 'vc_ui:jucf') = $container_title))",
+    "visible": "((not ((';' + $container_title - 'vc_ui:') = (';' + $container_title))) and ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title)))",
     "controls": [
       {
         "bg": {
@@ -48,7 +48,7 @@
     "layer": 1,
     "$jucf_grid_dimensions|default": [9, 3],
     "$jucf_max_items|default": 27,
-    "$jucf_show_inventory|default": "(not (($container_title - 'vc_ui:jucf:inv') = $container_title))",
+    "$jucf_show_inventory|default": "(not ((';' + $container_title - 'vc_ui:jucf:inv') = (';' + $container_title)))",
     "controls": [
       {
         "jucf_root_stack": {
@@ -76,12 +76,50 @@
                     }
                   },
                   {
-                    "canvas_border": {
+                    "canvas_border_top": {
                       "type": "image",
-                      "texture": "textures/ui/focus_border_white",
+                      "texture": "textures/ui/White",
                       "color": [0.45, 0.55, 0.7],
                       "alpha": 0.65,
-                      "size": ["100%", "100%"],
+                      "size": ["100%", 1],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 1
+                    }
+                  },
+                  {
+                    "canvas_border_bottom": {
+                      "type": "image",
+                      "texture": "textures/ui/White",
+                      "color": [0.45, 0.55, 0.7],
+                      "alpha": 0.65,
+                      "size": ["100%", 1],
+                      "anchor_from": "bottom_left",
+                      "anchor_to": "bottom_left",
+                      "layer": 1
+                    }
+                  },
+                  {
+                    "canvas_border_left": {
+                      "type": "image",
+                      "texture": "textures/ui/White",
+                      "color": [0.45, 0.55, 0.7],
+                      "alpha": 0.65,
+                      "size": [1, "100%"],
+                      "anchor_from": "top_left",
+                      "anchor_to": "top_left",
+                      "layer": 1
+                    }
+                  },
+                  {
+                    "canvas_border_right": {
+                      "type": "image",
+                      "texture": "textures/ui/White",
+                      "color": [0.45, 0.55, 0.7],
+                      "alpha": 0.65,
+                      "size": [1, "100%"],
+                      "anchor_from": "top_right",
+                      "anchor_to": "top_right",
                       "layer": 1
                     }
                   },
@@ -290,8 +328,13 @@
     "size": ["100%", "100%"],
     "controls": [
       {
-        "highlight@common.highlight_slot": {
-          "size": ["100%", "100%"]
+        "highlight": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [1.0, 1.0, 1.0],
+          "alpha": 0.35,
+          "size": ["100%", "100%"],
+          "layer": 10
         }
       },
       {
