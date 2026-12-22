@@ -52,7 +52,6 @@
         "array_name": "controls",
         "operation": "insert_front",
         "value": [
-          { "vc_ui_diag@vc_ui.diag_panel": {} },
           { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
           { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} }
         ]
