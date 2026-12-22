@@ -32,615 +32,16 @@
     ]
   },
 
-  "vc_hook_badge": {
-    "type": "panel",
-    "layer": 100,
-    "anchor_from": "top_right",
-    "anchor_to": "top_right",
-    "offset": [-6, 6],
-    "size": [210, 32],
-    "controls": [
-      {
-        "bg": {
-          "type": "image",
-          "texture": "textures/ui/White",
-          "color": [0.06, 0.16, 0.08],
-          "alpha": 0.88,
-          "size": ["100%", "100%"],
-          "layer": 0
-        }
-      },
-      {
-        "stack": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": [4, 4],
-          "size": ["100% - 8px", "100% - 8px"],
-          "layer": 1,
-          "controls": [
-            {
-              "title": {
-                "type": "label",
-                "text": ";[VC_SCREEN desktop_panel HOOK OK]",
-                "color": [0.4, 1.0, 0.6],
-                "font_scale_factor": 0.72,
-                "size": ["100%", 10],
-                "shadow": true
-              }
-            },
-            {
-              "inner_grid": {
-                "type": "grid",
-                "size": ["100%", 10],
-                "collection_name": "container_items",
-                "grid_dimensions": [1, 1],
-                "maximum_grid_items": 1,
-                "grid_item_template": "vc_ui.vc_hook_slot0"
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-
-  "vc_hook_slot0": {
-    "type": "label",
-    "text": "#text",
-    "size": ["100%", 10],
-    "color": [1.0, 1.0, 0.7],
-    "font_scale_factor": 0.72,
-    "shadow": true,
-    "bindings": [
-      {
-        "binding_name": "#hover_text",
-        "binding_name_override": "#h",
-        "binding_type": "collection",
-        "binding_collection_name": "container_items",
-        "binding_condition": "always"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(';inner_ci=' + #h)",
-        "target_property_name": "#text"
-      }
-    ]
-  },
-
-  "diag_mini": {
-    "type": "stack_panel",
-    "orientation": "vertical",
-    "layer": 99,
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "offset": [-140, -90],
-    "size": [220, 22],
-    "$screen_content|default": "<UNDEF>",
-    "$container_title|default": "<UNDEF>",
-    "controls": [
-      {
-        "row_sc": {
-          "type": "stack_panel",
-          "orientation": "horizontal",
-          "size": ["100%", 10],
-          "controls": [
-            {
-              "k": {
-                "type": "label",
-                "text": ";$inv_sc=",
-                "color": [0.4, 1.0, 0.9],
-                "font_scale_factor": 0.72,
-                "shadow": true
-              }
-            },
-            {
-              "v": {
-                "type": "label",
-                "text": "$screen_content",
-                "color": [1.0, 1.0, 0.6],
-                "font_scale_factor": 0.72,
-                "shadow": true
-              }
-            }
-          ]
-        }
-      },
-      {
-        "row_ct": {
-          "type": "stack_panel",
-          "orientation": "horizontal",
-          "size": ["100%", 10],
-          "controls": [
-            {
-              "k": {
-                "type": "label",
-                "text": ";$inv_ct=",
-                "color": [0.7, 0.85, 1.0],
-                "font_scale_factor": 0.72,
-                "shadow": true
-              }
-            },
-            {
-              "v": {
-                "type": "label",
-                "text": "$container_title",
-                "color": [1.0, 1.0, 1.0],
-                "font_scale_factor": 0.72,
-                "shadow": true
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-
-  "diag_collection_probe": {
-    "type": "grid",
-    "$probe_collection|default": "container_items",
-    "size": ["100%", 10],
-    "collection_name": "$probe_collection",
-    "grid_dimensions": [1, 1],
-    "maximum_grid_items": 1,
-    "grid_item_template": "vc_ui.diag_collection_probe_cell"
-  },
-
-  "diag_collection_probe_cell": {
-    "type": "label",
-    "text": "#text",
-    "size": ["100%", 10],
-    "color": [0.85, 0.95, 1.0],
-    "font_scale_factor": 0.7,
-    "shadow": true,
-    "bindings": [
-      {
-        "binding_name": "#hover_text",
-        "binding_name_override": "#h",
-        "binding_type": "collection",
-        "binding_collection_name": "$probe_collection",
-        "binding_condition": "always"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(';' + $probe_collection + '=' + #h)",
-        "target_property_name": "#text"
-      }
-    ]
-  },
-
-  "diag_panel": {
-    "type": "panel",
-    "layer": 99,
-    "anchor_from": "top_left",
-    "anchor_to": "top_left",
-    "offset": [4, 4],
-    "size": [280, 172],
-    "$diag_panel_name|default": "unknown",
-    "$screen_content|default": "<UNDEF>",
-    "$container_title|default": "<UNDEF>",
-    "controls": [
-      {
-        "diag_bg": {
-          "type": "image",
-          "texture": "textures/ui/White",
-          "color": [0.05, 0.05, 0.08],
-          "alpha": 0.85,
-          "size": ["100%", "100%"],
-          "layer": 0
-        }
-      },
-      {
-        "diag_stack": {
-          "type": "stack_panel",
-          "orientation": "vertical",
-          "anchor_from": "top_left",
-          "anchor_to": "top_left",
-          "offset": [4, 4],
-          "size": ["100% - 8px", "100% - 8px"],
-          "layer": 1,
-          "controls": [
-            {
-              "row_panel": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": ["100%", 10],
-                "controls": [
-                  {
-                    "k": {
-                      "type": "label",
-                      "text": ";[VC_UI DIAG] panel=",
-                      "color": [0.4, 1.0, 0.6],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  },
-                  {
-                    "v": {
-                      "type": "label",
-                      "text": "$diag_panel_name",
-                      "color": [1.0, 1.0, 0.6],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row_sc": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": ["100%", 10],
-                "controls": [
-                  {
-                    "k": {
-                      "type": "label",
-                      "text": ";$sc=",
-                      "color": [0.4, 1.0, 0.9],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  },
-                  {
-                    "v": {
-                      "type": "label",
-                      "text": "$screen_content",
-                      "color": [1.0, 1.0, 0.6],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "row_ct": {
-                "type": "stack_panel",
-                "orientation": "horizontal",
-                "size": ["100%", 10],
-                "controls": [
-                  {
-                    "k": {
-                      "type": "label",
-                      "text": ";$ct=",
-                      "color": [0.7, 0.85, 1.0],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  },
-                  {
-                    "v": {
-                      "type": "label",
-                      "text": "$container_title",
-                      "color": [1.0, 1.0, 1.0],
-                      "font_scale_factor": 0.7,
-                      "shadow": true
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "probe_header": {
-                "type": "label",
-                "text": ";--- collection probes ---",
-                "color": [0.6, 0.7, 0.8],
-                "font_scale_factor": 0.68,
-                "size": ["100%", 9],
-                "shadow": true
-              }
-            },
-            {
-              "probe_container_items@vc_ui.diag_collection_probe": {
-                "$probe_collection": "container_items"
-              }
-            },
-            {
-              "probe_virtual_container_items@vc_ui.diag_collection_probe": {
-                "$probe_collection": "virtual_container_items"
-              }
-            },
-            {
-              "probe_virtual_items@vc_ui.diag_collection_probe": {
-                "$probe_collection": "virtual_items"
-              }
-            },
-            {
-              "probe_virtual_container@vc_ui.diag_collection_probe": {
-                "$probe_collection": "virtual_container"
-              }
-            },
-            {
-              "probe_generic_container_items@vc_ui.diag_collection_probe": {
-                "$probe_collection": "generic_container_items"
-              }
-            },
-            {
-              "probe_chest_items@vc_ui.diag_collection_probe": {
-                "$probe_collection": "chest_items"
-              }
-            },
-            {
-              "parse_header": {
-                "type": "label",
-                "text": ";--- container_items parse ---",
-                "color": [0.6, 0.7, 0.8],
-                "font_scale_factor": 0.68,
-                "size": ["100%", 9],
-                "shadow": true
-              }
-            },
-            {
-              "diag_slot0_grid": {
-                "type": "grid",
-                "size": ["100%", 60],
-                "collection_name": "container_items",
-                "grid_dimensions": [1, 1],
-                "maximum_grid_items": 1,
-                "grid_item_template": "vc_ui.diag_slot0_cell"
-              }
-            }
-          ]
-        }
-      }
-    ]
-  },
-
-  "diag_slot0_cell": {
-    "type": "stack_panel",
-    "orientation": "vertical",
-    "size": ["100%", 60],
-    "controls": [
-      {
-        "row_p20": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [0.6, 0.95, 1.0],
-          "font_scale_factor": 0.7,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-              "target_property_name": "#p"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';p20=' + ('%.20s' * #p))",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      },
-      {
-        "row_sx": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-              "target_property_name": "#p"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';' + #p)",
-              "target_property_name": "#ps"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
-              "target_property_name": "#sx"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#sx * 1.0)",
-              "target_property_name": "#sxn"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';sx=' + #sx + ' ;n=' + #sxn)",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      },
-      {
-        "row_sy": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-              "target_property_name": "#p"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';' + #p)",
-              "target_property_name": "#ps"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
-              "target_property_name": "#sy"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#sy * 1.0)",
-              "target_property_name": "#syn"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';sy=' + #sy + ' ;n=' + #syn)",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      },
-      {
-        "row_ox": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-              "target_property_name": "#p"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';' + #p)",
-              "target_property_name": "#ps"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
-              "target_property_name": "#ox"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#ox * 1.0)",
-              "target_property_name": "#oxn"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';ox=' + #ox + ' ;n=' + #oxn)",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      },
-      {
-        "row_oy": {
-          "type": "label",
-          "text": "#text",
-          "size": ["100%", 10],
-          "color": [1.0, 0.85, 0.5],
-          "font_scale_factor": 0.7,
-          "shadow": true,
-          "bindings": [
-            {
-              "binding_name": "#hover_text",
-              "binding_name_override": "#h",
-              "binding_type": "collection",
-              "binding_collection_name": "container_items",
-              "binding_condition": "always"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-              "target_property_name": "#p"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';' + #p)",
-              "target_property_name": "#ps"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
-              "target_property_name": "#oy"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#oy * 1.0)",
-              "target_property_name": "#oyn"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(';oy=' + #oy + ' ;n=' + #oyn)",
-              "target_property_name": "#text"
-            }
-          ]
-        }
-      }
-    ]
-  },
-
-  "jucf_small_root@vc_ui.jucf_root": {
-    "$jucf_grid_dimensions": [9, 3],
-    "$jucf_max_items": 27
-  },
-
-  "jucf_large_root@vc_ui.jucf_root": {
-    "$jucf_grid_dimensions": [9, 6],
-    "$jucf_max_items": 54
+  "jucf_vc_root@vc_ui.jucf_root": {
+    "$jucf_collection_name": "virtual_container_items"
   },
 
   "jucf_root": {
     "type": "panel",
     "size": ["100%", "100%"],
     "layer": 1,
-    "$jucf_grid_dimensions|default": [9, 3],
-    "$jucf_max_items|default": 27,
+    "$jucf_collection_name|default": "virtual_container_items",
+    "$container_size|default": 27,
     "$jucf_show_inventory|default": "(not ((';' + $container_title - 'vc_ui:jucf:inv') = (';' + $container_title)))",
     "controls": [
       {
@@ -744,9 +145,9 @@
                       "anchor_to": "top_left",
                       "size": ["100%", "100%"],
                       "layer": 5,
-                      "collection_name": "container_items",
-                      "grid_dimensions": "$jucf_grid_dimensions",
-                      "maximum_grid_items": "$jucf_max_items",
+                      "collection_name": "$jucf_collection_name",
+                      "grid_dimensions": [9, 6],
+                      "maximum_grid_items": "$container_size",
                       "grid_item_template": "vc_ui.jucf_slot_cell"
                     }
                   }
@@ -771,23 +172,23 @@
                       "size": [176, 96],
                       "anchor_from": "center",
                       "anchor_to": "center",
-                      "layer": 1
-                    }
-                  },
-                  {
-                    "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {
-                      "anchor_from": "center",
-                      "anchor_to": "center",
-                      "offset": [0, 0],
-                      "layer": 3
-                    }
-                  },
-                  {
-                    "hotbar_grid@common.hotbar_grid_template": {
-                      "anchor_from": "center",
-                      "anchor_to": "center",
-                      "offset": [0, 32],
-                      "layer": 3
+                      "layer": 1,
+                      "controls": [
+                        {
+                          "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {
+                            "anchor_from": "bottom_middle",
+                            "anchor_to": "bottom_middle",
+                            "layer": 3
+                          }
+                        },
+                        {
+                          "hotbar_grid@common.hotbar_grid_template": {
+                            "anchor_from": "bottom_middle",
+                            "anchor_to": "bottom_middle",
+                            "layer": 3
+                          }
+                        }
+                      ]
                     }
                   }
                 ]
@@ -797,6 +198,7 @@
         }
       },
       { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
+      { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } },
       { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
       { "gamepad_cursor@common.gamepad_cursor_button": {} }
     ]
@@ -829,7 +231,7 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "container_items",
+        "binding_collection_name": "$jucf_collection_name",
         "binding_condition": "always"
       },
       {
@@ -909,9 +311,10 @@
   },
 
   "jucf_container_item@common.container_item": {
-    "$item_collection_name": "container_items",
+    "$item_collection_name": "$jucf_collection_name",
     "$background_images": "vc_ui.jucf_cell_image",
     "$button_ref": "vc_ui.jucf_slot_button",
+    "$cell_image_size": ["100%", "100%"],
     "$item_renderer_panel_size": ["100%", "100%"],
     "$item_renderer_size": ["100% - 2px", "100% - 2px"],
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
@@ -924,7 +327,7 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "container_items",
+        "binding_collection_name": "$jucf_collection_name",
         "binding_condition": "always_when_visible"
       },
       {
@@ -982,7 +385,7 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "container_items",
+        "binding_collection_name": "$jucf_collection_name",
         "binding_condition": "always_when_visible"
       },
       {

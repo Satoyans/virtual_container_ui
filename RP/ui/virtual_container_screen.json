@@ -7,7 +7,44 @@
         "operation": "insert_front",
         "value": [
           {
-            "vc_ui_vc_hook_badge@vc_ui.vc_hook_badge": {}
+            "vc_ui_overlay@vc_ui.debug_banner": {}
+          },
+          {
+            "vc_ui_jucf_root@vc_ui.jucf_vc_root": {
+              "ignored": "((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title))"
+            }
+          }
+        ]
+      },
+      {
+        "array_name": "controls",
+        "control_name": "root_panel",
+        "operation": "replace",
+        "value": [
+          {
+            "root_panel@common.root_panel": {
+              "ignored": "(not ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title)))",
+              "size": "$container_root_size",
+              "layer": 1,
+              "controls": [
+                { "common_panel@common.common_panel": {} },
+                {
+                  "container_panel": {
+                    "type": "panel",
+                    "layer": 5,
+                    "controls": [
+                      { "panel_top_half@virtual_container.panel_top_half": {} },
+                      { "inventory_panel_bottom_half_with_label@common.inventory_panel_bottom_half_with_label": {} },
+                      { "hotbar_grid@common.hotbar_grid_template": {} },
+                      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
+                      { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } }
+                    ]
+                  }
+                },
+                { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+                { "gamepad_cursor@common.gamepad_cursor_button": {} }
+              ]
+            }
           }
         ]
       }
