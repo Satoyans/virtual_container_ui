@@ -7,7 +7,6 @@
     "anchor_to": "top_middle",
     "offset": [0, 8],
     "size": [220, 22],
-    "visible": "((not ((';' + $container_title - 'vc_ui:') = (';' + $container_title))) and ((';' + $container_title - 'vc_ui:jucf') = (';' + $container_title)))",
     "controls": [
       {
         "bg": {
@@ -42,7 +41,6 @@
     "layer": 1,
     "$jucf_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
-    "$jucf_show_inventory|default": "(not ((';' + $container_title - 'vc_ui:jucf:inv') = (';' + $container_title)))",
     "controls": [
       {
         "jucf_root_stack": {
@@ -141,12 +139,13 @@
                   {
                     "jucf_slot_grid": {
                       "type": "grid",
+                      "grid_rescaling_type": "horizontal",
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
-                      "size": ["100%", "100%"],
+                      "size": [9, "default"],
+                      "clips_children": false,
                       "layer": 5,
                       "collection_name": "$jucf_collection_name",
-                      "grid_dimensions": [9, 6],
                       "maximum_grid_items": "$container_size",
                       "grid_item_template": "vc_ui.jucf_slot_cell"
                     }
@@ -158,14 +157,14 @@
               "inventory_spacer": {
                 "type": "panel",
                 "size": [1, 4],
-                "ignored": "(not $jucf_show_inventory)"
+                "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))"
               }
             },
             {
               "player_inventory_wrapper": {
                 "type": "panel",
                 "size": [320, 96],
-                "ignored": "(not $jucf_show_inventory)",
+                "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))",
                 "controls": [
                   {
                     "inventory_bg@common.dialog_background_opaque": {
@@ -207,6 +206,7 @@
   "jucf_slot_cell": {
     "type": "panel",
     "size": [1, 1],
+    "clips_children": false,
     "controls": [
       {
         "main_ui@vc_ui.jucf_main_ui": {}

@@ -34,7 +34,7 @@ function createSampleItem(typeId: string, nameTag: string, lore: string[]): Item
 
 function openSampleVirtualContainer(player: Player, requestedSize = DEFAULT_CONTAINER_SIZE): void {
   const size = clampContainerSize(requestedSize);
-  const title = `${VC_TITLE_PREFIX}Virtual Container (${size})`;
+  const title = `${VC_TITLE_PREFIX}test`;
 
   const container = world.virtualContainerManager.create({
     size,
@@ -83,7 +83,6 @@ function openSampleVirtualContainer(player: Player, requestedSize = DEFAULT_CONT
 function openJucfDemo(player: Player, showInventory = false): void {
   const ui = new JucfContainer({
     size: 27,
-    titleSuffix: "Demo",
     showInventory,
   });
 
