@@ -177,8 +177,8 @@
                       "size": [210, 10],
                       "layer": 3,
                       "collection_name": "$jucf_collection_name",
-                      "grid_dimensions": [2, 1],
-                      "maximum_grid_items": 2,
+                      "grid_dimensions": [1, 1],
+                      "maximum_grid_items": 1,
                       "grid_item_template": "vc_ui.jucf_drag_probe_cell"
                     }
                   },
@@ -302,10 +302,13 @@
   "jucf_drag_probe_cell": {
     "type": "label",
     "text": "#text",
-    "size": [105, 10],
+    "size": [210, 10],
     "font_scale_factor": 0.6,
     "color": [0.85, 0.9, 0.6],
     "shadow": true,
+    "property_bag": {
+      "#c_ps": ";"
+    },
     "bindings": [
       {
         "binding_name": "#hover_text",
@@ -315,11 +318,16 @@
         "binding_condition": "always"
       },
       {
-        "binding_name": "#item_id_aux",
-        "binding_name_override": "#aux",
-        "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
-        "binding_condition": "always"
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#p"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #p)",
+        "target_property_name": "#ps"
       },
       {
         "binding_type": "view",
@@ -330,7 +338,55 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(';he=' + #he + ' ;a=' + #aux)",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#he * 512)",
+        "target_property_name": "#lh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne * 512)",
+        "target_property_name": "#ln"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #lh + 's')",
+        "target_property_name": "#fh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #ln + 's')",
+        "target_property_name": "#fn"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh * #c_ps)",
+        "target_property_name": "#keep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fn * #ps)",
+        "target_property_name": "#fresh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#keep + #fresh)",
+        "target_property_name": "#c_ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';lh=' + #lh + ' ;ln=' + #ln + ' ;c=[' + ('%.5s' * #c_ps) + ']')",
         "target_property_name": "#text"
       }
     ]
@@ -357,7 +413,8 @@
       "#anchored_offset_value_x": 0.0,
       "#anchored_offset_value_y": 0.0,
       "#size_binding_x": 18.0,
-      "#size_binding_y": 18.0
+      "#size_binding_y": 18.0,
+      "#c_ps": ";"
     },
     "bindings": [
       {
@@ -382,13 +439,67 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.3s' * #ps) = ';vc')",
+        "source_property_name": "(#h = '')",
+        "target_property_name": "#he"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#he * 512)",
+        "target_property_name": "#lh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne * 512)",
+        "target_property_name": "#ln"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #lh + 's')",
+        "target_property_name": "#fh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #ln + 's')",
+        "target_property_name": "#fn"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh * #c_ps)",
+        "target_property_name": "#keep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fn * #ps)",
+        "target_property_name": "#fresh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#keep + #fresh)",
+        "target_property_name": "#c_ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #c_ps) = ';vc')",
         "target_property_name": "#visible"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
+        "source_property_name": "(('%.9s' * #c_ps) - ('%.5s' * #c_ps))",
         "target_property_name": "#sx"
       },
       {
@@ -400,7 +511,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
+        "source_property_name": "(('%.13s' * #c_ps) - ('%.9s' * #c_ps))",
         "target_property_name": "#sy"
       },
       {
@@ -412,7 +523,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
+        "source_property_name": "(('%.17s' * #c_ps) - ('%.13s' * #c_ps))",
         "target_property_name": "#ox"
       },
       {
@@ -424,7 +535,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
+        "source_property_name": "(('%.21s' * #c_ps) - ('%.17s' * #c_ps))",
         "target_property_name": "#oy"
       },
       {
@@ -460,6 +571,9 @@
   "jucf_item_renderer": {
     "type": "panel",
     "size": ["100%", "100%"],
+    "property_bag": {
+      "#c_ps": ";"
+    },
     "bindings": [
       {
         "binding_name": "#hover_text",
@@ -483,7 +597,61 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.4s' * #ps) = ';vc0')",
+        "source_property_name": "(#h = '')",
+        "target_property_name": "#he"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#he * 512)",
+        "target_property_name": "#lh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne * 512)",
+        "target_property_name": "#ln"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #lh + 's')",
+        "target_property_name": "#fh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #ln + 's')",
+        "target_property_name": "#fn"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh * #c_ps)",
+        "target_property_name": "#keep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fn * #ps)",
+        "target_property_name": "#fresh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#keep + #fresh)",
+        "target_property_name": "#c_ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.4s' * #c_ps) = ';vc0')",
         "target_property_name": "#visible"
       }
     ],
@@ -509,6 +677,9 @@
     "size": ["100% - 2px", "default"],
     "max_size": ["100% - 2px", "100%"],
     "layer": 8,
+    "property_bag": {
+      "#c_ps": ";"
+    },
     "bindings": [
       {
         "binding_name": "#hover_text",
@@ -532,13 +703,67 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.4s' * #ps) = ';vc1')",
+        "source_property_name": "(#h = '')",
+        "target_property_name": "#he"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#he * 512)",
+        "target_property_name": "#lh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne * 512)",
+        "target_property_name": "#ln"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #lh + 's')",
+        "target_property_name": "#fh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #ln + 's')",
+        "target_property_name": "#fn"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh * #c_ps)",
+        "target_property_name": "#keep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fn * #ps)",
+        "target_property_name": "#fresh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#keep + #fresh)",
+        "target_property_name": "#c_ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.4s' * #c_ps) = ';vc1')",
         "target_property_name": "#visible"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(#ps - ('%.21s' * #ps))",
+        "source_property_name": "(#c_ps - ('%.21s' * #c_ps))",
         "target_property_name": "#text"
       }
     ]
@@ -546,6 +771,9 @@
 
   "jucf_cell_image@common.cell_image": {
     "size": ["100%", "100%"],
+    "property_bag": {
+      "#c_ps": ";"
+    },
     "bindings": [
       {
         "binding_name": "#hover_text",
@@ -569,7 +797,61 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "('%.5s' * #ps)",
+        "source_property_name": "(#h = '')",
+        "target_property_name": "#he"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#he * 512)",
+        "target_property_name": "#lh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne * 512)",
+        "target_property_name": "#ln"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #lh + 's')",
+        "target_property_name": "#fh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.' + #ln + 's')",
+        "target_property_name": "#fn"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh * #c_ps)",
+        "target_property_name": "#keep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fn * #ps)",
+        "target_property_name": "#fresh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#keep + #fresh)",
+        "target_property_name": "#c_ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('%.5s' * #c_ps)",
         "target_property_name": "#p5"
       },
       {
