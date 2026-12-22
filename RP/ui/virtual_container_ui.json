@@ -31,6 +31,505 @@
     ]
   },
 
+  "diag_panel": {
+    "type": "panel",
+    "layer": 100,
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [4, 4],
+    "size": [264, 140],
+    "$container_title|default": "<UNDEF>",
+    "controls": [
+      {
+        "diag_bg": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [0.05, 0.05, 0.08],
+          "alpha": 0.85,
+          "size": ["100%", "100%"],
+          "layer": 0
+        }
+      },
+      {
+        "diag_stack": {
+          "type": "stack_panel",
+          "orientation": "vertical",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [4, 4],
+          "size": [256, 132],
+          "layer": 1,
+          "controls": [
+            {
+              "row_title": {
+                "type": "label",
+                "text": ";[VC_UI DIAG] desktop_panel",
+                "color": [0.4, 1.0, 0.6],
+                "font_scale_factor": 0.7,
+                "size": [256, 10],
+                "shadow": true
+              }
+            },
+            {
+              "row_ct": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [256, 10],
+                "controls": [
+                  {
+                    "k": {
+                      "type": "label",
+                      "text": ";$ct=",
+                      "color": [0.7, 0.85, 1.0],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true
+                    }
+                  },
+                  {
+                    "v": {
+                      "type": "label",
+                      "text": "$container_title",
+                      "color": [1.0, 1.0, 1.0],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row_ign": {
+                "type": "stack_panel",
+                "orientation": "horizontal",
+                "size": [256, 10],
+                "controls": [
+                  {
+                    "k": {
+                      "type": "label",
+                      "text": ";ign:",
+                      "color": [0.7, 0.85, 1.0],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true
+                    }
+                  },
+                  {
+                    "m_test": {
+                      "type": "label",
+                      "text": ";test",
+                      "color": [0.4, 1.0, 0.6],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true,
+                      "ignored": "(not ($container_title = 'vc_ui:test'))"
+                    }
+                  },
+                  {
+                    "m_jucf": {
+                      "type": "label",
+                      "text": ";jucf",
+                      "color": [1.0, 0.9, 0.4],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true,
+                      "ignored": "(not ($container_title = 'vc_ui:jucf'))"
+                    }
+                  },
+                  {
+                    "m_inv": {
+                      "type": "label",
+                      "text": ";inv",
+                      "color": [1.0, 0.65, 0.4],
+                      "font_scale_factor": 0.7,
+                      "size": ["default", 10],
+                      "shadow": true,
+                      "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))"
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "row_v_ct": {
+                "type": "label",
+                "text": "#text",
+                "color": [0.9, 0.9, 1.0],
+                "font_scale_factor": 0.7,
+                "size": [256, 10],
+                "shadow": true,
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(';v_ct=[' + #ct + ']')",
+                    "target_property_name": "#text"
+                  }
+                ]
+              }
+            },
+            {
+              "row_v_eq": {
+                "type": "label",
+                "text": "#text",
+                "color": [1.0, 0.9, 0.5],
+                "font_scale_factor": 0.7,
+                "size": [256, 10],
+                "shadow": true,
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf')",
+                    "target_property_name": "#ej"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "target_property_name": "#ei"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:test')",
+                    "target_property_name": "#et"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(';v_eq= j:' + #ej + ' i:' + #ei + ' t:' + #et)",
+                    "target_property_name": "#text"
+                  }
+                ]
+              }
+            },
+            {
+              "diag_vc_slot0_grid": {
+                "type": "grid",
+                "size": [256, 76],
+                "collection_name": "virtual_container_items",
+                "grid_dimensions": [1, 1],
+                "maximum_grid_items": 1,
+                "grid_item_template": "vc_ui.diag_vc_slot0_cell"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "diag_vc_slot0_cell": {
+    "type": "stack_panel",
+    "orientation": "vertical",
+    "size": [256, 76],
+    "controls": [
+      {
+        "row_vc0_h": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [0.85, 0.95, 0.85],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';vc0_h=' + #h)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_p20": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [0.6, 0.95, 1.0],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';p20=' + ('%.20s' * #p))",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_vis": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [0.7, 1.0, 0.7],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.3s' * #ps) = ';vc')",
+              "target_property_name": "#v"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';vis=' + #v)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_sx": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.9s' * #ps) - ('%.5s' * #ps))",
+              "target_property_name": "#sx"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#sx * 1.0)",
+              "target_property_name": "#sxn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';sx=' + #sx + ' ;n=' + #sxn)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_sy": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.13s' * #ps) - ('%.9s' * #ps))",
+              "target_property_name": "#sy"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#sy * 1.0)",
+              "target_property_name": "#syn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';sy=' + #sy + ' ;n=' + #syn)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_ox": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.17s' * #ps) - ('%.13s' * #ps))",
+              "target_property_name": "#ox"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#ox * 1.0)",
+              "target_property_name": "#oxn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';ox=' + #ox + ' ;n=' + #oxn)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      },
+      {
+        "row_oy": {
+          "type": "label",
+          "text": "#text",
+          "size": [256, 10],
+          "color": [1.0, 0.85, 0.5],
+          "font_scale_factor": 0.7,
+          "shadow": true,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.21s' * #ps) - ('%.17s' * #ps))",
+              "target_property_name": "#oy"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#oy * 1.0)",
+              "target_property_name": "#oyn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';oy=' + #oy + ' ;n=' + #oyn)",
+              "target_property_name": "#text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
   "jucf_vc_root@vc_ui.jucf_root": {
     "$jucf_collection_name": "virtual_container_items"
   },
