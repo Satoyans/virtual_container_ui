@@ -11,12 +11,32 @@
           },
           {
             "vc_ui_overlay@vc_ui.debug_banner": {
-              "ignored": "(not ($container_title = 'vc_ui:test'))"
+              "property_bag": {
+                "#ct": "$container_title"
+              },
+              "bindings": [
+                {
+                  "binding_type": "view",
+                  "binding_condition": "always",
+                  "source_property_name": "(#ct = 'vc_ui:test')",
+                  "target_property_name": "#visible"
+                }
+              ]
             }
           },
           {
             "vc_ui_jucf_root@vc_ui.jucf_vc_root": {
-              "ignored": "(not (($container_title = 'vc_ui:jucf') or ($container_title = 'vc_ui:jucf:inv')))"
+              "property_bag": {
+                "#ct": "$container_title"
+              },
+              "bindings": [
+                {
+                  "binding_type": "view",
+                  "binding_condition": "always",
+                  "source_property_name": "((#ct = 'vc_ui:jucf') or (#ct = 'vc_ui:jucf:inv'))",
+                  "target_property_name": "#visible"
+                }
+              ]
             }
           }
         ]
@@ -32,9 +52,19 @@
         "value": [
           {
             "root_panel@common.root_panel": {
-              "ignored": "(($container_title = 'vc_ui:jucf') or ($container_title = 'vc_ui:jucf:inv'))",
               "size": "$container_root_size",
               "layer": 1,
+              "property_bag": {
+                "#ct": "$container_title"
+              },
+              "bindings": [
+                {
+                  "binding_type": "view",
+                  "binding_condition": "always",
+                  "source_property_name": "(not ((#ct = 'vc_ui:jucf') or (#ct = 'vc_ui:jucf:inv')))",
+                  "target_property_name": "#visible"
+                }
+              ],
               "controls": [
                 { "common_panel@common.common_panel": {} },
                 {

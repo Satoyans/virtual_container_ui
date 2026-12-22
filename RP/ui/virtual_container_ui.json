@@ -656,14 +656,34 @@
               "inventory_spacer": {
                 "type": "panel",
                 "size": [1, 4],
-                "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))"
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "target_property_name": "#visible"
+                  }
+                ]
               }
             },
             {
               "player_inventory_wrapper": {
                 "type": "panel",
                 "size": [320, 96],
-                "ignored": "(not ($container_title = 'vc_ui:jucf:inv'))",
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "target_property_name": "#visible"
+                  }
+                ],
                 "controls": [
                   {
                     "inventory_bg@common.dialog_background_opaque": {
