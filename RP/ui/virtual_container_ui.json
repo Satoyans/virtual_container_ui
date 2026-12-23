@@ -401,46 +401,53 @@
                             ],
                             "controls": [
                               {
-                                "pan_canvas": {
-                                  "type": "input_panel",
+                                "pan_grab_shift": {
+                                  "type": "panel",
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
-                                  "offset": [-5000, -5000],
-                                  "size": [10640, 10360],
-                                  "draggable": "both",
-                                  "contained": false,
+                                  "offset": [-1000, -1000],
+                                  "size": [2640, 2360],
                                   "clips_children": false,
-                                  "always_handle_pointer": true,
-                                  "always_listen_to_input": true,
-                                  "layer": 2,
-                                  "button_mappings": [
-                                    {
-                                      "from_button_id": "button.menu_secondary_select",
-                                      "to_button_id": "button.menu_select",
-                                      "mapping_type": "pressed",
-                                      "button_up_right_of_first_refusal": true
-                                    }
-                                  ],
                                   "controls": [
                                     {
-                                      "pan_content": {
-                                        "type": "panel",
+                                      "pan_canvas": {
+                                        "type": "input_panel",
                                         "anchor_from": "top_left",
                                         "anchor_to": "top_left",
-                                        "offset": [5000, 5000],
-                                        "size": [640, 360],
+                                        "offset": [0, 0],
+                                        "size": [2640, 2360],
+                                        "draggable": "both",
+                                        "contained": false,
                                         "clips_children": false,
+                                        "layer": 2,
+                                        "button_mappings": [
+                                          {
+                                            "from_button_id": "button.menu_secondary_select",
+                                            "to_button_id": "button.menu_select",
+                                            "mapping_type": "pressed",
+                                            "button_up_right_of_first_refusal": true
+                                          }
+                                        ],
                                         "controls": [
                                           {
-                                            "pan_surface": {
-                                              "type": "image",
-                                              "texture": "textures/ui/White",
-                                              "color": [0.07, 0.1, 0.15],
-                                              "alpha": 0.55,
-                                              "size": ["100%", "100%"],
-                                              "layer": 0
-                                            }
-                                          },
+                                            "pan_content": {
+                                              "type": "panel",
+                                              "anchor_from": "top_left",
+                                              "anchor_to": "top_left",
+                                              "offset": [1000, 1000],
+                                              "size": [640, 360],
+                                              "clips_children": false,
+                                              "controls": [
+                                                {
+                                                  "pan_surface": {
+                                                    "type": "image",
+                                                    "texture": "textures/ui/White",
+                                                    "color": [0.07, 0.1, 0.15],
+                                                    "alpha": 0.55,
+                                                    "size": ["100%", "100%"],
+                                                    "layer": 0
+                                                  }
+                                                },
                                     {
                                       "pan_edge_top": {
                                         "type": "image",
@@ -662,6 +669,9 @@
                                         ]
                                       }
                                     }
+                                  ]
+                                }
+                              }
                             ]
                           }
                         }
