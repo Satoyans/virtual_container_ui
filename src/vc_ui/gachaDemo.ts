@@ -107,6 +107,11 @@ const RARITY_META: Record<Rarity, RarityMeta> = {
 };
 
 const FLASH_TEXTURE = "textures/vc_ui/gacha_flash";
+const BTN_GOLD = "textures/vc_ui/gacha_btn_gold";
+const BTN_BLUE = "textures/vc_ui/gacha_btn_blue";
+const BTN_EMERALD = "textures/vc_ui/gacha_btn_emerald";
+const BTN_DARK = "textures/vc_ui/gacha_btn_dark";
+const BTN_CLOSE = "textures/vc_ui/gacha_btn_close";
 
 const GACHA_POOLS: Record<GachaType, Record<Rarity, readonly GachaPoolEntry[]>> = {
   weapon: {
@@ -203,11 +208,9 @@ function rollRarity(guaranteedSrPlus: boolean): Rarity {
 }
 
 function rollShownRarity(trueRarity: Rarity): Rarity {
+  // 昇格演出は SSR 当選時のみ発生させる
   if (trueRarity === "SSR" && Math.random() < 0.45) {
     return pickRandom(["N", "R", "SR"] as const);
-  }
-  if (trueRarity === "SR" && Math.random() < 0.25) {
-    return pickRandom(["N", "R"] as const);
   }
   return trueRarity;
 }
@@ -251,7 +254,6 @@ export function openGachaDemo(player: Player): void {
   let pulls: PullSlotState[] = [];
   let isPlacing = false;
   let isBatchOpening = false;
-  let totalPullCount = 0;
   const timers = new Set<number>();
 
   const schedule = (ticks: number, fn: () => void): void => {
@@ -294,25 +296,16 @@ export function openGachaDemo(player: Player): void {
   const updateHeader = (): void => {
     const tMeta = GACHA_TYPE_META[activeType];
     ui.setTextElement(1, {
-      x: 16,
+      x: 132,
       y: 31,
-      width: 220,
-      height: 12,
+      width: 200,
+      height: 14,
       hideFrame: true,
       disableClick: true,
       hideHover: true,
-      labelText: mode === "menu" ? "§eガチャメニュー" : `${tMeta.color}${tMeta.name} §7(${mode === "ten" ? "10連" : "単発"})`,
+      labelText: mode === "menu" ? "§eガチャメニュー" : `${tMeta.color}${tMeta.name}`,
     });
-    ui.setTextElement(2, {
-      x: 248,
-      y: 31,
-      width: 182,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: `§7累計: ${totalPullCount}回  閉鎖で消滅`,
-    });
+    ui.hideElement(2);
   };
 
   const buildPullState = (count: number): PullSlotState[] => {
@@ -352,11 +345,13 @@ export function openGachaDemo(player: Player): void {
     const opened = p?.stage === "opened";
 
     ui.setTextElement(34, {
-      x: 34,
+      x: 68,
       y: 202,
-      width: 92,
-      height: 22,
-      frameStyle: "default",
+      width: 96,
+      height: 24,
+      texturePath: BTN_BLUE,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: "§fメニューへ",
@@ -365,11 +360,13 @@ export function openGachaDemo(player: Player): void {
       },
     });
     ui.setTextElement(35, {
-      x: 136,
+      x: 176,
       y: 202,
-      width: 112,
-      height: 22,
-      frameStyle: opened ? "gold" : "green",
+      width: 114,
+      height: 24,
+      texturePath: opened ? BTN_GOLD : BTN_EMERALD,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: opened ? "§eもう1回単発" : "§aシュルカー開封",
@@ -381,25 +378,15 @@ export function openGachaDemo(player: Player): void {
         }
       },
     });
-    ui.setTextElement(36, {
-      x: 258,
-      y: 202,
-      width: 92,
-      height: 22,
-      frameStyle: "default",
-      hideHover: true,
-      touchSingleTap: true,
-      labelText: "§b10連へ切替",
-      onClick: () => {
-        startTenPull();
-      },
-    });
+    ui.hideElement(36);
     ui.setTextElement(37, {
-      x: 360,
+      x: 302,
       y: 202,
-      width: 72,
-      height: 22,
-      frameStyle: "dark_dim",
+      width: 96,
+      height: 24,
+      texturePath: BTN_DARK,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: "§c閉じる",
@@ -418,14 +405,16 @@ export function openGachaDemo(player: Player): void {
         : hasClosedOrUnplaced()
           ? "§a一括開封"
           : "§7開封中...";
-    const midStyle = isPlacing ? "default" : allOpen ? "gold" : "green";
+    const midTex = isPlacing ? BTN_BLUE : allOpen ? BTN_GOLD : BTN_EMERALD;
 
     ui.setTextElement(34, {
-      x: 34,
+      x: 68,
       y: 202,
-      width: 92,
-      height: 22,
-      frameStyle: "default",
+      width: 96,
+      height: 24,
+      texturePath: BTN_BLUE,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: "§fメニューへ",
@@ -434,11 +423,13 @@ export function openGachaDemo(player: Player): void {
       },
     });
     ui.setTextElement(35, {
-      x: 136,
+      x: 176,
       y: 202,
-      width: 112,
-      height: 22,
-      frameStyle: midStyle,
+      width: 114,
+      height: 24,
+      texturePath: midTex,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: midLabel,
@@ -452,25 +443,15 @@ export function openGachaDemo(player: Player): void {
         }
       },
     });
-    ui.setTextElement(36, {
-      x: 258,
-      y: 202,
-      width: 92,
-      height: 22,
-      frameStyle: "default",
-      hideHover: true,
-      touchSingleTap: true,
-      labelText: "§b単発へ切替",
-      onClick: () => {
-        startSinglePull();
-      },
-    });
+    ui.hideElement(36);
     ui.setTextElement(37, {
-      x: 360,
+      x: 302,
       y: 202,
-      width: 72,
-      height: 22,
-      frameStyle: "dark_dim",
+      width: 96,
+      height: 24,
+      texturePath: BTN_DARK,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: "§c閉じる",
@@ -597,6 +578,7 @@ export function openGachaDemo(player: Player): void {
           disableClick: true,
           hideHover: true,
         });
+        const isPromoted = state.shownRarity !== state.trueRarity;
         ui.setTextElement(24, {
           x: 170,
           y: 140,
@@ -605,7 +587,9 @@ export function openGachaDemo(player: Player): void {
           hideFrame: true,
           disableClick: true,
           hideHover: true,
-          labelText: `${trueMeta.color}${trueMeta.label} へ昇格!`,
+          labelText: isPromoted
+            ? `${trueMeta.color}${trueMeta.label} へ昇格!`
+            : `${trueMeta.color}${trueMeta.label}!!`,
         });
         ui.hideElement(25);
       } else if (state.stage === "flashing") {
@@ -643,7 +627,7 @@ export function openGachaDemo(player: Player): void {
           disableClick: true,
           hideHover: false,
           hoverText: `${trueMeta.color}[${trueMeta.label}] ${state.item.label}`,
-          lore: ["§7ガチャ獲得品（閉鎖で消滅）"],
+          lore: ["§7ガチャ獲得品"],
         });
         ui.setTextElement(24, {
           x: 170,
@@ -833,7 +817,7 @@ export function openGachaDemo(player: Player): void {
         disableClick: true,
         hideHover: false,
         hoverText: `${trueMeta.color}[${trueMeta.label}] ${state.item.label}`,
-        lore: ["§7ガチャ獲得品（閉鎖で消滅）"],
+        lore: ["§7ガチャ獲得品"],
       });
       ui.setTextElement(labelSlot, {
         x: pos.x + 2,
@@ -848,6 +832,43 @@ export function openGachaDemo(player: Player): void {
     }
   };
 
+  const runShakeAndReveal = (state: PullSlotState): void => {
+    const trueMeta = RARITY_META[state.trueRarity];
+    state.stage = "promoting2";
+    state.shakeStep = 0;
+    renderPullSlot(state);
+    playSoundSafe(player, "note.bell", 1.2, 0.95);
+    playSoundSafe(player, "random.orb", 1.35, 0.95);
+
+    // SSR シュルカーを 2 tick × 15 ステップ = 30 tick (1.5 秒) 小刻みに振動させてから開封
+    for (let step = 1; step < PROMOTION_SHAKE_STEPS.length; step++) {
+      schedule(step * 2, () => {
+        if (state.stage !== "promoting2") return;
+        state.shakeStep = step;
+        renderPullSlot(state);
+        const sfx = SHAKE_SOUND_STEPS[step];
+        if (sfx) {
+          playSoundSafe(player, sfx.sound, sfx.pitch, sfx.volume);
+        }
+      });
+    }
+
+    schedule(PROMOTION_SHAKE_STEPS.length * 2, () => {
+      if (state.stage !== "promoting2") return;
+      state.stage = "opened";
+      renderPullSlot(state);
+      playSoundSafe(player, trueMeta.openSound, trueMeta.openPitch, 0.95);
+      if (isAllOpened()) {
+        isBatchOpening = false;
+      }
+      if (mode === "ten") {
+        renderTenFooter();
+      } else {
+        renderSingleFooter();
+      }
+    });
+  };
+
   const triggerOpenSlot = (state: PullSlotState): void => {
     if (state.stage !== "closed") {
       return;
@@ -857,7 +878,7 @@ export function openGachaDemo(player: Player): void {
     const trueMeta = RARITY_META[state.trueRarity];
 
     if (isPromotion) {
-      // 昇格演出: 合計 26 tick (約 1.3 秒) の溜め＋脈動＋サウンド上昇
+      // 昇格演出（SSR 限定）: 閃光脈動 16 tick + 振動 30 tick = 合計 46 tick (約 2.3 秒)
       state.stage = "promoting1";
       renderPullSlot(state);
       playSoundSafe(player, "note.chime", 1.15, 0.9);
@@ -872,40 +893,14 @@ export function openGachaDemo(player: Player): void {
 
       schedule(16, () => {
         if (state.stage !== "promoting1b") return;
-        state.stage = "promoting2";
-        state.shakeStep = 0;
-        renderPullSlot(state);
-        playSoundSafe(player, "note.bell", 1.2, 0.95);
-        playSoundSafe(player, "random.orb", 1.35, 0.95);
-
-        // 昇格後シュルカーを 2 tick × 15 ステップ = 30 tick (1.5 秒) 小刻みに振動させてから開封
-        for (let step = 1; step < PROMOTION_SHAKE_STEPS.length; step++) {
-          schedule(step * 2, () => {
-            if (state.stage !== "promoting2") return;
-            state.shakeStep = step;
-            renderPullSlot(state);
-            const sfx = SHAKE_SOUND_STEPS[step];
-            if (sfx) {
-              playSoundSafe(player, sfx.sound, sfx.pitch, sfx.volume);
-            }
-          });
-        }
-
-        schedule(PROMOTION_SHAKE_STEPS.length * 2, () => {
-          if (state.stage !== "promoting2") return;
-          state.stage = "opened";
-          renderPullSlot(state);
-          playSoundSafe(player, trueMeta.openSound, trueMeta.openPitch, 0.95);
-          if (isAllOpened()) {
-            isBatchOpening = false;
-          }
-          if (mode === "ten") {
-            renderTenFooter();
-          } else {
-            renderSingleFooter();
-          }
-        });
+        runShakeAndReveal(state);
       });
+      return;
+    }
+
+    if (state.trueRarity === "SSR") {
+      // 通常 SSR も開封前に 1.5 秒小刻み振動演出を入れる
+      runShakeAndReveal(state);
       return;
     }
 
@@ -979,7 +974,9 @@ export function openGachaDemo(player: Player): void {
       y: 52,
       width: 112,
       height: 24,
-      frameStyle: activeType === "weapon" ? "gold" : "dark_dim",
+      texturePath: activeType === "weapon" ? BTN_GOLD : BTN_DARK,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: activeType === "weapon" ? "§e武器ガチャ" : "§7武器ガチャ",
@@ -993,7 +990,9 @@ export function openGachaDemo(player: Player): void {
       y: 82,
       width: 112,
       height: 24,
-      frameStyle: activeType === "material" ? "gold" : "dark_dim",
+      texturePath: activeType === "material" ? BTN_GOLD : BTN_DARK,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
       labelText: activeType === "material" ? "§e素材ガチャ" : "§7素材ガチャ",
@@ -1043,7 +1042,7 @@ export function openGachaDemo(player: Player): void {
       y: 52,
       width: 298,
       height: 136,
-      texturePath: activeType === "weapon" ? "textures/vc_ui/gacha_card_ssr" : "textures/vc_ui/gacha_card_sr",
+      texturePath: "textures/vc_ui/gem_info_panel_bg",
       frameStyle: "none",
       disableClick: true,
       hideHover: true,
@@ -1067,47 +1066,18 @@ export function openGachaDemo(player: Player): void {
           label: feat.label,
           enchanted: activeType === "weapon" && (feat.rarity === "SSR" || feat.rarity === "SR"),
         }),
-        x: 170 + idx * 66,
-        y: 86,
-        width: 34,
-        height: 34,
-        frameStyle: fm.frameStyle,
+        x: 164 + idx * 69,
+        y: 100,
+        width: 40,
+        height: 40,
+        texturePath: fm.cardTex,
+        frameStyle: "none",
+        hideFrame: true,
         disableClick: true,
         hideHover: false,
         hoverText: `${fm.color}[${fm.label}] ${feat.label}`,
         lore: ["§7ピックアップ対象"],
       });
-    });
-
-    ui.setTextElement(20, {
-      x: 158,
-      y: 134,
-      width: 274,
-      height: 14,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: "§e10連の10枠目は SR以上確定 / 昇格演出あり",
-    });
-    ui.setTextElement(21, {
-      x: 158,
-      y: 154,
-      width: 274,
-      height: 14,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: "§7出たシュルカーをクリックして開封します",
-    });
-    ui.setTextElement(22, {
-      x: 158,
-      y: 170,
-      width: 274,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: "§8※ 画面を閉じると獲得アイテムは消滅します",
     });
 
     // 下部実行ボタン (Slots 34..35)
@@ -1116,10 +1086,12 @@ export function openGachaDemo(player: Player): void {
       y: 198,
       width: 142,
       height: 26,
-      frameStyle: "default",
+      texturePath: BTN_BLUE,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
-      labelText: "§b単発を引く (1回)",
+      labelText: "§b単発を引く",
       onClick: () => {
         startSinglePull();
       },
@@ -1129,10 +1101,12 @@ export function openGachaDemo(player: Player): void {
       y: 198,
       width: 142,
       height: 26,
-      frameStyle: "gold",
+      texturePath: BTN_GOLD,
+      frameStyle: "none",
+      hideFrame: true,
       hideHover: true,
       touchSingleTap: true,
-      labelText: "§e10連を引く (SR+確定)",
+      labelText: "§e10連を引く",
       onClick: () => {
         startTenPull();
       },
@@ -1142,7 +1116,6 @@ export function openGachaDemo(player: Player): void {
   const startSinglePull = (): void => {
     clearAllTimers();
     mode = "single";
-    totalPullCount += 1;
     pulls = buildPullState(1);
     pulls[0].stage = "closed";
     hideDynamicSlots();
@@ -1157,7 +1130,6 @@ export function openGachaDemo(player: Player): void {
   const startTenPull = (): void => {
     clearAllTimers();
     mode = "ten";
-    totalPullCount += 10;
     pulls = buildPullState(10);
     isPlacing = true;
     hideDynamicSlots();
@@ -1200,11 +1172,13 @@ export function openGachaDemo(player: Player): void {
     y: 29,
     width: 16,
     height: 16,
-    hideFrame: false,
+    texturePath: BTN_CLOSE,
+    frameStyle: "none",
+    hideFrame: true,
     touchSingleTap: true,
-    labelText: "§c×",
+    labelText: "§f×",
     hoverText: "§c閉じる",
-    lore: ["§7画面を閉じると獲得品は消滅します"],
+    lore: ["§7画面を閉じます"],
     onClick: ({ player: pl, ui: target }) => {
       target.close(pl);
     },
