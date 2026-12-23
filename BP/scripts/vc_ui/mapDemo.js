@@ -151,6 +151,12 @@ function worldToMapUv(x, z) {
         v: clampNormalized(rawV),
     };
 }
+function mapUvToWorld(u, v) {
+    return {
+        x: Math.round(MAP_WORLD_BOUNDS.minX + u * (MAP_WORLD_BOUNDS.maxX - MAP_WORLD_BOUNDS.minX)),
+        z: Math.round(MAP_WORLD_BOUNDS.minZ + v * (MAP_WORLD_BOUNDS.maxZ - MAP_WORLD_BOUNDS.minZ)),
+    };
+}
 export function openMapDemo(player) {
     const ui = new JucfContainer({
         size: 54,
@@ -222,7 +228,7 @@ export function openMapDemo(player) {
                 hideFrame: true,
                 disableClick: true,
                 hideHover: true,
-                labelText: "§8TP機能: オフ（表示のみ）",
+                labelText: "§7座標: -",
             });
             ui.setTextElement(14, {
                 x: 298,
@@ -234,7 +240,7 @@ export function openMapDemo(player) {
                 touchSingleTap: true,
                 labelText: "§8地点を選択してください",
                 hoverText: "§7地点確認",
-                lore: ["§7マップ上のピンをクリックしてください", "§8※ TP機能は無効です"],
+                lore: ["§7マップ上のピンをクリックしてください"],
                 onClick: ({ player: p }) => {
                     p.sendMessage("§7[map] 先にマップ上のピンを選択してください。");
                 },
@@ -242,8 +248,7 @@ export function openMapDemo(player) {
             return;
         }
         const meta = CATEGORY_META[wp.category];
-        const pctX = Math.round(wp.u * 100);
-        const pctY = Math.round(wp.v * 100);
+        const coord = mapUvToWorld(wp.u, wp.v);
         ui.setImageElement(8, {
             x: 306,
             y: 44,
@@ -301,7 +306,7 @@ export function openMapDemo(player) {
             hideFrame: true,
             disableClick: true,
             hideHover: true,
-            labelText: `§8位置: ${pctX}%, ${pctY}% / TPオフ`,
+            labelText: `§7座標: X=${coord.x}, Z=${coord.z}`,
         });
         ui.setTextElement(14, {
             x: 298,
@@ -311,11 +316,12 @@ export function openMapDemo(player) {
             frameStyle: "green",
             hideHover: false,
             touchSingleTap: true,
-            labelText: `§a選択中: ${wp.name}`,
-            hoverText: `${meta.color}${wp.name}`,
-            lore: ["§7クリックで地点情報をチャット出力", "§8※ TP機能は無効（表示のみ）"],
-            onClick: ({ player: p }) => {
-                p.sendMessage(`§e[map] ${wp.name} §7(${meta.label} / 位置 ${pctX}%, ${pctY}%) - TP機能は無効です`);
+            labelText: `§a${wp.name}へテレポート`,
+            hoverText: `${meta.color}${wp.name}へテレポート`,
+            lore: ["§7クリックで画面を閉じて移動"],
+            onClick: ({ player: p, ui: target }) => {
+                p.sendMessage(`§a[map] ${wp.name} へテレポートしました §7(X=${coord.x}, Z=${coord.z})`);
+                target.close(p);
             },
         });
     };
@@ -432,7 +438,7 @@ export function openMapDemo(player) {
         hideFrame: true,
         disableClick: true,
         hideHover: true,
-        labelText: "§6■拠点  §b■海・水辺  §c■施設",
+        labelText: "§6拠点  §b海・水辺  §c施設・自然",
     });
     ui.setTextElement(16, {
         x: 304,
@@ -442,7 +448,7 @@ export function openMapDemo(player) {
         hideFrame: true,
         disableClick: true,
         hideHover: true,
-        labelText: "§a■現在地  §e■選択中",
+        labelText: "§a現在地  §e選択中",
     });
     ui.setTextElement(17, {
         x: 304,
@@ -485,7 +491,7 @@ export function openMapDemo(player) {
                 `§7種別: ${meta.color}${meta.label}`,
                 wp.description1,
                 wp.description2,
-                "§8クリックで詳細を表示（TPなし）",
+                "§8クリックで詳細を表示",
             ],
             onClick: () => {
                 selectWaypoint(wp);
@@ -509,7 +515,6 @@ export function openMapDemo(player) {
         lore: [
             `§f${player.name}`,
             `§7X: ${locX} / Y: ${locY} / Z: ${locZ}`,
-            "§8※ 座標範囲は仮値（MAP_WORLD_BOUNDS）",
         ],
     });
     ui.open(player);
