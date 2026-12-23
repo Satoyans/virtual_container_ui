@@ -22,13 +22,78 @@ interface SkillNodeDef {
   lines: readonly LineRect[];
 }
 
+interface BranchLabelDef {
+  slot: number;
+  x: number;
+  y: number;
+  text: string;
+}
+
+interface ZoomStep {
+  scale: number;
+  label: string;
+  nodeSize: number;
+  lineThick: number;
+  spRect: readonly [number, number, number, number];
+  resetRect: readonly [number, number, number, number];
+}
+
 interface PlayerSkillState {
   sp: number;
   unlocked: Set<string>;
+  zoomIndex: number;
 }
 
 const INITIAL_SP = 12;
 const NODE_SIZE = 22;
+const CENTER_X = 320;
+const CENTER_Y = 180;
+const DEFAULT_ZOOM_INDEX = 2;
+
+const ZOOM_STEPS: readonly ZoomStep[] = [
+  { scale: 0.45, label: "0.45x", nodeSize: 14, lineThick: 1, spRect: [284, 166, 72, 14], resetRect: [294, 182, 52, 12] },
+  { scale: 0.75, label: "0.75x", nodeSize: 18, lineThick: 2, spRect: [276, 162, 88, 18], resetRect: [290, 183, 60, 14] },
+  { scale: 1.0, label: "1.0x", nodeSize: 22, lineThick: 2, spRect: [264, 160, 112, 22], resetRect: [286, 186, 68, 16] },
+  { scale: 1.35, label: "1.35x", nodeSize: 28, lineThick: 3, spRect: [252, 155, 136, 26], resetRect: [278, 186, 84, 20] },
+];
+
+const BRANCH_LABELS: readonly BranchLabelDef[] = [
+  { slot: 18, x: 320, y: 6, text: "§c攻撃" },
+  { slot: 19, x: 320, y: 352, text: "§9防御" },
+  { slot: 20, x: 20, y: 171, text: "§6採掘" },
+  { slot: 21, x: 620, y: 171, text: "§a機動" },
+];
+
+const ZOOM_OUT_SLOT = 24;
+const ZOOM_LABEL_SLOT = 25;
+const ZOOM_IN_SLOT = 26;
+
+function scaleCoord(value: number, center: number, scale: number): number {
+  return Math.round(center + (value - center) * scale);
+}
+
+function scaleLineRect(line: LineRect, scale: number, lineThick: number): LineRect {
+  if (line.width >= line.height) {
+    const x1 = scaleCoord(line.x, CENTER_X, scale);
+    const x2 = scaleCoord(line.x + line.width, CENTER_X, scale);
+    const midY = scaleCoord(line.y + line.height / 2, CENTER_Y, scale);
+    return {
+      x: x1,
+      y: Math.round(midY - lineThick / 2),
+      width: Math.max(1, x2 - x1),
+      height: lineThick,
+    };
+  }
+  const midX = scaleCoord(line.x + line.width / 2, CENTER_X, scale);
+  const y1 = scaleCoord(line.y, CENTER_Y, scale);
+  const y2 = scaleCoord(line.y + line.height, CENTER_Y, scale);
+  return {
+    x: Math.round(midX - lineThick / 2),
+    y: y1,
+    width: lineThick,
+    height: Math.max(1, y2 - y1),
+  };
+}
 
 const SKILL_NODES: readonly SkillNodeDef[] = [
   // 上：攻撃系
@@ -273,7 +338,7 @@ const playerStates = new Map<string, PlayerSkillState>();
 function getOrCreateState(player: Player): PlayerSkillState {
   let state = playerStates.get(player.id);
   if (!state) {
-    state = { sp: INITIAL_SP, unlocked: new Set<string>() };
+    state = { sp: INITIAL_SP, unlocked: new Set<string>(), zoomIndex: DEFAULT_ZOOM_INDEX };
     playerStates.set(player.id, state);
   }
   return state;
@@ -288,11 +353,15 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
   });
 
   const renderTree = (): void => {
+    const step = ZOOM_STEPS[state.zoomIndex] ?? ZOOM_STEPS[DEFAULT_ZOOM_INDEX];
+    const [spX, spY, spW, spH] = step.spRect;
+    const [rsX, rsY, rsW, rsH] = step.resetRect;
+
     ui.setTextElement(0, {
-      x: 264,
-      y: 160,
-      width: 112,
-      height: 22,
+      x: spX,
+      y: spY,
+      width: spW,
+      height: spH,
       frameStyle: "default",
       name: `§e残りSP: ${state.sp}`,
       onClick: ({ player: p }) => {
@@ -301,10 +370,10 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
     });
 
     ui.setTextElement(1, {
-      x: 286,
-      y: 186,
-      width: 68,
-      height: 16,
+      x: rsX,
+      y: rsY,
+      width: rsW,
+      height: rsH,
       frameStyle: "default",
       name: "§c[リセット]",
       onClick: ({ player: p }) => {
@@ -312,6 +381,74 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
         state.unlocked.clear();
         renderTree();
         p.sendMessage(`§c[skill] スキルをリセットしました（SP: ${state.sp}）`);
+      },
+    });
+
+    for (const label of BRANCH_LABELS) {
+      const lx = scaleCoord(label.x, CENTER_X, step.scale);
+      const ly = scaleCoord(label.y, CENTER_Y, step.scale);
+      ui.setTextElement(label.slot, {
+        x: lx - 18,
+        y: ly - 7,
+        width: 36,
+        height: 14,
+        frameStyle: "none",
+        hideHover: true,
+        name: label.text,
+      });
+    }
+
+    const atMinZoom = state.zoomIndex <= 0;
+    const atMaxZoom = state.zoomIndex >= ZOOM_STEPS.length - 1;
+
+    ui.setTextElement(ZOOM_OUT_SLOT, {
+      x: 74,
+      y: 2,
+      width: 18,
+      height: 14,
+      frameStyle: atMinZoom ? "dark_dim" : "default",
+      hideHover: false,
+      name: atMinZoom ? "§8-" : "§f-",
+      lore: [atMinZoom ? "§7最小倍率です" : "§7クリックで縮小"],
+      onClick: () => {
+        if (state.zoomIndex > 0) {
+          state.zoomIndex -= 1;
+          renderTree();
+        }
+      },
+    });
+
+    ui.setTextElement(ZOOM_LABEL_SLOT, {
+      x: 94,
+      y: 2,
+      width: 36,
+      height: 14,
+      frameStyle: "default",
+      hideHover: false,
+      name: `§f${step.label}`,
+      lore: ["§7クリックで 1.0x にリセット"],
+      onClick: () => {
+        if (state.zoomIndex !== DEFAULT_ZOOM_INDEX) {
+          state.zoomIndex = DEFAULT_ZOOM_INDEX;
+          renderTree();
+        }
+      },
+    });
+
+    ui.setTextElement(ZOOM_IN_SLOT, {
+      x: 132,
+      y: 2,
+      width: 18,
+      height: 14,
+      frameStyle: atMaxZoom ? "dark_dim" : "default",
+      hideHover: false,
+      name: atMaxZoom ? "§8+" : "§f+",
+      lore: [atMaxZoom ? "§7最大倍率です" : "§7クリックで拡大"],
+      onClick: () => {
+        if (state.zoomIndex < ZOOM_STEPS.length - 1) {
+          state.zoomIndex += 1;
+          renderTree();
+        }
       },
     });
 
@@ -330,13 +467,21 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
           ? "green"
           : "dark_dim";
       const lineTex = isUnlocked ? "gd" : canAfford ? "gn" : "gy";
-      const subImages: JucfSubImage[] = node.lines.map((line) => ({
-        texId: lineTex,
-        x: line.x,
-        y: line.y,
-        width: line.width,
-        height: line.height,
-      }));
+      const subImages: JucfSubImage[] = node.lines.map((line) => {
+        const scaled = scaleLineRect(line, step.scale, step.lineThick);
+        return {
+          texId: lineTex,
+          x: scaled.x,
+          y: scaled.y,
+          width: scaled.width,
+          height: scaled.height,
+        };
+      });
+
+      const nodeCenterX = scaleCoord(node.x + NODE_SIZE / 2, CENTER_X, step.scale);
+      const nodeCenterY = scaleCoord(node.y + NODE_SIZE / 2, CENTER_Y, step.scale);
+      const nodeX = Math.round(nodeCenterX - step.nodeSize / 2);
+      const nodeY = Math.round(nodeCenterY - step.nodeSize / 2);
 
       const title = isUnlocked
         ? `§6[習得済] ${node.name}`
@@ -351,10 +496,10 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
 
       ui.setElement(node.slot, {
         itemId: node.icon,
-        x: node.x,
-        y: node.y,
-        width: NODE_SIZE,
-        height: NODE_SIZE,
+        x: nodeX,
+        y: nodeY,
+        width: step.nodeSize,
+        height: step.nodeSize,
         frameStyle,
         subImages,
         name: title,

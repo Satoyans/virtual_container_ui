@@ -957,15 +957,6 @@
                                               "size": [640, 360],
                                               "clips_children": false,
                                               "controls": [
-                                                { "pan_surface": { "type": "image", "texture": "textures/ui/White", "color": [0.06, 0.08, 0.13], "alpha": 0.65, "size": ["100%", "100%"], "layer": 0 } },
-                                                { "pan_edge_top": { "type": "image", "texture": "textures/ui/White", "color": [0.4, 0.52, 0.72], "alpha": 0.6, "anchor_from": "top_left", "anchor_to": "top_left", "size": ["100%", 1], "layer": 2 } },
-                                                { "pan_edge_bottom": { "type": "image", "texture": "textures/ui/White", "color": [0.4, 0.52, 0.72], "alpha": 0.6, "anchor_from": "bottom_left", "anchor_to": "bottom_left", "size": ["100%", 1], "layer": 2 } },
-                                                { "pan_edge_left": { "type": "image", "texture": "textures/ui/White", "color": [0.4, 0.52, 0.72], "alpha": 0.6, "anchor_from": "top_left", "anchor_to": "top_left", "size": [1, "100%"], "layer": 2 } },
-                                                { "pan_edge_right": { "type": "image", "texture": "textures/ui/White", "color": [0.4, 0.52, 0.72], "alpha": 0.6, "anchor_from": "top_right", "anchor_to": "top_right", "size": [1, "100%"], "layer": 2 } },
-                                                { "label_atk": { "type": "label", "text": "攻撃", "color": [1.0, 0.55, 0.48], "font_scale_factor": 0.85, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [308, 4], "layer": 2, "shadow": true } },
-                                                { "label_def": { "type": "label", "text": "防御", "color": [0.55, 0.78, 1.0], "font_scale_factor": 0.85, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [308, 348], "layer": 2, "shadow": true } },
-                                                { "label_mine": { "type": "label", "text": "採掘", "color": [1.0, 0.86, 0.42], "font_scale_factor": 0.85, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [12, 166], "layer": 2, "shadow": true } },
-                                                { "label_mob": { "type": "label", "text": "機動", "color": [0.5, 0.95, 0.68], "font_scale_factor": 0.85, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [602, 166], "layer": 2, "shadow": true } },
                                                 {
                                                   "jucf_pan_slots_panel": {
                                                     "type": "collection_panel",
@@ -999,10 +990,7 @@
                                                       { "s20@vc_ui.jucf_slot_cell": { "collection_index": 20, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [2, 2] } },
                                                       { "s21@vc_ui.jucf_slot_cell": { "collection_index": 21, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [3, 2] } },
                                                       { "s22@vc_ui.jucf_slot_cell": { "collection_index": 22, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [4, 2] } },
-                                                      { "s23@vc_ui.jucf_slot_cell": { "collection_index": 23, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [5, 2] } },
-                                                      { "s24@vc_ui.jucf_slot_cell": { "collection_index": 24, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [6, 2] } },
-                                                      { "s25@vc_ui.jucf_slot_cell": { "collection_index": 25, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [7, 2] } },
-                                                      { "s26@vc_ui.jucf_slot_cell": { "collection_index": 26, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 2] } }
+                                                      { "s23@vc_ui.jucf_slot_cell": { "collection_index": 23, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [5, 2] } }
                                                     ]
                                                   }
                                                 }
@@ -1119,7 +1107,7 @@
             {
               "pan_hint": {
                 "type": "label",
-                "text": "右ドラッグで移動 / 左クリックで習得",
+                "text": "右ドラッグ移動",
                 "color": [0.65, 0.78, 0.9],
                 "font_scale_factor": 0.7,
                 "anchor_from": "top_right",
@@ -1127,6 +1115,22 @@
                 "offset": [-22, 4],
                 "layer": 20,
                 "shadow": true
+              }
+            },
+            {
+              "jucf_skill_hud_slots": {
+                "type": "collection_panel",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "size": [320, 180],
+                "clips_children": false,
+                "layer": 22,
+                "collection_name": "$jucf_collection_name",
+                "controls": [
+                  { "s24@vc_ui.jucf_slot_cell": { "collection_index": 24, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [6, 2] } },
+                  { "s25@vc_ui.jucf_slot_cell": { "collection_index": 25, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [7, 2] } },
+                  { "s26@vc_ui.jucf_slot_cell": { "collection_index": 26, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 2] } }
+                ]
               }
             },
             {
