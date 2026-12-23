@@ -18,6 +18,7 @@ import {
   JUCF_PRESET_JUCF2_PREFIX,
   JUCF_PRESET_MAP_PREFIX,
   JUCF_PRESET_GEM_PREFIX,
+  JUCF_PRESET_GACHA_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
   JUCF_PRESET_SKILL_PREFIX,
@@ -32,7 +33,7 @@ import {
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
-export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map" | "gem";
+export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map" | "gem" | "gacha";
 
 export interface JucfClickContext {
   player: Player;
@@ -130,7 +131,7 @@ function resolveZoomConfig(
   }
 
   const defaultCenter =
-    preset === "jucf2" || preset === "map" || preset === "gem"
+    preset === "jucf2" || preset === "map" || preset === "gem" || preset === "gacha"
       ? {
           x: Math.round(JUCF2_CANVAS_WIDTH / 2),
           y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
@@ -144,7 +145,9 @@ function resolveZoomConfig(
     steps,
     defaultIndex,
     center: opts.center ?? defaultCenter,
-    showHeaderControls: opts.showHeaderControls ?? (preset !== "jucf2" && preset !== "map" && preset !== "gem"),
+    showHeaderControls:
+      opts.showHeaderControls ??
+      (preset !== "jucf2" && preset !== "map" && preset !== "gem" && preset !== "gacha"),
   };
 }
 
@@ -350,7 +353,7 @@ export class JucfContainer {
       options.size ??
       (this.zoomConfig?.showHeaderControls
         ? 54
-        : preset === "jucf2" || preset === "map" || preset === "gem"
+        : preset === "jucf2" || preset === "map" || preset === "gem" || preset === "gacha"
           ? 54
           : 27);
     const effectiveSize = this.zoomConfig?.showHeaderControls
@@ -361,7 +364,7 @@ export class JucfContainer {
     this.canvasSlotLimit =
       preset === "gem"
         ? Math.min(this.size, 50)
-        : preset === "jucf2" || preset === "map"
+        : preset === "jucf2" || preset === "map" || preset === "gacha"
           ? this.size
           : preset === "skill"
             ? Math.min(this.size, 24)
@@ -371,19 +374,21 @@ export class JucfContainer {
     this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
 
     const prefix =
-      preset === "gem"
-        ? JUCF_PRESET_GEM_PREFIX
-        : preset === "map"
-          ? JUCF_PRESET_MAP_PREFIX
-          : preset === "jucf2"
-            ? JUCF_PRESET_JUCF2_PREFIX
-            : preset === "skill"
-              ? JUCF_PRESET_SKILL_PREFIX
-              : preset === "pan"
-                ? JUCF_PRESET_PAN_PREFIX
-                : preset === "inv"
-                  ? JUCF_PRESET_INV_PREFIX
-                  : JUCF_PRESET_PREFIX;
+      preset === "gacha"
+        ? JUCF_PRESET_GACHA_PREFIX
+        : preset === "gem"
+          ? JUCF_PRESET_GEM_PREFIX
+          : preset === "map"
+            ? JUCF_PRESET_MAP_PREFIX
+            : preset === "jucf2"
+              ? JUCF_PRESET_JUCF2_PREFIX
+              : preset === "skill"
+                ? JUCF_PRESET_SKILL_PREFIX
+                : preset === "pan"
+                  ? JUCF_PRESET_PAN_PREFIX
+                  : preset === "inv"
+                    ? JUCF_PRESET_INV_PREFIX
+                    : JUCF_PRESET_PREFIX;
     const title =
       preset === "skill"
         ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")

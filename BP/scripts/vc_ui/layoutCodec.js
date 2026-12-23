@@ -7,6 +7,7 @@ export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:jucf:skill";
 export const JUCF_PRESET_JUCF2_PREFIX = "vc_ui:jucf2";
 export const JUCF_PRESET_MAP_PREFIX = "vc_ui:jucf2:map";
 export const JUCF_PRESET_GEM_PREFIX = "vc_ui:jucf2:gem";
+export const JUCF_PRESET_GACHA_PREFIX = "vc_ui:jucf2:gacha";
 export const JUCF_HIDDEN_MARKER = "vh";
 export const JUCF2_CANVAS_WIDTH = 465;
 export const JUCF2_CANVAS_HEIGHT = 262;

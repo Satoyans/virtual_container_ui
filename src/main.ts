@@ -12,6 +12,7 @@ import { JucfContainer, JucfPanOrigin, registerJucfContainerEvents } from "./vc_
 import { openSkillTreeDemo } from "./vc_ui/skillTreeDemo";
 import { openMapDemo } from "./vc_ui/mapDemo";
 import { openGemDemo } from "./vc_ui/gemDemo";
+import { openGachaDemo } from "./vc_ui/gachaDemo";
 
 const VC_TITLE_PREFIX = "vc_ui:";
 const DEFAULT_CONTAINER_SIZE = 27;
@@ -1308,6 +1309,35 @@ system.beforeEvents.startup.subscribe((event) => {
       return {
         status: CustomCommandStatus.Success,
         message: "vc_ui:jucf2:gem 画面を開きます。",
+      };
+    }
+  );
+
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:gacha",
+      description: "色付きシュルカー演出付きガチャUI（vc_ui:jucf2:gacha）を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "このコマンドはプレイヤーのみ実行できます。",
+        };
+      }
+
+      system.run(() => {
+        if (entity.isValid) {
+          openGachaDemo(entity);
+        }
+      });
+
+      return {
+        status: CustomCommandStatus.Success,
+        message: "vc_ui:jucf2:gacha 画面を開きます。",
       };
     }
   );
