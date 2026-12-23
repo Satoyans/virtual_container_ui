@@ -4511,72 +4511,107 @@
   },
   "jucf_slot_button_inner@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
-    "$jucf_primary_action|default": "button.container_take_all_place_all",
-    "variables": [
-      {
-        "requires": "$touch",
-        "$jucf_primary_action": "button.container_auto_place"
-      }
-    ],
     "button_mappings": [
       {
-        "to_button_id": "button.container_slot_hovered",
-        "mapping_type": "pressed"
-      },
-      {
+        "ignored": "(not $touch)",
         "from_button_id": "button.menu_select",
-        "to_button_id": "$jucf_primary_action",
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed",
+        "consume_event": false
+      },
+      {
+        "ignored": "(not $touch)",
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.drop_one",
         "mapping_type": "pressed"
       },
       {
+        "ignored": "(not $touch)",
         "from_button_id": "button.menu_ok",
-        "to_button_id": "$jucf_primary_action",
+        "to_button_id": "button.drop_one",
         "mapping_type": "pressed"
       },
       {
+        "ignored": "$touch",
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed"
+      },
+      {
+        "ignored": "$touch",
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed"
+      },
+      {
+        "ignored": "$touch",
         "from_button_id": "button.menu_secondary_select",
         "to_button_id": "button.container_take_half_place_one",
         "mapping_type": "pressed"
       },
       {
+        "ignored": "$touch",
         "from_button_id": "button.menu_auto_place",
         "to_button_id": "button.container_auto_place",
         "mapping_type": "pressed"
       },
       {
+        "ignored": "$touch",
         "to_button_id": "button.shape_drawing",
         "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed",
+        "consume_event": false
       }
     ]
   },
   "jucf_pan_slot_button_inner@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
-    "$jucf_primary_action|default": "button.container_take_all_place_all",
-    "variables": [
-      {
-        "requires": "$touch",
-        "$jucf_primary_action": "button.container_auto_place"
-      }
-    ],
     "button_mappings": [
       {
+        "ignored": "(not $touch)",
+        "from_button_id": "button.menu_select",
         "to_button_id": "button.container_slot_hovered",
-        "mapping_type": "pressed"
+        "mapping_type": "pressed",
+        "consume_event": false
       },
       {
+        "ignored": "(not $touch)",
         "from_button_id": "button.menu_select",
-        "to_button_id": "$jucf_primary_action",
+        "to_button_id": "button.container_auto_place_one",
         "mapping_type": "pressed",
         "button_up_right_of_first_refusal": true
       },
       {
+        "ignored": "(not $touch)",
         "from_button_id": "button.menu_ok",
-        "to_button_id": "$jucf_primary_action",
+        "to_button_id": "button.container_auto_place_one",
         "mapping_type": "pressed"
       },
       {
+        "ignored": "$touch",
+        "from_button_id": "button.menu_select",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed",
+        "button_up_right_of_first_refusal": true
+      },
+      {
+        "ignored": "$touch",
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "button.container_take_all_place_all",
+        "mapping_type": "pressed"
+      },
+      {
+        "ignored": "$touch",
         "to_button_id": "button.shape_drawing",
         "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed",
+        "consume_event": false
       }
     ]
   },
@@ -4794,11 +4829,11 @@
       0.7
     ],
     "shadow": true,
-    "$diag_text|default": ";v0.1.2 touch=false",
+    "$diag_text|default": ";v0.1.3 touch=false",
     "variables": [
       {
         "requires": "$touch",
-        "$diag_text": ";v0.1.2 touch=true"
+        "$diag_text": ";v0.1.3 touch=true"
       }
     ],
     "text": "$diag_text"
