@@ -56,40 +56,42 @@ function openSampleVirtualContainer(player, requestedSize = DEFAULT_CONTAINER_SI
 }
 function openJucfDemo(player, showInventory = false) {
     const ui = new JucfContainer({
-        size: 27,
+        size: 54,
         showInventory,
+        zoom: true,
     });
     const starPositions = [
-        { x: 151, y: 81, label: "中央" },
-        { x: 80, y: 36, label: "左上寄り" },
-        { x: 222, y: 36, label: "右上寄り" },
-        { x: 151, y: 120, label: "下中央" },
+        { x: 150, y: 72, label: "中央" },
+        { x: 96, y: 56, label: "左上寄り" },
+        { x: 198, y: 56, label: "右上寄り" },
+        { x: 150, y: 108, label: "下中央" },
     ];
     let starStep = 0;
     let goldExpanded = true;
     let textClickCount = 0;
+    let slot0HiddenAbove = false;
     ui.setElement(0, {
         itemId: "minecraft:diamond",
-        x: 12,
-        y: 12,
+        x: 10,
+        y: 10,
         width: 18,
         height: 18,
-        name: "§b左上テスト (12, 12)",
-        lore: ["§7標準枠 18x18"],
+        name: "§b左上テスト (10, 10)",
+        lore: ["§7標準枠 18x18 / y=0非表示検証用"],
         onClick: ({ player: p }) => {
-            p.sendMessage("§b[jucf] 左上ダイヤ (12, 12) をクリック");
+            p.sendMessage("§b[jucf] 左上ダイヤ (10, 10) をクリック");
         },
     });
     ui.setElement(1, {
         itemId: "minecraft:emerald",
-        x: 290,
-        y: 12,
+        x: 288,
+        y: 10,
         width: 18,
         height: 18,
-        name: "§a右上テスト (290, 12)",
+        name: "§a右上テスト (288, 10)",
         lore: ["§7標準枠 18x18"],
         onClick: ({ player: p }) => {
-            p.sendMessage("§a[jucf] 右上エメラルド (290, 12) をクリック");
+            p.sendMessage("§a[jucf] 右上エメラルド (288, 10) をクリック");
         },
     });
     ui.setElement(2, {
@@ -109,8 +111,8 @@ function openJucfDemo(player, showInventory = false) {
     });
     ui.setElement(3, {
         itemId: "minecraft:gold_ingot",
-        x: 40,
-        y: 110,
+        x: 38,
+        y: 88,
         width: 36,
         height: 36,
         name: "§6サイズ切替 (36x36 / 18x18)",
@@ -124,34 +126,34 @@ function openJucfDemo(player, showInventory = false) {
     });
     ui.setElement(4, {
         itemId: "minecraft:amethyst_shard",
-        x: 230,
-        y: 120,
+        x: 222,
+        y: 104,
         width: 18,
         height: 18,
         hideFrame: true,
         name: "§d枠非表示テスト",
         lore: ["§7hideFrame: true"],
         onClick: ({ player: p }) => {
-            p.sendMessage("§d[jucf] 枠非表示アメジスト (230, 120) をクリック");
+            p.sendMessage("§d[jucf] 枠非表示アメジスト (222, 104) をクリック");
         },
     });
     ui.setElement(5, {
         itemId: "minecraft:iron_sword",
-        x: 140,
-        y: 145,
+        x: 150,
+        y: 136,
         width: 18,
         height: 18,
         name: "§fレアリティ / アイテム種別確認",
         lore: ["§7ヘッダ除去のテスト用"],
         onClick: ({ player: p }) => {
-            p.sendMessage("§f[jucf] 鉄の剣 (140, 145) をクリック");
+            p.sendMessage("§f[jucf] 鉄の剣 (150, 136) をクリック");
         },
     });
     ui.setTextElement(6, {
-        x: 96,
-        y: 12,
+        x: 94,
+        y: 10,
         width: 128,
-        height: 22,
+        height: 20,
         hideFrame: false,
         name: "§eテキストボタン (0)",
         onClick: ({ player: p, ui: target }) => {
@@ -161,36 +163,108 @@ function openJucfDemo(player, showInventory = false) {
         },
     });
     ui.setTextElement(7, {
-        x: 96,
-        y: 40,
+        x: 94,
+        y: 34,
         width: 128,
         height: 14,
         hideFrame: true,
         name: "§b枠なしテキスト表示",
         onClick: ({ player: p }) => {
-            p.sendMessage("§b[jucf] 枠なしテキスト表示 (96, 40) をクリック");
+            p.sendMessage("§b[jucf] 枠なしテキスト表示 (94, 34) をクリック");
         },
     });
     ui.setTextElement(8, {
         x: 236,
-        y: 44,
-        width: 74,
+        y: 36,
+        width: 72,
         height: 12,
         hideFrame: true,
         name: "§8↓透明ボタン",
         onClick: ({ player: p }) => {
-            p.sendMessage("§7[jucf] 案内ラベル (236, 44) をクリック");
+            p.sendMessage("§7[jucf] 案内ラベル (236, 36) をクリック");
         },
     });
     ui.setHitboxElement(9, {
         x: 242,
-        y: 58,
+        y: 50,
         width: 62,
         height: 40,
         onClick: ({ player: p, ui: target }) => {
             textClickCount += 1;
             target.updateElement(6, { name: `§eテキストボタン (${textClickCount})` });
-            p.sendMessage("§d[jucf] 透明クリック領域 (242, 58, 62x40) をクリック");
+            p.sendMessage("§d[jucf] 透明クリック領域 (242, 50, 62x40) をクリック");
+        },
+    });
+    ui.setTextElement(10, {
+        x: 10,
+        y: 42,
+        width: 72,
+        height: 20,
+        hideFrame: false,
+        name: "§dSlot0画面外",
+        lore: ["§7Slot 0 の Y 座標を 10 ⇔ -40 で切替", "§7画面外でも他スロットが消えないか検証"],
+        onClick: ({ player: p, ui: target }) => {
+            slot0HiddenAbove = !slot0HiddenAbove;
+            const nextY = slot0HiddenAbove ? -40 : 10;
+            target.moveElement(0, 10, nextY);
+            target.updateElement(10, {
+                name: slot0HiddenAbove ? "§aSlot0戻す" : "§dSlot0画面外",
+            });
+            p.sendMessage(slot0HiddenAbove
+                ? "§d[jucf] Slot 0 をビューポート外 (y=-40) に移動しました"
+                : "§a[jucf] Slot 0 を表示域 (y=10) に戻しました");
+        },
+    });
+    ui.setElement(27, {
+        itemId: "minecraft:lapis_lazuli",
+        x: 10,
+        y: 138,
+        width: 18,
+        height: 18,
+        frameStyle: "green",
+        name: "§9Slot 27 (54マス確認)",
+        lore: ["§74行目先頭スロット"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§9[jucf] Slot 27 (ラピスラズリ) をクリック");
+        },
+    });
+    ui.setElement(36, {
+        itemId: "minecraft:redstone",
+        x: 84,
+        y: 138,
+        width: 18,
+        height: 18,
+        frameStyle: "gold",
+        name: "§cSlot 36 (54マス確認)",
+        lore: ["§75行目先頭スロット"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§c[jucf] Slot 36 (レッドストーン) をクリック");
+        },
+    });
+    ui.setElement(45, {
+        itemId: "minecraft:ender_pearl",
+        x: 212,
+        y: 138,
+        width: 18,
+        height: 18,
+        frameStyle: "green",
+        name: "§3Slot 45 (54マス確認)",
+        lore: ["§76行目先頭スロット"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§3[jucf] Slot 45 (エンダーパール) をクリック");
+        },
+    });
+    ui.setElement(50, {
+        itemId: "minecraft:netherite_ingot",
+        x: 288,
+        y: 138,
+        width: 18,
+        height: 18,
+        frameStyle: "gold",
+        name: "§6Slot 50 (末尾確認)",
+        lore: ["§7キャンバス領域の最終スロット"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§6[jucf] Slot 50 (ネザライト) をクリック");
         },
     });
     ui.open(player);

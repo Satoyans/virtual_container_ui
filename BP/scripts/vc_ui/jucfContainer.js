@@ -1,5 +1,46 @@
 import { ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
 import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+export const JUCF_CANVAS_SLOTS = 51;
+export const JUCF_HUD_SLOT_START = 51;
+export const JUCF_ZOOM_OUT_SLOT = 51;
+export const JUCF_ZOOM_LABEL_SLOT = 52;
+export const JUCF_ZOOM_IN_SLOT = 53;
+export const JUCF_DEFAULT_VIEWPORT_WIDTH = 318;
+export const JUCF_DEFAULT_VIEWPORT_HEIGHT = 162;
+export const JUCF_DEFAULT_ZOOM_STEPS = [0.5, 0.75, 1.0, 1.35];
+function resolveZoomConfig(zoom) {
+    if (!zoom) {
+        return undefined;
+    }
+    const opts = zoom === true ? {} : zoom;
+    const filteredSteps = opts.steps
+        ? opts.steps.filter((s) => typeof s === "number" && Number.isFinite(s) && s > 0)
+        : [];
+    const steps = filteredSteps.length > 0 ? filteredSteps : JUCF_DEFAULT_ZOOM_STEPS;
+    let defaultIndex = 0;
+    if (typeof opts.defaultIndex === "number" && Number.isFinite(opts.defaultIndex)) {
+        defaultIndex = Math.max(0, Math.min(steps.length - 1, Math.trunc(opts.defaultIndex)));
+    }
+    else {
+        let bestDiff = Math.abs(steps[0] - 1.0);
+        for (let i = 1; i < steps.length; i++) {
+            const diff = Math.abs(steps[i] - 1.0);
+            if (diff < bestDiff) {
+                bestDiff = diff;
+                defaultIndex = i;
+            }
+        }
+    }
+    return {
+        steps,
+        defaultIndex,
+        center: opts.center ?? {
+            x: Math.round(JUCF_DEFAULT_VIEWPORT_WIDTH / 2),
+            y: Math.round(JUCF_DEFAULT_VIEWPORT_HEIGHT / 2),
+        },
+        showHeaderControls: opts.showHeaderControls ?? true,
+    };
+}
 const activeContainers = new Map();
 let eventsRegistered = false;
 function buildItemStack(slot, element) {
@@ -117,8 +158,16 @@ export class JucfContainer {
     container;
     size;
     elements = new Map();
+    zoomConfig;
+    zoomIndex = 0;
     constructor(options) {
-        this.size = Math.max(1, Math.min(54, Math.trunc(options.size)));
+        this.zoomConfig = resolveZoomConfig(options.zoom);
+        this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
+        const requestedSize = options.size ?? (this.zoomConfig?.showHeaderControls ? 54 : 27);
+        const effectiveSize = this.zoomConfig?.showHeaderControls
+            ? Math.max(54, requestedSize)
+            : requestedSize;
+        this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
         const preset = options.preset ?? (options.showInventory ? "inv" : "default");
         const prefix = preset === "skill"
             ? JUCF_PRESET_SKILL_PREFIX
@@ -138,6 +187,124 @@ export class JucfContainer {
             size: this.size,
             title,
         });
+        if (this.zoomConfig?.showHeaderControls) {
+            this.renderZoomControls();
+        }
+    }
+    buildScaledElement(slot, element) {
+        if (!this.zoomConfig || element.fixed || slot >= JUCF_HUD_SLOT_START) {
+            return element;
+        }
+        const scale = this.getZoomScale();
+        const { center } = this.zoomConfig;
+        const baseW = element.width ?? DEFAULT_SLOT_WIDTH;
+        const baseH = element.height ?? DEFAULT_SLOT_HEIGHT;
+        const elemCx = element.x + baseW / 2;
+        const elemCy = element.y + baseH / 2;
+        const scaledW = Math.max(4, Math.round(baseW * scale));
+        const scaledH = Math.max(4, Math.round(baseH * scale));
+        const scaledCx = Math.round(center.x + (elemCx - center.x) * scale);
+        const scaledCy = Math.round(center.y + (elemCy - center.y) * scale);
+        return {
+            ...element,
+            x: Math.round(scaledCx - scaledW / 2),
+            y: Math.round(scaledCy - scaledH / 2),
+            width: scaledW,
+            height: scaledH,
+        };
+    }
+    formatZoomLabel(scale) {
+        return Number.isInteger(scale) ? `${scale}.0x` : `${Number(scale.toFixed(2))}x`;
+    }
+    renderZoomControls() {
+        if (!this.zoomConfig?.showHeaderControls || this.size < 54) {
+            return;
+        }
+        const atMin = this.zoomIndex <= 0;
+        const atMax = this.zoomIndex >= this.zoomConfig.steps.length - 1;
+        const scale = this.getZoomScale();
+        this.setHudElement(JUCF_ZOOM_OUT_SLOT, {
+            mode: "text",
+            x: 220,
+            y: 2,
+            width: 18,
+            height: 14,
+            frameStyle: atMin ? "dark_dim" : "default",
+            hideHover: false,
+            name: atMin ? "§8-" : "§f-",
+            lore: [atMin ? "§7最小倍率です" : "§7クリックで縮小"],
+            onClick: () => {
+                this.zoomOut();
+            },
+        });
+        this.setHudElement(JUCF_ZOOM_LABEL_SLOT, {
+            mode: "text",
+            x: 240,
+            y: 2,
+            width: 36,
+            height: 14,
+            frameStyle: "default",
+            hideHover: false,
+            name: `§f${this.formatZoomLabel(scale)}`,
+            lore: ["§7クリックでリセット"],
+            onClick: () => {
+                this.resetZoom();
+            },
+        });
+        this.setHudElement(JUCF_ZOOM_IN_SLOT, {
+            mode: "text",
+            x: 278,
+            y: 2,
+            width: 18,
+            height: 14,
+            frameStyle: atMax ? "dark_dim" : "default",
+            hideHover: false,
+            name: atMax ? "§8+" : "§f+",
+            lore: [atMax ? "§7最大倍率です" : "§7クリックで拡大"],
+            onClick: () => {
+                this.zoomIn();
+            },
+        });
+    }
+    getZoomScale() {
+        if (!this.zoomConfig) {
+            return 1.0;
+        }
+        return this.zoomConfig.steps[this.zoomIndex] ?? 1.0;
+    }
+    getZoomIndex() {
+        return this.zoomIndex;
+    }
+    setZoomIndex(index) {
+        if (!this.zoomConfig) {
+            return this;
+        }
+        const clamped = Math.max(0, Math.min(this.zoomConfig.steps.length - 1, Math.trunc(index)));
+        if (clamped === this.zoomIndex) {
+            return this;
+        }
+        this.zoomIndex = clamped;
+        for (const [slot, element] of this.elements.entries()) {
+            if (slot < JUCF_HUD_SLOT_START && !element.fixed) {
+                this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
+            }
+        }
+        if (this.zoomConfig.showHeaderControls) {
+            this.renderZoomControls();
+        }
+        return this;
+    }
+    zoomIn() {
+        return this.setZoomIndex(this.zoomIndex + 1);
+    }
+    zoomOut() {
+        return this.setZoomIndex(this.zoomIndex - 1);
+    }
+    resetZoom() {
+        if (!this.zoomConfig) {
+            return this;
+        }
+        return this.setZoomIndex(this.zoomConfig.defaultIndex);
     }
     getElement(slot) {
         return this.elements.get(slot);
@@ -146,9 +313,16 @@ export class JucfContainer {
         if (slot < 0 || slot >= this.size) {
             return this;
         }
-        this.elements.set(slot, { ...element });
-        this.container.setItem(slot, buildItemStack(slot, element));
+        const stored = { ...element };
+        this.elements.set(slot, stored);
+        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, stored)));
         return this;
+    }
+    setHudElement(slot, options) {
+        return this.setElement(slot, {
+            ...options,
+            fixed: true,
+        });
     }
     setTextElement(slot, options) {
         return this.setElement(slot, {
@@ -188,7 +362,7 @@ export class JucfContainer {
         }
         const next = { ...element, ...patch };
         this.elements.set(slot, next);
-        this.container.setItem(slot, buildItemStack(slot, next));
+        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, next)));
         return this;
     }
     refreshSlot(slot) {
@@ -196,7 +370,7 @@ export class JucfContainer {
         if (!element) {
             return this;
         }
-        this.container.setItem(slot, buildItemStack(slot, element));
+        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
         return this;
     }
     moveElement(slot, x, y) {
@@ -206,7 +380,7 @@ export class JucfContainer {
         }
         element.x = x;
         element.y = y;
-        this.container.setItem(slot, buildItemStack(slot, element));
+        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
         return this;
     }
     resizeElement(slot, width, height) {
@@ -216,7 +390,7 @@ export class JucfContainer {
         }
         element.width = width;
         element.height = height;
-        this.container.setItem(slot, buildItemStack(slot, element));
+        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
         return this;
     }
     clearElement(slot) {
