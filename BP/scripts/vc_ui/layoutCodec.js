@@ -1,5 +1,5 @@
 export const JUCF_HEADER_MARKER = "vc";
-export const JUCF_HEADER_BYTES = 20;
+export const JUCF_HEADER_BYTES = 57;
 export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
@@ -11,6 +11,33 @@ export const PAN_CANVAS_WIDTH = 640;
 export const PAN_CANVAS_HEIGHT = 360;
 export const DEFAULT_SLOT_WIDTH = 18;
 export const DEFAULT_SLOT_HEIGHT = 18;
+const MODE_TO_CHAR = {
+    item: "i",
+    text: "t",
+    hitbox: "h",
+    image: "p",
+};
+const CHAR_TO_MODE = {
+    i: "item",
+    t: "text",
+    h: "hitbox",
+    p: "image",
+};
+const STYLE_TO_CHAR = {
+    default: "d",
+    none: "n",
+    gold: "g",
+    green: "a",
+    dark_dim: "x",
+};
+const CHAR_TO_STYLE = {
+    d: "default",
+    n: "none",
+    g: "gold",
+    a: "green",
+    x: "dark_dim",
+};
+const EMPTY_SUB_IMAGE = "--   0   0   0   0";
 function clampInt(value, min, max) {
     const rounded = Math.round(value);
     if (Number.isNaN(rounded)) {
@@ -25,6 +52,44 @@ export function formatSigned4(value) {
 export function formatSize4(value) {
     const clamped = clampInt(value, 1, 9999);
     return String(clamped).padStart(4, " ");
+}
+function normalizeTexId2(texId) {
+    if (!texId) {
+        return "--";
+    }
+    const cleaned = texId.toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (cleaned.length < 2) {
+        return "--";
+    }
+    return cleaned.slice(0, 2);
+}
+function encodeSubImage(sub, gridCol, gridRow) {
+    if (!sub) {
+        return EMPTY_SUB_IMAGE;
+    }
+    const texId = normalizeTexId2(sub.texId);
+    if (texId === "--") {
+        return EMPTY_SUB_IMAGE;
+    }
+    return (texId +
+        formatSize4(sub.width) +
+        formatSize4(sub.height) +
+        formatSigned4(sub.x - gridCol) +
+        formatSigned4(sub.y - gridRow));
+}
+function decodeSubImage(raw) {
+    const texId = raw.slice(0, 2);
+    if (texId === "--") {
+        return undefined;
+    }
+    const width = Number(raw.slice(2, 6).trim());
+    const height = Number(raw.slice(6, 10).trim());
+    const x = Number(raw.slice(10, 14).trim());
+    const y = Number(raw.slice(14, 18).trim());
+    if ([width, height, x, y].some((n) => Number.isNaN(n))) {
+        return undefined;
+    }
+    return { texId, width, height, x, y };
 }
 function resolvePanShift(origin) {
     let camX = 0;
@@ -73,19 +138,19 @@ export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキ�
     return `${JUCF_PRESET_SKILL_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 /**
- * 20 バイト固定長 ASCII ヘッダ + §r + 表示名 を生成する。
+ * 57 バイト固定長 ASCII ヘッダ v2 + payload を生成する。
  *
- * [0..1]   "vc"   (2B: 有効マーカー)
- * [2..3]   flags  (2B: byte2="0" 通常 / "1" テキストのみ / "2" 透明クリック領域,
- *                      byte3=bit0: 枠非表示(1) / bit1: ホバー非表示(2) -> "0".."3")
- * [4..7]   sizeX  (4B: 半角スペース左詰め整数)
- * [8..11]  sizeY  (4B: 半角スペース左詰め整数)
- * [12..15] offX   (4B: 半角スペース左詰め符号付整数)
- * [16..19] offY   (4B: 半角スペース左詰め符号付整数)
- * [20..]   §r + displayName
- *
- * grid_dimensions: [9, 3] / [9, 6] の各セル(size: [1, 1])の原点ズレを
- * slotIndex から自動補正する。
+ * [0..1]   "vc"     (2B: 有効マーカー)
+ * [2]      mode     (1B: "i" アイテム / "t" テキスト / "h" 透明判定 / "p" 単体画像)
+ * [3]      style    (1B: "d" 標準枠 / "n" 枠なし / "g" 金枠 / "a" 緑枠 / "x" 暗枠+くすみ)
+ * [4]      flags    (1B: "h" ホバーあり / "n" ホバー非表示)
+ * [5..8]   sizeX    (4B: 幅)
+ * [9..12]  sizeY    (4B: 高さ)
+ * [13..16] offX     (4B: X座標・セル補正済)
+ * [17..20] offY     (4B: Y座標・セル補正済)
+ * [21..38] sub1     (18B: texId(2B) + W(4B) + H(4B) + X(4B) + Y(4B)、未使用は "--   0   0   0   0")
+ * [39..56] sub2     (18B: 同上)
+ * [57..]   payload  (mode="p" は §r なしでテクスチャパス、それ以外は §r + 表示名)
  */
 export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const width = layout.width ?? DEFAULT_SLOT_WIDTH;
@@ -94,16 +159,23 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const gridRow = Math.floor(slotIndex / 9);
     const offX = layout.x - gridCol;
     const offY = layout.y - gridRow;
-    const modeChar = layout.mode === "text" ? "1" : layout.mode === "hitbox" ? "2" : "0";
-    const flagBits = (layout.hideFrame ? 1 : 0) + (layout.hideHover ? 2 : 0);
-    const flags = `${modeChar}${flagBits}`;
+    const mode = layout.mode ?? "item";
+    const frameStyle = layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
+    const hideHover = layout.hideHover ?? mode === "image";
+    const modeChar = MODE_TO_CHAR[mode];
+    const styleChar = STYLE_TO_CHAR[frameStyle];
+    const hoverChar = hideHover ? "n" : "h";
+    const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
+    const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
+    const payload = mode === "image" ? displayName : `§r${displayName}`;
     return (`${JUCF_HEADER_MARKER}` +
-        `${flags}` +
+        `${modeChar}${styleChar}${hoverChar}` +
         `${formatSize4(width)}` +
         `${formatSize4(height)}` +
         `${formatSigned4(offX)}` +
         `${formatSigned4(offY)}` +
-        `§r${displayName}`);
+        `${sub1}${sub2}` +
+        payload);
 }
 function stripLeadingFormatCodes(text) {
     return text.replace(/^(?:§[0-9a-fk-or])+/i, "");
@@ -133,24 +205,38 @@ export function decodeJucfHeader(text) {
     if (stripped.length < JUCF_HEADER_BYTES || !stripped.startsWith(JUCF_HEADER_MARKER)) {
         return undefined;
     }
-    const flags = stripped.slice(2, 4);
-    const width = Number(stripped.slice(4, 8).trim());
-    const height = Number(stripped.slice(8, 12).trim());
-    const offsetX = Number(stripped.slice(12, 16).trim());
-    const offsetY = Number(stripped.slice(16, 20).trim());
+    const mode = CHAR_TO_MODE[stripped[2]];
+    const frameStyle = CHAR_TO_STYLE[stripped[3]];
+    const hoverChar = stripped[4];
+    if (!mode || !frameStyle || (hoverChar !== "h" && hoverChar !== "n")) {
+        return undefined;
+    }
+    const width = Number(stripped.slice(5, 9).trim());
+    const height = Number(stripped.slice(9, 13).trim());
+    const offsetX = Number(stripped.slice(13, 17).trim());
+    const offsetY = Number(stripped.slice(17, 21).trim());
     if ([width, height, offsetX, offsetY].some((n) => Number.isNaN(n))) {
         return undefined;
     }
-    const mode = flags[0] === "1" ? "text" : flags[0] === "2" ? "hitbox" : "item";
+    const subImages = [];
+    const sub1 = decodeSubImage(stripped.slice(21, 39));
+    const sub2 = decodeSubImage(stripped.slice(39, 57));
+    if (sub1) {
+        subImages.push(sub1);
+    }
+    if (sub2) {
+        subImages.push(sub2);
+    }
     return {
-        flags,
         mode,
-        hideFrame: flags[1] === "1" || flags[1] === "3",
-        hideHover: flags[1] === "2" || flags[1] === "3",
+        frameStyle,
+        hideFrame: frameStyle === "none",
+        hideHover: hoverChar === "n",
         width,
         height,
         offsetX,
         offsetY,
+        subImages,
         displayName: stripped.slice(JUCF_HEADER_BYTES).replace(/^§r/i, ""),
     };
 }

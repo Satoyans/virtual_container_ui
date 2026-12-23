@@ -15,14 +15,16 @@ import {
   JUCF_PRESET_PREFIX,
   JUCF_PRESET_SKILL_PREFIX,
   JucfDisplayMode,
+  JucfFrameStyle,
   JucfPanOrigin,
+  JucfSubImage,
   encodeJucfItemName,
   encodeJucfPanTitle,
   encodeJucfSkillTitle,
   hasJucfHeader,
 } from "./layoutCodec";
 
-export type { JucfDisplayMode, JucfPanOrigin };
+export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
 export type JucfPreset = "default" | "inv" | "pan" | "skill";
 
 export interface JucfClickContext {
@@ -39,8 +41,10 @@ export interface JucfElementOptions {
   width?: number;
   height?: number;
   mode?: JucfDisplayMode;
+  frameStyle?: JucfFrameStyle;
   hideFrame?: boolean;
   hideHover?: boolean;
+  subImages?: JucfSubImage[];
   name: string;
   lore?: string[];
   amount?: number;
@@ -69,8 +73,10 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
       width: element.width ?? DEFAULT_SLOT_WIDTH,
       height: element.height ?? DEFAULT_SLOT_HEIGHT,
       mode: element.mode ?? "item",
+      frameStyle: element.frameStyle,
       hideFrame: element.hideFrame ?? false,
       hideHover: element.hideHover ?? false,
+      subImages: element.subImages,
     },
     slot
   );
@@ -251,6 +257,23 @@ export class JucfContainer {
       itemId: options.itemId ?? "minecraft:paper",
       name: options.name ?? "",
       mode: "hitbox",
+      frameStyle: options.frameStyle ?? "none",
+      hideFrame: options.hideFrame ?? true,
+      hideHover: options.hideHover ?? true,
+    });
+  }
+
+  public setImageElement(
+    slot: number,
+    options: Omit<JucfElementOptions, "mode" | "name"> & { texturePath: string }
+  ): this {
+    const { texturePath, ...rest } = options;
+    return this.setElement(slot, {
+      ...rest,
+      itemId: options.itemId ?? "minecraft:paper",
+      name: texturePath,
+      mode: "image",
+      frameStyle: options.frameStyle ?? "none",
       hideFrame: options.hideFrame ?? true,
       hideHover: options.hideHover ?? true,
     });

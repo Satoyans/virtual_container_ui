@@ -10,8 +10,10 @@ function buildItemStack(slot, element) {
         width: element.width ?? DEFAULT_SLOT_WIDTH,
         height: element.height ?? DEFAULT_SLOT_HEIGHT,
         mode: element.mode ?? "item",
+        frameStyle: element.frameStyle,
         hideFrame: element.hideFrame ?? false,
         hideHover: element.hideHover ?? false,
+        subImages: element.subImages,
     }, slot);
     if (element.lore && element.lore.length > 0) {
         item.setLore(element.lore);
@@ -162,6 +164,19 @@ export class JucfContainer {
             itemId: options.itemId ?? "minecraft:paper",
             name: options.name ?? "",
             mode: "hitbox",
+            frameStyle: options.frameStyle ?? "none",
+            hideFrame: options.hideFrame ?? true,
+            hideHover: options.hideHover ?? true,
+        });
+    }
+    setImageElement(slot, options) {
+        const { texturePath, ...rest } = options;
+        return this.setElement(slot, {
+            ...rest,
+            itemId: options.itemId ?? "minecraft:paper",
+            name: texturePath,
+            mode: "image",
+            frameStyle: options.frameStyle ?? "none",
             hideFrame: options.hideFrame ?? true,
             hideHover: options.hideHover ?? true,
         });

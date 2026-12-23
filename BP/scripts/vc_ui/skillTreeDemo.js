@@ -2,7 +2,7 @@ import { JucfContainer } from "./jucfContainer";
 const INITIAL_SP = 12;
 const NODE_SIZE = 22;
 const SKILL_NODES = [
-    // 上：攻撃系 (赤橙)
+    // 上：攻撃系
     {
         id: "atk_1",
         slot: 2,
@@ -12,8 +12,8 @@ const SKILL_NODES = [
         description: "近接ダメージ +1",
         cost: 1,
         branchColor: "§c",
-        lockedIcon: "minecraft:iron_sword",
-        unlockedIcon: "minecraft:diamond_sword",
+        icon: "minecraft:iron_sword",
+        lines: [{ x: 319, y: 127, width: 2, height: 33 }],
     },
     {
         id: "atk_2",
@@ -25,8 +25,8 @@ const SKILL_NODES = [
         cost: 2,
         req: "atk_1",
         branchColor: "§c",
-        lockedIcon: "minecraft:golden_sword",
-        unlockedIcon: "minecraft:netherite_sword",
+        icon: "minecraft:diamond_sword",
+        lines: [{ x: 319, y: 81, width: 2, height: 46 }],
     },
     {
         id: "atk_3a",
@@ -38,8 +38,11 @@ const SKILL_NODES = [
         cost: 3,
         req: "atk_2",
         branchColor: "§c",
-        lockedIcon: "minecraft:blaze_powder",
-        unlockedIcon: "minecraft:nether_star",
+        icon: "minecraft:nether_star",
+        lines: [
+            { x: 249, y: 80, width: 71, height: 2 },
+            { x: 249, y: 27, width: 2, height: 55 },
+        ],
     },
     {
         id: "atk_3b",
@@ -51,10 +54,13 @@ const SKILL_NODES = [
         cost: 3,
         req: "atk_2",
         branchColor: "§c",
-        lockedIcon: "minecraft:arrow",
-        unlockedIcon: "minecraft:trident",
+        icon: "minecraft:trident",
+        lines: [
+            { x: 320, y: 80, width: 71, height: 2 },
+            { x: 389, y: 27, width: 2, height: 55 },
+        ],
     },
-    // 下：防御系 (青)
+    // 下：防御系
     {
         id: "def_1",
         slot: 6,
@@ -64,8 +70,8 @@ const SKILL_NODES = [
         description: "被ダメージ軽減",
         cost: 1,
         branchColor: "§9",
-        lockedIcon: "minecraft:iron_chestplate",
-        unlockedIcon: "minecraft:diamond_chestplate",
+        icon: "minecraft:shield",
+        lines: [{ x: 319, y: 202, width: 2, height: 33 }],
     },
     {
         id: "def_2",
@@ -77,8 +83,8 @@ const SKILL_NODES = [
         cost: 2,
         req: "def_1",
         branchColor: "§9",
-        lockedIcon: "minecraft:apple",
-        unlockedIcon: "minecraft:golden_apple",
+        icon: "minecraft:golden_apple",
+        lines: [{ x: 319, y: 235, width: 2, height: 46 }],
     },
     {
         id: "def_3a",
@@ -90,8 +96,11 @@ const SKILL_NODES = [
         cost: 3,
         req: "def_2",
         branchColor: "§9",
-        lockedIcon: "minecraft:shield",
-        unlockedIcon: "minecraft:netherite_chestplate",
+        icon: "minecraft:netherite_chestplate",
+        lines: [
+            { x: 249, y: 280, width: 71, height: 2 },
+            { x: 249, y: 280, width: 2, height: 54 },
+        ],
     },
     {
         id: "def_3b",
@@ -103,10 +112,13 @@ const SKILL_NODES = [
         cost: 3,
         req: "def_2",
         branchColor: "§9",
-        lockedIcon: "minecraft:glistering_melon_slice",
-        unlockedIcon: "minecraft:totem_of_undying",
+        icon: "minecraft:totem_of_undying",
+        lines: [
+            { x: 320, y: 280, width: 71, height: 2 },
+            { x: 389, y: 280, width: 2, height: 54 },
+        ],
     },
-    // 左：採掘系 (金)
+    // 左：採掘系
     {
         id: "mine_1",
         slot: 10,
@@ -116,8 +128,8 @@ const SKILL_NODES = [
         description: "ブロック破壊速度UP",
         cost: 1,
         branchColor: "§6",
-        lockedIcon: "minecraft:iron_pickaxe",
-        unlockedIcon: "minecraft:diamond_pickaxe",
+        icon: "minecraft:iron_pickaxe",
+        lines: [{ x: 215, y: 170, width: 49, height: 2 }],
     },
     {
         id: "mine_2",
@@ -129,8 +141,8 @@ const SKILL_NODES = [
         cost: 2,
         req: "mine_1",
         branchColor: "§6",
-        lockedIcon: "minecraft:lapis_lazuli",
-        unlockedIcon: "minecraft:emerald",
+        icon: "minecraft:emerald",
+        lines: [{ x: 143, y: 170, width: 72, height: 2 }],
     },
     {
         id: "mine_3a",
@@ -142,8 +154,11 @@ const SKILL_NODES = [
         cost: 3,
         req: "mine_2",
         branchColor: "§6",
-        lockedIcon: "minecraft:tnt",
-        unlockedIcon: "minecraft:netherite_pickaxe",
+        icon: "minecraft:tnt",
+        lines: [
+            { x: 142, y: 111, width: 2, height: 60 },
+            { x: 55, y: 111, width: 89, height: 2 },
+        ],
     },
     {
         id: "mine_3b",
@@ -155,10 +170,13 @@ const SKILL_NODES = [
         cost: 3,
         req: "mine_2",
         branchColor: "§6",
-        lockedIcon: "minecraft:experience_bottle",
-        unlockedIcon: "minecraft:enchanted_book",
+        icon: "minecraft:experience_bottle",
+        lines: [
+            { x: 142, y: 171, width: 2, height: 60 },
+            { x: 55, y: 229, width: 89, height: 2 },
+        ],
     },
-    // 右：機動系 (緑)
+    // 右：機動系
     {
         id: "mob_1",
         slot: 14,
@@ -168,8 +186,8 @@ const SKILL_NODES = [
         description: "歩行・ダッシュ速度UP",
         cost: 1,
         branchColor: "§a",
-        lockedIcon: "minecraft:leather_boots",
-        unlockedIcon: "minecraft:diamond_boots",
+        icon: "minecraft:diamond_boots",
+        lines: [{ x: 376, y: 170, width: 49, height: 2 }],
     },
     {
         id: "mob_2",
@@ -181,8 +199,8 @@ const SKILL_NODES = [
         cost: 2,
         req: "mob_1",
         branchColor: "§a",
-        lockedIcon: "minecraft:rabbit_foot",
-        unlockedIcon: "minecraft:slime_ball",
+        icon: "minecraft:slime_ball",
+        lines: [{ x: 425, y: 170, width: 72, height: 2 }],
     },
     {
         id: "mob_3a",
@@ -194,8 +212,11 @@ const SKILL_NODES = [
         cost: 3,
         req: "mob_2",
         branchColor: "§a",
-        lockedIcon: "minecraft:feather",
-        unlockedIcon: "minecraft:elytra",
+        icon: "minecraft:elytra",
+        lines: [
+            { x: 496, y: 111, width: 2, height: 60 },
+            { x: 496, y: 111, width: 90, height: 2 },
+        ],
     },
     {
         id: "mob_3b",
@@ -207,8 +228,11 @@ const SKILL_NODES = [
         cost: 3,
         req: "mob_2",
         branchColor: "§a",
-        lockedIcon: "minecraft:phantom_membrane",
-        unlockedIcon: "minecraft:water_bucket",
+        icon: "minecraft:feather",
+        lines: [
+            { x: 496, y: 171, width: 2, height: 60 },
+            { x: 496, y: 229, width: 90, height: 2 },
+        ],
     },
 ];
 const playerStates = new Map();
@@ -233,8 +257,8 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             y: 160,
             width: 112,
             height: 22,
-            hideFrame: false,
-            name: `§e★ 残りSP: ${state.sp}`,
+            frameStyle: "default",
+            name: `§e残りSP: ${state.sp}`,
             onClick: ({ player: p }) => {
                 p.sendMessage(`§e[skill] 残りSP: ${state.sp} / 習得済み: ${state.unlocked.size}/${SKILL_NODES.length}`);
             },
@@ -244,8 +268,8 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             y: 186,
             width: 68,
             height: 16,
-            hideFrame: false,
-            name: "§c↺ リセット",
+            frameStyle: "default",
+            name: "§c[リセット]",
             onClick: ({ player: p }) => {
                 state.sp = INITIAL_SP;
                 state.unlocked.clear();
@@ -261,23 +285,37 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             }
             const isUnlocked = state.unlocked.has(node.id);
             const canAfford = state.sp >= node.cost;
+            const frameStyle = isUnlocked
+                ? "gold"
+                : canAfford
+                    ? "green"
+                    : "dark_dim";
+            const lineTex = isUnlocked ? "gd" : canAfford ? "gn" : "gy";
+            const subImages = node.lines.map((line) => ({
+                texId: lineTex,
+                x: line.x,
+                y: line.y,
+                width: line.width,
+                height: line.height,
+            }));
             const title = isUnlocked
-                ? `§a✔ ${node.name}`
+                ? `§6[習得済] ${node.name}`
                 : `${node.branchColor}${node.name}`;
             const lore = isUnlocked
-                ? [`§7${node.description}`, "§a習得済み"]
+                ? [`§7${node.description}`, "§6[習得済]"]
                 : [
                     `§7${node.description}`,
                     `§e必要SP: ${node.cost}`,
-                    canAfford ? "§a▶ 左クリックで習得" : "§c✖ SP不足",
+                    canAfford ? "§a[左クリックで習得]" : "§c[SP不足]",
                 ];
             ui.setElement(node.slot, {
-                itemId: isUnlocked ? node.unlockedIcon : node.lockedIcon,
+                itemId: node.icon,
                 x: node.x,
                 y: node.y,
                 width: NODE_SIZE,
                 height: NODE_SIZE,
-                hideFrame: false,
+                frameStyle,
+                subImages,
                 name: title,
                 lore,
                 onClick: ({ player: p }) => {
