@@ -61,247 +61,337 @@ function openJucfDemo(player, showInventory = false) {
         zoom: true,
     });
     const starPositions = [
-        { x: 150, y: 72, label: "中央" },
-        { x: 96, y: 56, label: "左上寄り" },
-        { x: 198, y: 56, label: "右上寄り" },
-        { x: 150, y: 86, label: "下中央" },
+        { x: 156, y: 54, label: "中央" },
+        { x: 124, y: 38, label: "左上寄り" },
+        { x: 192, y: 38, label: "右上寄り" },
+        { x: 156, y: 78, label: "下中央" },
     ];
+    const bgPresets = [
+        { label: "ダイヤブロック", texturePath: "textures/blocks/diamond_block", frameStyle: "none" },
+        { label: "金ブロック", texturePath: "textures/blocks/gold_block", frameStyle: "none" },
+        { label: "エメラルドブロック", texturePath: "textures/blocks/emerald_block", frameStyle: "none" },
+        { label: "レッドストーンブロック", texturePath: "textures/blocks/redstone_block", frameStyle: "none" },
+        { label: "標準枠", texturePath: "textures/ui/cell_image", frameStyle: "default" },
+        { label: "背景なし", texturePath: "", frameStyle: "none" },
+    ];
+    const frameStyles = [
+        "default",
+        "gold",
+        "green",
+        "dark_dim",
+        "none",
+    ];
+    const sizePresets = [
+        { width: 36, height: 36, label: "36x36" },
+        { width: 18, height: 18, label: "18x18" },
+        { width: 48, height: 24, label: "48x24" },
+    ];
+    const stackAmounts = [1, 16, 32, 64];
+    const itemVariants = [
+        { itemId: "minecraft:iron_sword", label: "鉄の剣" },
+        { itemId: "minecraft:diamond", label: "ダイヤモンド" },
+        { itemId: "minecraft:enchanted_golden_apple", label: "エンチャントされた金のリンゴ" },
+        { itemId: "minecraft:netherite_ingot", label: "ネザライトインゴット" },
+    ];
+    let noHoverBtnCount = 0;
+    let bgIndex = 0;
+    let frameIndex = 0;
+    let dynamicVisible = false;
     let starStep = 0;
-    let goldExpanded = true;
-    let textClickCount = 0;
-    let slot0HiddenAbove = false;
-    let bgEnabled = false;
-    ui.setElement(0, {
-        itemId: "minecraft:diamond",
-        x: 10,
-        y: 10,
-        width: 18,
+    let sizeIndex = 0;
+    let stackIndex = 0;
+    let itemIndex = 0;
+    let slot16HiddenAbove = false;
+    // --- 上段 (y=8..26): テキスト・ボタン・ホバー・クリック制御 ---
+    ui.setTextElement(0, {
+        x: 8,
+        y: 8,
+        width: 96,
         height: 18,
-        name: "ダイヤモンド",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§b[jucf] 左上ダイヤ (10, 10) をクリック");
+        hideFrame: false,
+        hideHover: true,
+        disableClick: false,
+        labelText: "§eホバー無ボタン(0)",
+        onClick: ({ player: p, ui: target }) => {
+            noHoverBtnCount += 1;
+            target.updateElement(0, { labelText: `§eホバー無ボタン(${noHoverBtnCount})` });
+            p.sendMessage(`§e[jucf] ホバーなしボタンをクリック (${noHoverBtnCount})`);
         },
     });
-    ui.setElement(1, {
-        itemId: "minecraft:emerald",
-        x: 288,
+    ui.setTextElement(1, {
+        x: 110,
         y: 10,
-        width: 18,
+        width: 98,
+        height: 14,
+        hideFrame: true,
+        hideHover: true,
+        disableClick: true,
+        labelText: "§7ホバー無テキスト",
+    });
+    ui.setTextElement(2, {
+        x: 214,
+        y: 8,
+        width: 96,
         height: 18,
-        name: "エメラルド",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§a[jucf] 右上エメラルド (288, 10) をクリック");
+        hideFrame: false,
+        frameStyle: "green",
+        disableClick: true,
+        hideHover: false,
+        labelText: "§aホバーのみ表示",
+        hoverText: "§b別タイトルのホバー",
+        lore: ["§7クリック無効 / ホバー有効", "§7ラベルと別内容を表示"],
+    });
+    // --- 左列 (x=8..110, y=34..146): テクスチャ・合成・枠スタイル・動的出現 ---
+    ui.setImageElement(3, {
+        x: 8,
+        y: 34,
+        width: 32,
+        height: 32,
+        texturePath: "textures/blocks/diamond_block",
+        hideHover: false,
+        hoverText: "§bダイヤブロック画像",
+        lore: ["§7要素サイズ(32x32)で描画"],
+    });
+    ui.setElement(4, {
+        itemId: "minecraft:diamond_sword",
+        x: 48,
+        y: 34,
+        width: 32,
+        height: 32,
+        showItem: true,
+        texturePath: bgPresets[0].texturePath,
+        frameStyle: bgPresets[0].frameStyle,
+        hoverText: "§b背景テクスチャ切替",
+        lore: [`§7現在: ${bgPresets[0].label}`],
+        onClick: ({ player: p, ui: target }) => {
+            bgIndex = (bgIndex + 1) % bgPresets.length;
+            const next = bgPresets[bgIndex];
+            target.updateElement(4, {
+                texturePath: next.texturePath,
+                frameStyle: next.frameStyle,
+                hideFrame: next.frameStyle === "none",
+                lore: [`§7現在: ${next.label}`],
+            });
+            p.sendMessage(`§b[jucf] 背景テクスチャ切替: ${next.label}`);
         },
     });
-    ui.setElement(2, {
+    ui.setElement(5, {
+        itemId: "minecraft:book",
+        x: 8,
+        y: 74,
+        width: 102,
+        height: 22,
+        showItem: true,
+        texturePath: "textures/blocks/lapis_block",
+        frameStyle: "gold",
+        hideHover: false,
+        labelText: "§f背景+金枠+文字",
+        hoverText: "§64軸同時テスト",
+        lore: ["§7ラピス背景・本・金枠・文字を同時描画"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§6[jucf] 4軸同時デモ (Slot 5) をクリック");
+        },
+    });
+    ui.setElement(6, {
+        itemId: "minecraft:amethyst_shard",
+        x: 8,
+        y: 102,
+        width: 102,
+        height: 20,
+        showItem: true,
+        frameStyle: frameStyles[0],
+        labelText: `§f枠: ${frameStyles[0]}`,
+        hoverText: "§d枠スタイル切替",
+        lore: ["§7default / gold / green / dark_dim / none"],
+        onClick: ({ player: p, ui: target }) => {
+            frameIndex = (frameIndex + 1) % frameStyles.length;
+            const nextStyle = frameStyles[frameIndex];
+            target.updateElement(6, {
+                frameStyle: nextStyle,
+                hideFrame: nextStyle === "none",
+                labelText: `§f枠: ${nextStyle}`,
+            });
+            p.sendMessage(`§d[jucf] 枠スタイル切替: ${nextStyle}`);
+        },
+    });
+    ui.setTextElement(7, {
+        x: 8,
+        y: 128,
+        width: 102,
+        height: 18,
+        hideFrame: false,
+        hideHover: true,
+        labelText: "§d出現/消去テスト",
+        onClick: ({ player: p, ui: target }) => {
+            dynamicVisible = !dynamicVisible;
+            if (dynamicVisible) {
+                target.setElement(14, {
+                    itemId: "minecraft:totem_of_undying",
+                    x: 176,
+                    y: 130,
+                    width: 18,
+                    height: 18,
+                    frameStyle: "gold",
+                    hoverText: "§6動的生成スロット",
+                    lore: ["§7Slot 7 のボタンで出現/消去"],
+                    onClick: ({ player: cp }) => {
+                        cp.sendMessage("§6[jucf] 動的生成スロット (Slot 14) をクリック");
+                    },
+                });
+                p.sendMessage("§d[jucf] 動的スロット (Slot 14) を表示しました");
+            }
+            else {
+                target.hideElement(14);
+                p.sendMessage("§7[jucf] 動的スロット (Slot 14) を非表示にしました");
+            }
+        },
+    });
+    // --- 中央 (x=120..218, y=38..148): 移動・サイズ変更・スタック数・アイテム種別 ---
+    ui.setElement(8, {
         itemId: "minecraft:nether_star",
         x: starPositions[0].x,
         y: starPositions[0].y,
         width: 18,
         height: 18,
-        name: "§eクリックで移動",
-        lore: ["§7画面を開いたまま座標を変更します"],
+        hoverText: "§eクリックで移動",
+        lore: ["§7空きスロット退避でツールチップ残留を回避"],
         onClick: ({ player: p, ui: target }) => {
             starStep = (starStep + 1) % starPositions.length;
             const next = starPositions[starStep];
-            target.moveElement(2, next.x, next.y);
+            target.moveElement(8, next.x, next.y);
             p.sendMessage(`§e[jucf] 移動: ${next.label} (${next.x}, ${next.y})`);
         },
     });
-    ui.setElement(3, {
+    ui.setElement(9, {
         itemId: "minecraft:gold_ingot",
-        x: 38,
-        y: 88,
-        width: 36,
-        height: 36,
-        name: "§6サイズ切替 (36x36 / 18x18)",
-        lore: ["§7クリックで枠と表示サイズを切り替えます"],
+        x: 120,
+        y: 102,
+        width: sizePresets[0].width,
+        height: sizePresets[0].height,
+        hoverText: "§6クリックでサイズ切替",
+        lore: ["§736x36 / 18x18 / 48x24 を切替"],
         onClick: ({ player: p, ui: target }) => {
-            goldExpanded = !goldExpanded;
-            const nextSize = goldExpanded ? 36 : 18;
-            target.resizeElement(3, nextSize, nextSize);
-            p.sendMessage(`§6[jucf] 金インゴットのサイズ変更: ${nextSize}x${nextSize}`);
+            sizeIndex = (sizeIndex + 1) % sizePresets.length;
+            const next = sizePresets[sizeIndex];
+            target.resizeElement(9, next.width, next.height);
+            p.sendMessage(`§6[jucf] サイズ変更: ${next.label}`);
         },
     });
-    ui.setElement(4, {
-        itemId: "minecraft:amethyst_shard",
-        x: 222,
+    ui.setElement(10, {
+        itemId: "minecraft:ender_pearl",
+        x: 176,
         y: 104,
         width: 18,
         height: 18,
-        hideFrame: true,
-        name: "アメジストの欠片",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§d[jucf] 枠非表示アメジスト (222, 104) をクリック");
+        amount: stackAmounts[0],
+        hoverText: `§3個数切替 (${stackAmounts[0]})`,
+        lore: ["§7クリックで個数(1/16/32/64)を切替"],
+        onClick: ({ player: p, ui: target }) => {
+            stackIndex = (stackIndex + 1) % stackAmounts.length;
+            const nextAmount = stackAmounts[stackIndex];
+            target.updateElement(10, {
+                amount: nextAmount,
+                hoverText: `§3個数切替 (${nextAmount})`,
+            });
+            p.sendMessage(`§3[jucf] スタック数変更: ${nextAmount}`);
         },
     });
-    ui.setElement(5, {
-        itemId: "minecraft:iron_sword",
-        x: 150,
-        y: 136,
+    ui.setElement(11, {
+        itemId: itemVariants[0].itemId,
+        x: 200,
+        y: 104,
         width: 18,
         height: 18,
-        name: "鉄の剣",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§f[jucf] 鉄の剣 (150, 136) をクリック");
-        },
-    });
-    ui.setTextElement(6, {
-        x: 94,
-        y: 10,
-        width: 128,
-        height: 20,
-        hideFrame: false,
-        hideHover: false,
-        labelText: "§eテキストボタン (0)",
-        hoverText: "§6ホバー専用タイトル",
-        lore: ["§7ラベルと別内容のホバー表示"],
+        hoverText: "§fアイテム種別切替",
+        lore: ["§7クリックでレアリティ別のアイテムを切替", `§7現在: ${itemVariants[0].label}`],
         onClick: ({ player: p, ui: target }) => {
-            textClickCount += 1;
-            target.updateElement(6, { labelText: `§eテキストボタン (${textClickCount})` });
-            p.sendMessage(`§e[jucf] テキストボタンをクリック (${textClickCount})`);
+            itemIndex = (itemIndex + 1) % itemVariants.length;
+            const next = itemVariants[itemIndex];
+            target.updateElement(11, {
+                itemId: next.itemId,
+                lore: ["§7クリックでレアリティ別のアイテムを切替", `§7現在: ${next.label}`],
+            });
+            p.sendMessage(`§f[jucf] アイテム種別切替: ${next.label}`);
         },
     });
-    ui.setTextElement(7, {
-        x: 94,
+    // --- 右列 (x=228..310, y=34..148): 透明ヒットボックス・画面外クリップ・ズーム固定・54マス確認 ---
+    ui.setTextElement(12, {
+        x: 232,
         y: 34,
-        width: 128,
-        height: 14,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: false,
-        name: "§bクリック不可テキスト",
-        lore: ["§7disableClick: true / hideHover: false", "§7クリック無効・ホバー表示あり"],
-    });
-    ui.setTextElement(8, {
-        x: 236,
-        y: 36,
-        width: 72,
+        width: 76,
         height: 12,
         hideFrame: true,
         disableClick: true,
         hideHover: true,
-        name: "§8↓透明ボタン",
+        labelText: "§8↓透明ヒットボックス",
     });
-    ui.setHitboxElement(9, {
-        x: 242,
-        y: 50,
-        width: 62,
-        height: 40,
+    ui.setHitboxElement(13, {
+        x: 236,
+        y: 48,
+        width: 68,
+        height: 32,
         onClick: ({ player: p, ui: target }) => {
-            textClickCount += 1;
-            target.updateElement(6, { labelText: `§eテキストボタン (${textClickCount})` });
-            p.sendMessage("§d[jucf] 透明クリック領域 (242, 50, 62x40) をクリック");
+            noHoverBtnCount += 1;
+            target.updateElement(0, { labelText: `§eホバー無ボタン(${noHoverBtnCount})` });
+            p.sendMessage("§d[jucf] 透明クリック領域 (236, 48, 68x32) をクリック");
         },
     });
-    ui.setTextElement(10, {
-        x: 10,
-        y: 42,
-        width: 72,
-        height: 20,
+    ui.setTextElement(15, {
+        x: 228,
+        y: 88,
+        width: 82,
+        height: 18,
         hideFrame: false,
-        name: "§dSlot0画面外",
-        lore: ["§7Slot 0 の Y 座標を 10 ⇔ -40 で切替", "§7画面外でも他スロットが消えないか検証"],
-        onClick: ({ player: p, ui: target }) => {
-            slot0HiddenAbove = !slot0HiddenAbove;
-            const nextY = slot0HiddenAbove ? -40 : 10;
-            target.moveElement(0, 10, nextY);
-            target.updateElement(10, {
-                name: slot0HiddenAbove ? "§aSlot0戻す" : "§dSlot0画面外",
-            });
-            p.sendMessage(slot0HiddenAbove
-                ? "§d[jucf] Slot 0 をビューポート外 (y=-40) に移動しました"
-                : "§a[jucf] Slot 0 を表示域 (y=10) に戻しました");
-        },
-    });
-    ui.setElement(11, {
-        itemId: "minecraft:book",
-        x: 94,
-        y: 106,
-        width: 118,
-        height: 22,
-        showItem: true,
-        texturePath: "textures/vc_ui/l_bl",
-        frameStyle: "gold",
         hideHover: false,
-        labelText: "§f画像+文字+ｱｲﾃﾑ",
-        hoverText: "§b4軸+3分割テスト",
-        lore: ["§7背景画像・アイテム・文字・別ホバーを同時表示"],
-        onClick: ({ player: p }) => {
-            p.sendMessage("§b[jucf] 4軸同時デモ (Slot 11) をクリック");
-        },
-    });
-    ui.setTextElement(12, {
-        x: 10,
-        y: 64,
-        width: 72,
-        height: 18,
-        hideFrame: false,
-        labelText: "§b背景切替",
+        labelText: "§dSlot16画面外",
+        hoverText: "§dビューポート外テスト",
+        lore: ["§7右下のダイヤを y=130 ⇔ y=-40 で移動"],
         onClick: ({ player: p, ui: target }) => {
-            bgEnabled = !bgEnabled;
-            if (bgEnabled) {
-                target.setImageElement(49, {
-                    x: 0,
-                    y: 0,
-                    width: 318,
-                    height: 162,
-                    texturePath: "textures/vc_ui/l_bl",
-                    disableClick: true,
-                    fixed: true,
-                });
-                p.sendMessage("§b[jucf] 背景テクスチャ ON (Slot 49)");
-            }
-            else {
-                target.hideElement(49);
-                p.sendMessage("§7[jucf] 背景テクスチャ OFF");
-            }
+            slot16HiddenAbove = !slot16HiddenAbove;
+            const nextY = slot16HiddenAbove ? -40 : 130;
+            target.moveElement(16, 232, nextY);
+            target.updateElement(15, {
+                labelText: slot16HiddenAbove ? "§aSlot16戻す" : "§dSlot16画面外",
+            });
+            p.sendMessage(slot16HiddenAbove
+                ? "§d[jucf] Slot 16 をビューポート外 (y=-40) に移動しました"
+                : "§a[jucf] Slot 16 を表示域 (y=130) に戻しました");
         },
     });
-    ui.setElement(27, {
-        itemId: "minecraft:lapis_lazuli",
-        x: 10,
-        y: 138,
+    ui.setElement(16, {
+        itemId: "minecraft:diamond",
+        x: 232,
+        y: 130,
         width: 18,
         height: 18,
+        name: "ダイヤモンド",
+        onClick: ({ player: p }) => {
+            p.sendMessage("§b[jucf] Slot 16 (ダイヤモンド) をクリック");
+        },
+    });
+    ui.setElement(17, {
+        itemId: "minecraft:compass",
+        x: 258,
+        y: 130,
+        width: 18,
+        height: 18,
+        fixed: true,
         frameStyle: "green",
-        name: "ラピスラズリ",
+        hoverText: "§aズーム固定 (fixed)",
+        lore: ["§7+/-で拡大縮小しても位置・サイズ固定"],
         onClick: ({ player: p }) => {
-            p.sendMessage("§9[jucf] Slot 27 (ラピスラズリ) をクリック");
-        },
-    });
-    ui.setElement(36, {
-        itemId: "minecraft:redstone",
-        x: 84,
-        y: 138,
-        width: 18,
-        height: 18,
-        frameStyle: "gold",
-        name: "レッドストーンダスト",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§c[jucf] Slot 36 (レッドストーン) をクリック");
-        },
-    });
-    ui.setElement(45, {
-        itemId: "minecraft:ender_pearl",
-        x: 212,
-        y: 138,
-        width: 18,
-        height: 18,
-        frameStyle: "green",
-        name: "エンダーパール",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§3[jucf] Slot 45 (エンダーパール) をクリック");
+            p.sendMessage("§a[jucf] ズーム固定アイテム (Slot 17) をクリック");
         },
     });
     ui.setElement(50, {
         itemId: "minecraft:netherite_ingot",
-        x: 288,
-        y: 138,
+        x: 284,
+        y: 130,
         width: 18,
         height: 18,
         frameStyle: "gold",
         name: "ネザライトインゴット",
+        lore: ["§7Slot 50 (54マス対応確認)"],
         onClick: ({ player: p }) => {
             p.sendMessage("§6[jucf] Slot 50 (ネザライト) をクリック");
         },

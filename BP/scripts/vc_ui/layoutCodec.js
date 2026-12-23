@@ -11,6 +11,8 @@ export const PAN_CANVAS_WIDTH = 640;
 export const PAN_CANVAS_HEIGHT = 360;
 export const DEFAULT_SLOT_WIDTH = 18;
 export const DEFAULT_SLOT_HEIGHT = 18;
+export const DEFAULT_CELL_TEXTURE = "textures/ui/cell_image";
+export const DARK_CELL_TEXTURE = "textures/ui/cell_image_darkgrey";
 const MASK_CHARS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const STYLE_TO_CHAR = {
     default: "d",
@@ -209,19 +211,25 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const gridRow = Math.floor(slotIndex / 9);
     const offX = layout.x - gridCol;
     const offY = layout.y - gridRow;
-    const texturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
+    const customTexturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
     const rawLabel = layout.labelText ?? (layout.mode === "text" ? displayName : "");
     const rawHover = layout.hoverText !== undefined
         ? layout.hoverText
         : layout.mode === "image"
             ? ""
             : displayName;
+    const frameStyle = layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
+    const resolvedTexturePath = customTexturePath ||
+        (frameStyle === "dark_dim"
+            ? DARK_CELL_TEXTURE
+            : frameStyle === "none"
+                ? ""
+                : DEFAULT_CELL_TEXTURE);
     const showItem = layout.showItem ?? (layout.mode ? layout.mode === "item" : true);
-    const showImage = texturePath.length > 0;
+    const showImage = resolvedTexturePath.length > 0;
     const showText = rawLabel.length > 0;
     const maskBits = (showItem ? 1 : 0) + (showImage ? 2 : 0) + (showText ? 4 : 0);
     const maskChar = MASK_CHARS[maskBits];
-    const frameStyle = layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
     const hideHover = layout.hideHover ?? (layout.mode === "image" && layout.hoverText === undefined);
     const disableClick = layout.disableClick ?? false;
     const styleChar = STYLE_TO_CHAR[frameStyle];
@@ -234,7 +242,7 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
             : "h";
     const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
     const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
-    const field1 = texturePath;
+    const field1 = resolvedTexturePath;
     const field2 = rawLabel.length > 0 ? `§r${rawLabel}` : "";
     const field3 = rawHover.length > 0 ? `§r${rawHover}` : "";
     const len1 = utf8ByteLength(field1);
