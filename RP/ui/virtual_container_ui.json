@@ -510,7 +510,7 @@
                               },
                               {
                                 "jucf_pan_slots_panel": {
-                                  "type": "panel",
+                                  "type": "collection_panel",
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
                                   "size": [640, 360],
