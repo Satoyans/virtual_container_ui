@@ -4515,10 +4515,14 @@
     "variables": [
       {
         "requires": "$touch",
-        "$jucf_primary_action": "button.drop_one"
+        "$jucf_primary_action": "button.container_auto_place"
       }
     ],
     "button_mappings": [
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed"
+      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "$jucf_primary_action",
@@ -4542,10 +4546,6 @@
       {
         "to_button_id": "button.shape_drawing",
         "mapping_type": "pressed"
-      },
-      {
-        "to_button_id": "button.container_slot_hovered",
-        "mapping_type": "pressed"
       }
     ]
   },
@@ -4555,10 +4555,14 @@
     "variables": [
       {
         "requires": "$touch",
-        "$jucf_primary_action": "button.drop_one"
+        "$jucf_primary_action": "button.container_auto_place"
       }
     ],
     "button_mappings": [
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed"
+      },
       {
         "from_button_id": "button.menu_select",
         "to_button_id": "$jucf_primary_action",
@@ -4572,10 +4576,6 @@
       },
       {
         "to_button_id": "button.shape_drawing",
-        "mapping_type": "pressed"
-      },
-      {
-        "to_button_id": "button.container_slot_hovered",
         "mapping_type": "pressed"
       }
     ]
@@ -4794,11 +4794,11 @@
       0.7
     ],
     "shadow": true,
-    "$diag_text|default": ";v0.1.1 touch=false",
+    "$diag_text|default": ";v0.1.2 touch=false",
     "variables": [
       {
         "requires": "$touch",
-        "$diag_text": ";v0.1.1 touch=true"
+        "$diag_text": ";v0.1.2 touch=true"
       }
     ],
     "text": "$diag_text"
