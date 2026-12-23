@@ -316,14 +316,14 @@ function openJucfDemo(player, showInventory = false) {
     });
     // --- 右列 (x=228..310, y=34..148): 透明ヒットボックス・画面外クリップ・ズーム固定・54マス確認 ---
     ui.setTextElement(12, {
-        x: 232,
+        x: 228,
         y: 34,
-        width: 76,
+        width: 82,
         height: 12,
         hideFrame: true,
         disableClick: true,
         hideHover: true,
-        labelText: "§8↓透明ヒットボックス",
+        labelText: "§8透明クリック枠",
     });
     ui.setHitboxElement(13, {
         x: 236,

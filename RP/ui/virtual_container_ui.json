@@ -1907,6 +1907,9 @@
         "icon_wrap": {
           "type": "panel",
           "size": ["100%", "100%"],
+          "max_size": ["100%y", "100%"],
+          "anchor_from": "center",
+          "anchor_to": "center",
           "bindings": [
             {
               "binding_type": "view",
@@ -1981,6 +1984,7 @@
             {
               "icon@common.item_renderer": {
                 "size": ["100%", "100%"],
+                "max_size": ["100%", "100%x"],
                 "anchor_from": "center",
                 "anchor_to": "center"
               }
