@@ -13,11 +13,13 @@ import {
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
   JucfDisplayMode,
+  JucfPanOrigin,
   encodeJucfItemName,
+  encodeJucfPanTitle,
   hasJucfHeader,
 } from "./layoutCodec";
 
-export type { JucfDisplayMode };
+export type { JucfDisplayMode, JucfPanOrigin };
 export type JucfPreset = "default" | "inv" | "pan";
 
 export interface JucfClickContext {
@@ -48,6 +50,7 @@ export interface JucfContainerOptions {
   titleSuffix?: string;
   showInventory?: boolean;
   preset?: JucfPreset;
+  panOrigin?: JucfPanOrigin;
 }
 
 const activeContainers = new Map<VirtualContainer, JucfContainer>();
@@ -193,7 +196,12 @@ export class JucfContainer {
         : preset === "inv"
           ? JUCF_PRESET_INV_PREFIX
           : JUCF_PRESET_PREFIX;
-    const title = options.titleSuffix ? `${prefix}:${options.titleSuffix}` : prefix;
+    const title =
+      preset === "pan"
+        ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
+        : options.titleSuffix
+          ? `${prefix}:${options.titleSuffix}`
+          : prefix;
 
     this.container = world.virtualContainerManager.create({
       size: this.size,

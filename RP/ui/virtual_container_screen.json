@@ -23,7 +23,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ct = 'vc_ui:jucf:pan')",
+        "source_property_name": "(';' + #ct)",
+        "target_property_name": "#ts"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
         "target_property_name": "#ep"
       },
       {

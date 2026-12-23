@@ -4,10 +4,16 @@ export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
 
+export const PAN_VIEWPORT_WIDTH = 318;
+export const PAN_VIEWPORT_HEIGHT = 162;
+export const PAN_CANVAS_WIDTH = 640;
+export const PAN_CANVAS_HEIGHT = 360;
+
 export const DEFAULT_SLOT_WIDTH = 18;
 export const DEFAULT_SLOT_HEIGHT = 18;
 
 export type JucfDisplayMode = "item" | "text" | "hitbox";
+export type JucfPanOrigin = "top_left" | "center" | "bottom_right" | { x: number; y: number };
 
 export interface JucfSlotLayout {
   x: number;
@@ -47,6 +53,39 @@ export function formatSigned4(value: number): string {
 export function formatSize4(value: number): string {
   const clamped = clampInt(value, 1, 9999);
   return String(clamped).padStart(4, " ");
+}
+
+/**
+ * パン画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
+ *
+ * [0..13]  "vc_ui:jucf:pan" (14B)
+ * [14..17] offX             (4B: 半角スペース左詰め符号付整数、-camX)
+ * [18..21] offY             (4B: 半角スペース左詰め符号付整数、-camY)
+ * [22..]   表示用タイトル
+ */
+export function encodeJucfPanTitle(origin: JucfPanOrigin = "center", titleSuffix?: string): string {
+  let camX = 0;
+  let camY = 0;
+
+  if (origin === "top_left") {
+    camX = 0;
+    camY = 0;
+  } else if (origin === "center") {
+    camX = Math.round((PAN_CANVAS_WIDTH - PAN_VIEWPORT_WIDTH) / 2);
+    camY = Math.round((PAN_CANVAS_HEIGHT - PAN_VIEWPORT_HEIGHT) / 2);
+  } else if (origin === "bottom_right") {
+    camX = PAN_CANVAS_WIDTH - PAN_VIEWPORT_WIDTH;
+    camY = PAN_CANVAS_HEIGHT - PAN_VIEWPORT_HEIGHT;
+  } else {
+    camX = Math.round(origin.x);
+    camY = Math.round(origin.y);
+  }
+
+  const offX = -camX;
+  const offY = -camY;
+  const displayTitle = titleSuffix ? `${JUCF_PRESET_PAN_PREFIX}:${titleSuffix}` : JUCF_PRESET_PAN_PREFIX;
+
+  return `${JUCF_PRESET_PAN_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 
 /**

@@ -86,7 +86,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ct = 'vc_ui:jucf:pan')",
+        "source_property_name": "(';' + #ct)",
+        "target_property_name": "#ts"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
         "target_property_name": "#visible"
       }
     ]
@@ -340,44 +346,138 @@
                 "layer": 2,
                 "controls": [
                   {
-                    "pan_bounds": {
+                    "pan_origin_unit": {
                       "type": "panel",
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
-                      "offset": [-322, -198],
-                      "size": [962, 558],
+                      "size": [1, 1],
                       "clips_children": false,
                       "controls": [
                         {
-                          "pan_canvas": {
-                            "type": "input_panel",
-                            "anchor_from": "center",
-                            "anchor_to": "center",
-                            "offset": [0, 0],
+                          "pan_origin": {
+                            "type": "panel",
+                            "anchor_from": "top_left",
+                            "anchor_to": "top_left",
                             "size": [640, 360],
-                            "draggable": "both",
-                            "contained": true,
+                            "use_anchored_offset": true,
                             "clips_children": false,
-                            "layer": 2,
-                            "button_mappings": [
+                            "$container_title|default": "",
+                            "property_bag": {
+                              "#ct": "$container_title",
+                              "#anchored_offset_value_x": 0.0,
+                              "#anchored_offset_value_y": 0.0
+                            },
+                            "bindings": [
                               {
-                                "from_button_id": "button.menu_secondary_select",
-                                "to_button_id": "button.menu_select",
-                                "mapping_type": "pressed",
-                                "button_up_right_of_first_refusal": true
+                                "binding_type": "view",
+                                "binding_condition": "always",
+                                "source_property_name": "(';' + #ct)",
+                                "target_property_name": "#ts"
+                              },
+                              {
+                                "binding_type": "view",
+                                "binding_condition": "always",
+                                "source_property_name": "(('%.19s' * #ts) - ('%.15s' * #ts))",
+                                "target_property_name": "#ox"
+                              },
+                              {
+                                "binding_type": "view",
+                                "binding_condition": "always",
+                                "source_property_name": "(#ox * 1.0)",
+                                "target_property_name": "#anchored_offset_value_x"
+                              },
+                              {
+                                "binding_type": "view",
+                                "binding_condition": "always",
+                                "source_property_name": "(('%.23s' * #ts) - ('%.19s' * #ts))",
+                                "target_property_name": "#oy"
+                              },
+                              {
+                                "binding_type": "view",
+                                "binding_condition": "always",
+                                "source_property_name": "(#oy * 1.0)",
+                                "target_property_name": "#anchored_offset_value_y"
                               }
                             ],
                             "controls": [
                               {
-                                "pan_surface": {
-                                  "type": "image",
-                                  "texture": "textures/ui/White",
-                                  "color": [0.07, 0.1, 0.15],
-                                  "alpha": 0.55,
-                                  "size": ["100%", "100%"],
-                                  "layer": 0
-                                }
-                              },
+                                "pan_canvas": {
+                                  "type": "input_panel",
+                                  "anchor_from": "top_left",
+                                  "anchor_to": "top_left",
+                                  "offset": [0, 0],
+                                  "size": [640, 360],
+                                  "draggable": "both",
+                                  "contained": false,
+                                  "clips_children": false,
+                                  "layer": 2,
+                                  "button_mappings": [
+                                    {
+                                      "from_button_id": "button.menu_secondary_select",
+                                      "to_button_id": "button.menu_select",
+                                      "mapping_type": "pressed",
+                                      "button_up_right_of_first_refusal": true
+                                    }
+                                  ],
+                                  "controls": [
+                                    {
+                                      "pan_surface": {
+                                        "type": "image",
+                                        "texture": "textures/ui/White",
+                                        "color": [0.07, 0.1, 0.15],
+                                        "alpha": 0.55,
+                                        "size": ["100%", "100%"],
+                                        "layer": 0
+                                      }
+                                    },
+                                    {
+                                      "pan_edge_top": {
+                                        "type": "image",
+                                        "texture": "textures/ui/White",
+                                        "color": [0.35, 0.75, 0.95],
+                                        "alpha": 0.75,
+                                        "anchor_from": "top_left",
+                                        "anchor_to": "top_left",
+                                        "size": ["100%", 1],
+                                        "layer": 2
+                                      }
+                                    },
+                                    {
+                                      "pan_edge_bottom": {
+                                        "type": "image",
+                                        "texture": "textures/ui/White",
+                                        "color": [0.35, 0.75, 0.95],
+                                        "alpha": 0.75,
+                                        "anchor_from": "bottom_left",
+                                        "anchor_to": "bottom_left",
+                                        "size": ["100%", 1],
+                                        "layer": 2
+                                      }
+                                    },
+                                    {
+                                      "pan_edge_left": {
+                                        "type": "image",
+                                        "texture": "textures/ui/White",
+                                        "color": [0.35, 0.75, 0.95],
+                                        "alpha": 0.75,
+                                        "anchor_from": "top_left",
+                                        "anchor_to": "top_left",
+                                        "size": [1, "100%"],
+                                        "layer": 2
+                                      }
+                                    },
+                                    {
+                                      "pan_edge_right": {
+                                        "type": "image",
+                                        "texture": "textures/ui/White",
+                                        "color": [0.35, 0.75, 0.95],
+                                        "alpha": 0.75,
+                                        "anchor_from": "top_right",
+                                        "anchor_to": "top_right",
+                                        "size": [1, "100%"],
+                                        "layer": 2
+                                      }
+                                    },
                               {
                                 "guide_v_160": {
                                   "type": "image",
@@ -556,7 +656,10 @@
                   }
                 ]
               }
-            },
+            }
+          ]
+        }
+      },
             {
               "canvas_border_top": {
                 "type": "image",
@@ -621,14 +724,32 @@
             {
               "canvas_title": {
                 "type": "label",
-                "text": "$container_title",
+                "text": "#display_title",
                 "color": [0.75, 0.85, 0.95],
                 "font_scale_factor": 0.8,
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
                 "offset": [6, 3],
                 "layer": 20,
-                "shadow": true
+                "shadow": true,
+                "$container_title|default": "",
+                "property_bag": {
+                  "#ct": "$container_title"
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(';' + #ct)",
+                    "target_property_name": "#ts"
+                  },
+                  {
+                    "binding_type": "view",
+                    "binding_condition": "always",
+                    "source_property_name": "(#ts - ('%.23s' * #ts))",
+                    "target_property_name": "#display_title"
+                  }
+                ]
               }
             },
             {

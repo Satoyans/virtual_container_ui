@@ -194,16 +194,18 @@ function openJucfDemo(player, showInventory = false) {
     });
     ui.open(player);
 }
-function openJucfPanDemo(player) {
+function openJucfPanDemo(player, panOrigin = "center") {
     const ui = new JucfContainer({
         size: 27,
         preset: "pan",
+        panOrigin,
     });
     const starPositions = [
-        { x: 470, y: 260, label: "右下(SE)" },
-        { x: 140, y: 260, label: "左下(SW)" },
+        { x: 311, y: 171, label: "中央" },
         { x: 140, y: 96, label: "左上(NW)" },
         { x: 470, y: 96, label: "右上(NE)" },
+        { x: 470, y: 260, label: "右下(SE)" },
+        { x: 140, y: 260, label: "左下(SW)" },
     ];
     let starStep = 0;
     let nwCount = 0;
@@ -254,7 +256,7 @@ function openJucfPanDemo(player) {
         width: 18,
         height: 18,
         name: "§e4象限ワープスター",
-        lore: ["§7クリックで SE→SW→NW→NE を移動"],
+        lore: ["§7クリックで 中央→NW→NE→SE→SW を移動"],
         onClick: ({ player: p, ui: target }) => {
             starStep = (starStep + 1) % starPositions.length;
             const next = starPositions[starStep];
@@ -455,7 +457,17 @@ system.beforeEvents.startup.subscribe((event) => {
         description: "2D パン移動（vc_ui:jucf:pan）のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
-    }, (origin) => {
+        optionalParameters: [
+            {
+                name: "x",
+                type: CustomCommandParamType.Integer,
+            },
+            {
+                name: "y",
+                type: CustomCommandParamType.Integer,
+            },
+        ],
+    }, (origin, rawX, rawY) => {
         const entity = origin.sourceEntity;
         if (!(entity instanceof Player)) {
             return {
@@ -463,14 +475,19 @@ system.beforeEvents.startup.subscribe((event) => {
                 message: "このコマンドはプレイヤーのみ実行できます。",
             };
         }
+        const hasCoords = typeof rawX === "number" || typeof rawY === "number";
+        const panOrigin = hasCoords
+            ? { x: rawX ?? 0, y: rawY ?? 0 }
+            : "center";
+        const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
         system.run(() => {
             if (entity.isValid) {
-                openJucfPanDemo(entity);
+                openJucfPanDemo(entity, panOrigin);
             }
         });
         return {
             status: CustomCommandStatus.Success,
-            message: "vc_ui:jucf:pan デモ画面を開きます。",
+            message: `vc_ui:jucf:pan デモ画面を開きます（開始位置: ${label}）。`,
         };
     });
 });

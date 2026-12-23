@@ -1,5 +1,5 @@
 import { ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, encodeJucfItemName, hasJucfHeader, } from "./layoutCodec";
+import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, encodeJucfItemName, encodeJucfPanTitle, hasJucfHeader, } from "./layoutCodec";
 const activeContainers = new Map();
 let eventsRegistered = false;
 function buildItemStack(slot, element) {
@@ -120,7 +120,11 @@ export class JucfContainer {
             : preset === "inv"
                 ? JUCF_PRESET_INV_PREFIX
                 : JUCF_PRESET_PREFIX;
-        const title = options.titleSuffix ? `${prefix}:${options.titleSuffix}` : prefix;
+        const title = preset === "pan"
+            ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
+            : options.titleSuffix
+                ? `${prefix}:${options.titleSuffix}`
+                : prefix;
         this.container = world.virtualContainerManager.create({
             size: this.size,
             title,
