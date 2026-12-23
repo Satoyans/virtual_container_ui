@@ -4,20 +4,20 @@
     "name": "Virtual Container UI BP",
     "description": "Minecraft 26.70 VirtualContainer テスト用 Behavior Pack",
     "uuid": "8f4e2a10-6b9d-4c3e-9a12-7d5b8e3f10a1",
-    "version": [0, 1, 0],
+    "version": [0, 1, 1],
     "min_engine_version": [1, 26, 70]
   },
   "modules": [
     {
       "type": "data",
       "uuid": "3c7a91d4-2e8f-4b56-8c21-4f9a1b6e20b2",
-      "version": [0, 1, 0]
+      "version": [0, 1, 1]
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "5d1b84e7-9a3c-4f12-b645-8e2c3d7a30c3",
-      "version": [0, 1, 0],
+      "version": [0, 1, 1],
       "entry": "scripts/main.js"
     }
   ],
@@ -28,7 +28,7 @@
     },
     {
       "uuid": "a29c56f1-4d7e-48a9-9b34-1c6f8a2d40d4",
-      "version": [0, 1, 0]
+      "version": [0, 1, 1]
     }
   ]
 }

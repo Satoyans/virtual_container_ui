@@ -1734,6 +1734,9 @@
       },
       {
         "gamepad_cursor@common.gamepad_cursor_button": {}
+      },
+      {
+        "touch_diag@vc_ui.jucf_touch_diag_label": {}
       }
     ]
   },
@@ -2733,6 +2736,9 @@
       },
       {
         "gamepad_cursor@common.gamepad_cursor_button": {}
+      },
+      {
+        "touch_diag@vc_ui.jucf_touch_diag_label": {}
       }
     ],
     "$jucf_inner_slot_button": "vc_ui.jucf_pan_slot_button_inner"
@@ -3438,6 +3444,9 @@
       },
       {
         "gamepad_cursor@common.gamepad_cursor_button": {}
+      },
+      {
+        "touch_diag@vc_ui.jucf_touch_diag_label": {}
       }
     ],
     "$jucf_inner_slot_button": "vc_ui.jucf_pan_slot_button_inner"
@@ -4768,5 +4777,30 @@
         "target_property_name": "#hover_text"
       }
     ]
+  },
+  "jucf_touch_diag_label": {
+    "type": "label",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      4,
+      4
+    ],
+    "layer": 90,
+    "font_scale_factor": 0.7,
+    "color": [
+      0.7,
+      0.95,
+      0.7
+    ],
+    "shadow": true,
+    "$diag_text|default": ";v0.1.1 touch=false",
+    "variables": [
+      {
+        "requires": "$touch",
+        "$diag_text": ";v0.1.1 touch=true"
+      }
+    ],
+    "text": "$diag_text"
   }
 }

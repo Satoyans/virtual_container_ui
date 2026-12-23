@@ -70,6 +70,67 @@
       { "gamepad_cursor@common.gamepad_cursor_button": {} }
     ]
   },
+  "selected_item_details@common.selected_item_details": {
+    "offset": [0, 0],
+    "$container_title|default": "<UNDEF>",
+    "property_bag": {
+      "#ct": "$container_title"
+    },
+    "bindings": [
+      {
+        "binding_name": "#recipe_details_label",
+        "binding_name_override": "#rd"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #ct)",
+        "target_property_name": "#ts"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
+        "target_property_name": "#ep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
+        "target_property_name": "#es"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.12s' * #ts) = ';vc_ui:jucf2')",
+        "target_property_name": "#ej2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ep or #es)",
+        "target_property_name": "#eps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#eps or #ej2)",
+        "target_property_name": "#any"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #any)",
+        "target_property_name": "#na"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#rd and #na)",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
   "vc_vanilla_details_wrap": {
     "type": "panel",
     "size": ["100%", "100%"],
