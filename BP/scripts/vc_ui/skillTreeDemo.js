@@ -1,0 +1,302 @@
+import { JucfContainer } from "./jucfContainer";
+const INITIAL_SP = 12;
+const NODE_SIZE = 22;
+const SKILL_NODES = [
+    // 上：攻撃系 (赤橙)
+    {
+        id: "atk_1",
+        slot: 2,
+        x: 309,
+        y: 116,
+        name: "攻撃力 I",
+        description: "近接ダメージ +1",
+        cost: 1,
+        branchColor: "§c",
+        lockedIcon: "minecraft:iron_sword",
+        unlockedIcon: "minecraft:diamond_sword",
+    },
+    {
+        id: "atk_2",
+        slot: 3,
+        x: 309,
+        y: 70,
+        name: "攻撃力 II",
+        description: "近接ダメージ +2",
+        cost: 2,
+        req: "atk_1",
+        branchColor: "§c",
+        lockedIcon: "minecraft:golden_sword",
+        unlockedIcon: "minecraft:netherite_sword",
+    },
+    {
+        id: "atk_3a",
+        slot: 4,
+        x: 239,
+        y: 16,
+        name: "会心の一撃",
+        description: "クリティカル率UP",
+        cost: 3,
+        req: "atk_2",
+        branchColor: "§c",
+        lockedIcon: "minecraft:blaze_powder",
+        unlockedIcon: "minecraft:nether_star",
+    },
+    {
+        id: "atk_3b",
+        slot: 5,
+        x: 379,
+        y: 16,
+        name: "連撃の極意",
+        description: "連続攻撃で追加ダメージ",
+        cost: 3,
+        req: "atk_2",
+        branchColor: "§c",
+        lockedIcon: "minecraft:arrow",
+        unlockedIcon: "minecraft:trident",
+    },
+    // 下：防御系 (青)
+    {
+        id: "def_1",
+        slot: 6,
+        x: 309,
+        y: 224,
+        name: "防御力 I",
+        description: "被ダメージ軽減",
+        cost: 1,
+        branchColor: "§9",
+        lockedIcon: "minecraft:iron_chestplate",
+        unlockedIcon: "minecraft:diamond_chestplate",
+    },
+    {
+        id: "def_2",
+        slot: 7,
+        x: 309,
+        y: 270,
+        name: "体力強化",
+        description: "最大HPアップ",
+        cost: 2,
+        req: "def_1",
+        branchColor: "§9",
+        lockedIcon: "minecraft:apple",
+        unlockedIcon: "minecraft:golden_apple",
+    },
+    {
+        id: "def_3a",
+        slot: 8,
+        x: 239,
+        y: 322,
+        name: "鉄壁の構え",
+        description: "ノックバック耐性UP",
+        cost: 3,
+        req: "def_2",
+        branchColor: "§9",
+        lockedIcon: "minecraft:shield",
+        unlockedIcon: "minecraft:netherite_chestplate",
+    },
+    {
+        id: "def_3b",
+        slot: 9,
+        x: 379,
+        y: 322,
+        name: "自然治癒",
+        description: "HP自動回復を強化",
+        cost: 3,
+        req: "def_2",
+        branchColor: "§9",
+        lockedIcon: "minecraft:glistering_melon_slice",
+        unlockedIcon: "minecraft:totem_of_undying",
+    },
+    // 左：採掘系 (金)
+    {
+        id: "mine_1",
+        slot: 10,
+        x: 204,
+        y: 160,
+        name: "採掘速度 I",
+        description: "ブロック破壊速度UP",
+        cost: 1,
+        branchColor: "§6",
+        lockedIcon: "minecraft:iron_pickaxe",
+        unlockedIcon: "minecraft:diamond_pickaxe",
+    },
+    {
+        id: "mine_2",
+        slot: 11,
+        x: 132,
+        y: 160,
+        name: "幸運の目",
+        description: "鉱石ドロップ量UP",
+        cost: 2,
+        req: "mine_1",
+        branchColor: "§6",
+        lockedIcon: "minecraft:lapis_lazuli",
+        unlockedIcon: "minecraft:emerald",
+    },
+    {
+        id: "mine_3a",
+        slot: 12,
+        x: 44,
+        y: 101,
+        name: "範囲採掘",
+        description: "周囲の鉱石もまとめて採掘",
+        cost: 3,
+        req: "mine_2",
+        branchColor: "§6",
+        lockedIcon: "minecraft:tnt",
+        unlockedIcon: "minecraft:netherite_pickaxe",
+    },
+    {
+        id: "mine_3b",
+        slot: 13,
+        x: 44,
+        y: 219,
+        name: "経験値ブースト",
+        description: "採掘時の経験値UP",
+        cost: 3,
+        req: "mine_2",
+        branchColor: "§6",
+        lockedIcon: "minecraft:experience_bottle",
+        unlockedIcon: "minecraft:enchanted_book",
+    },
+    // 右：機動系 (緑)
+    {
+        id: "mob_1",
+        slot: 14,
+        x: 414,
+        y: 160,
+        name: "移動速度 I",
+        description: "歩行・ダッシュ速度UP",
+        cost: 1,
+        branchColor: "§a",
+        lockedIcon: "minecraft:leather_boots",
+        unlockedIcon: "minecraft:diamond_boots",
+    },
+    {
+        id: "mob_2",
+        slot: 15,
+        x: 486,
+        y: 160,
+        name: "跳躍力強化",
+        description: "ジャンプ高度UP",
+        cost: 2,
+        req: "mob_1",
+        branchColor: "§a",
+        lockedIcon: "minecraft:rabbit_foot",
+        unlockedIcon: "minecraft:slime_ball",
+    },
+    {
+        id: "mob_3a",
+        slot: 16,
+        x: 574,
+        y: 101,
+        name: "空中ステップ",
+        description: "空中での移動制御UP",
+        cost: 3,
+        req: "mob_2",
+        branchColor: "§a",
+        lockedIcon: "minecraft:feather",
+        unlockedIcon: "minecraft:elytra",
+    },
+    {
+        id: "mob_3b",
+        slot: 17,
+        x: 574,
+        y: 219,
+        name: "落下軽減",
+        description: "落下ダメージを軽減",
+        cost: 3,
+        req: "mob_2",
+        branchColor: "§a",
+        lockedIcon: "minecraft:phantom_membrane",
+        unlockedIcon: "minecraft:water_bucket",
+    },
+];
+const playerStates = new Map();
+function getOrCreateState(player) {
+    let state = playerStates.get(player.id);
+    if (!state) {
+        state = { sp: INITIAL_SP, unlocked: new Set() };
+        playerStates.set(player.id, state);
+    }
+    return state;
+}
+export function openSkillTreeDemo(player, panOrigin = "center") {
+    const state = getOrCreateState(player);
+    const ui = new JucfContainer({
+        size: 27,
+        preset: "skill",
+        panOrigin,
+    });
+    const renderTree = () => {
+        ui.setTextElement(0, {
+            x: 264,
+            y: 160,
+            width: 112,
+            height: 22,
+            hideFrame: false,
+            name: `§e★ 残りSP: ${state.sp}`,
+            onClick: ({ player: p }) => {
+                p.sendMessage(`§e[skill] 残りSP: ${state.sp} / 習得済み: ${state.unlocked.size}/${SKILL_NODES.length}`);
+            },
+        });
+        ui.setTextElement(1, {
+            x: 286,
+            y: 186,
+            width: 68,
+            height: 16,
+            hideFrame: false,
+            name: "§c↺ リセット",
+            onClick: ({ player: p }) => {
+                state.sp = INITIAL_SP;
+                state.unlocked.clear();
+                renderTree();
+                p.sendMessage(`§c[skill] スキルをリセットしました（SP: ${state.sp}）`);
+            },
+        });
+        for (const node of SKILL_NODES) {
+            const reqMet = !node.req || state.unlocked.has(node.req);
+            if (!reqMet) {
+                ui.hideElement(node.slot);
+                continue;
+            }
+            const isUnlocked = state.unlocked.has(node.id);
+            const canAfford = state.sp >= node.cost;
+            const title = isUnlocked
+                ? `§a✔ ${node.name}`
+                : `${node.branchColor}${node.name}`;
+            const lore = isUnlocked
+                ? [`§7${node.description}`, "§a習得済み"]
+                : [
+                    `§7${node.description}`,
+                    `§e必要SP: ${node.cost}`,
+                    canAfford ? "§a▶ 左クリックで習得" : "§c✖ SP不足",
+                ];
+            ui.setElement(node.slot, {
+                itemId: isUnlocked ? node.unlockedIcon : node.lockedIcon,
+                x: node.x,
+                y: node.y,
+                width: NODE_SIZE,
+                height: NODE_SIZE,
+                hideFrame: false,
+                name: title,
+                lore,
+                onClick: ({ player: p }) => {
+                    if (state.unlocked.has(node.id)) {
+                        p.sendMessage(`§7[skill] 「${node.name}」は習得済みです`);
+                        return;
+                    }
+                    if (state.sp < node.cost) {
+                        p.sendMessage(`§c[skill] SP が足りません（必要: ${node.cost}, 残り: ${state.sp}）`);
+                        return;
+                    }
+                    state.sp -= node.cost;
+                    state.unlocked.add(node.id);
+                    renderTree();
+                    p.sendMessage(`§a[skill] 「${node.name}」を習得しました（残りSP: ${state.sp}）`);
+                },
+            });
+        }
+    };
+    renderTree();
+    ui.open(player);
+}

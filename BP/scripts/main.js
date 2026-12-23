@@ -1,5 +1,6 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player, VirtualContainerOpenError, system, world, } from "@minecraft/server";
 import { JucfContainer, registerJucfContainerEvents } from "./vc_ui/jucfContainer";
+import { openSkillTreeDemo } from "./vc_ui/skillTreeDemo";
 const VC_TITLE_PREFIX = "vc_ui:";
 const DEFAULT_CONTAINER_SIZE = 27;
 const MIN_CONTAINER_SIZE = 1;
@@ -488,6 +489,44 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: `vc_ui:jucf:pan デモ画面を開きます（開始位置: ${label}）。`,
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vc:skill",
+        description: "スキルツリー風プリセット（vc_ui:jucf:skill）を開きます",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+        optionalParameters: [
+            {
+                name: "x",
+                type: CustomCommandParamType.Integer,
+            },
+            {
+                name: "y",
+                type: CustomCommandParamType.Integer,
+            },
+        ],
+    }, (origin, rawX, rawY) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        const hasCoords = typeof rawX === "number" || typeof rawY === "number";
+        const panOrigin = hasCoords
+            ? { x: rawX ?? 0, y: rawY ?? 0 }
+            : "center";
+        const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
+        system.run(() => {
+            if (entity.isValid) {
+                openSkillTreeDemo(entity, panOrigin);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: `vc_ui:jucf:skill 画面を開きます（開始位置: ${label}）。`,
         };
     });
 });

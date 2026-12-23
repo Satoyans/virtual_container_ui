@@ -3,6 +3,8 @@ export const JUCF_HEADER_BYTES = 20;
 export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
+export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:jucf:skill";
+export const JUCF_HIDDEN_MARKER = "vh";
 
 export const PAN_VIEWPORT_WIDTH = 318;
 export const PAN_VIEWPORT_HEIGHT = 162;
@@ -55,15 +57,7 @@ export function formatSize4(value: number): string {
   return String(clamped).padStart(4, " ");
 }
 
-/**
- * パン画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
- *
- * [0..13]  "vc_ui:jucf:pan" (14B)
- * [14..17] offX             (4B: 半角スペース左詰め符号付整数、-camX)
- * [18..21] offY             (4B: 半角スペース左詰め符号付整数、-camY)
- * [22..]   表示用タイトル
- */
-export function encodeJucfPanTitle(origin: JucfPanOrigin = "center", titleSuffix?: string): string {
+function resolvePanShift(origin: JucfPanOrigin): { offX: number; offY: number } {
   let camX = 0;
   let camY = 0;
 
@@ -81,11 +75,38 @@ export function encodeJucfPanTitle(origin: JucfPanOrigin = "center", titleSuffix
     camY = Math.round(origin.y);
   }
 
-  const offX = -camX;
-  const offY = -camY;
+  return { offX: -camX, offY: -camY };
+}
+
+/**
+ * パン画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
+ *
+ * [0..13]  "vc_ui:jucf:pan" (14B)
+ * [14..17] offX             (4B: 半角スペース左詰め符号付整数、-camX)
+ * [18..21] offY             (4B: 半角スペース左詰め符号付整数、-camY)
+ * [22..]   表示用タイトル
+ */
+export function encodeJucfPanTitle(origin: JucfPanOrigin = "center", titleSuffix?: string): string {
+  const { offX, offY } = resolvePanShift(origin);
   const displayTitle = titleSuffix ? `${JUCF_PRESET_PAN_PREFIX}:${titleSuffix}` : JUCF_PRESET_PAN_PREFIX;
 
   return `${JUCF_PRESET_PAN_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
+}
+
+/**
+ * スキルツリー画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
+ *
+ * [0..15]  "vc_ui:jucf:skill" (16B)
+ * [16..19] offX               (4B: 半角スペース左詰め符号付整数、-camX)
+ * [20..23] offY               (4B: 半角スペース左詰め符号付整数、-camY)
+ * [24..]   表示用タイトル
+ */
+export function encodeJucfSkillTitle(
+  origin: JucfPanOrigin = "center",
+  displayTitle = "スキルツリー"
+): string {
+  const { offX, offY } = resolvePanShift(origin);
+  return `${JUCF_PRESET_SKILL_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 
 /**

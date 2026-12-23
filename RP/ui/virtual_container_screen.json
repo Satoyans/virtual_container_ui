@@ -35,13 +35,25 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
+        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
+        "target_property_name": "#es"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
         "source_property_name": "(#ej or #ei)",
         "target_property_name": "#eji"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#eji or #ep)",
+        "source_property_name": "(#ep or #es)",
+        "target_property_name": "#eps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#eji or #eps)",
         "target_property_name": "#any"
       },
       {
@@ -78,7 +90,8 @@
         "value": [
           { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
           { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} },
-          { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} }
+          { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} },
+          { "vc_ui_jucf_skill_root@vc_ui.jucf_skill_vc_root": {} }
         ]
       },
       {

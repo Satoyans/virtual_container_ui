@@ -9,18 +9,21 @@ import {
 import {
   DEFAULT_SLOT_HEIGHT,
   DEFAULT_SLOT_WIDTH,
+  JUCF_HIDDEN_MARKER,
   JUCF_PRESET_INV_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
+  JUCF_PRESET_SKILL_PREFIX,
   JucfDisplayMode,
   JucfPanOrigin,
   encodeJucfItemName,
   encodeJucfPanTitle,
+  encodeJucfSkillTitle,
   hasJucfHeader,
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfPanOrigin };
-export type JucfPreset = "default" | "inv" | "pan";
+export type JucfPreset = "default" | "inv" | "pan" | "skill";
 
 export interface JucfClickContext {
   player: Player;
@@ -77,13 +80,17 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
   return item;
 }
 
+function isManagedJucfItemName(nameTag?: string): boolean {
+  return nameTag === JUCF_HIDDEN_MARKER || hasJucfHeader(nameTag);
+}
+
 function purgeJucfItemsFromPlayer(player: Player): void {
   if (!player.isValid) {
     return;
   }
 
   const cursor = player.getComponent("minecraft:cursor_inventory");
-  if (cursor?.item && hasJucfHeader(cursor.item.nameTag)) {
+  if (cursor?.item && isManagedJucfItemName(cursor.item.nameTag)) {
     cursor.clear();
   }
 
@@ -91,7 +98,7 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   if (inv) {
     for (let i = 0; i < inv.size; i++) {
       const item = inv.getItem(i);
-      if (item && hasJucfHeader(item.nameTag)) {
+      if (item && isManagedJucfItemName(item.nameTag)) {
         inv.setItem(i, undefined);
       }
     }
@@ -104,7 +111,7 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   });
   for (const entity of nearbyItems) {
     const itemComp = entity.getComponent("minecraft:item");
-    if (itemComp && hasJucfHeader(itemComp.itemStack.nameTag)) {
+    if (itemComp && isManagedJucfItemName(itemComp.itemStack.nameTag)) {
       entity.remove();
     }
   }
@@ -191,17 +198,21 @@ export class JucfContainer {
     this.size = Math.max(1, Math.min(54, Math.trunc(options.size)));
     const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
     const prefix =
-      preset === "pan"
-        ? JUCF_PRESET_PAN_PREFIX
-        : preset === "inv"
-          ? JUCF_PRESET_INV_PREFIX
-          : JUCF_PRESET_PREFIX;
+      preset === "skill"
+        ? JUCF_PRESET_SKILL_PREFIX
+        : preset === "pan"
+          ? JUCF_PRESET_PAN_PREFIX
+          : preset === "inv"
+            ? JUCF_PRESET_INV_PREFIX
+            : JUCF_PRESET_PREFIX;
     const title =
-      preset === "pan"
-        ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
-        : options.titleSuffix
-          ? `${prefix}:${options.titleSuffix}`
-          : prefix;
+      preset === "skill"
+        ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
+        : preset === "pan"
+          ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
+          : options.titleSuffix
+            ? `${prefix}:${options.titleSuffix}`
+            : prefix;
 
     this.container = world.virtualContainerManager.create({
       size: this.size,
@@ -293,6 +304,21 @@ export class JucfContainer {
     }
     this.elements.delete(slot);
     this.container.setItem(slot, undefined);
+    return this;
+  }
+
+  /**
+   * jucf_hover_preserver は空文字 "" を無視して直前の値を維持するため、
+   * 非空のマーカー文字列 ("vh") を設定して確実に #visible = false へ落とす。
+   */
+  public hideElement(slot: number): this {
+    if (slot < 0 || slot >= this.size) {
+      return this;
+    }
+    this.elements.delete(slot);
+    const hidden = new ItemStack("minecraft:paper", 1);
+    hidden.nameTag = JUCF_HIDDEN_MARKER;
+    this.container.setItem(slot, hidden);
     return this;
   }
 
