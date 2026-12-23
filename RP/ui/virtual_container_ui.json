@@ -1344,6 +1344,8 @@
           "type": "image",
           "size": ["100%", "100%"],
           "texture": "#texture",
+          "keep_ratio": false,
+          "fill": true,
           "layer": 1,
           "bindings": [
             {
@@ -1506,6 +1508,8 @@
           "type": "image",
           "size": ["100%", "100%"],
           "texture": "#texture",
+          "keep_ratio": false,
+          "fill": true,
           "layer": 1,
           "bindings": [
             {
@@ -1729,6 +1733,8 @@
           "type": "image",
           "size": ["100%", "100%"],
           "texture": "#texture",
+          "keep_ratio": false,
+          "fill": true,
           "layer": 3,
           "bindings": [
             {
