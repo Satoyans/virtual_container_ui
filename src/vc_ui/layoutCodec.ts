@@ -4,7 +4,11 @@ export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
 export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:jucf:skill";
+export const JUCF_PRESET_JUCF2_PREFIX = "vc_ui:jucf2";
 export const JUCF_HIDDEN_MARKER = "vh";
+
+export const JUCF2_CANVAS_WIDTH = 465;
+export const JUCF2_CANVAS_HEIGHT = 262;
 
 export const PAN_VIEWPORT_WIDTH = 318;
 export const PAN_VIEWPORT_HEIGHT = 162;

@@ -9,8 +9,11 @@ import {
 import {
   DEFAULT_SLOT_HEIGHT,
   DEFAULT_SLOT_WIDTH,
+  JUCF2_CANVAS_HEIGHT,
+  JUCF2_CANVAS_WIDTH,
   JUCF_HIDDEN_MARKER,
   JUCF_PRESET_INV_PREFIX,
+  JUCF_PRESET_JUCF2_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
   JUCF_PRESET_SKILL_PREFIX,
@@ -25,7 +28,7 @@ import {
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
-export type JucfPreset = "default" | "inv" | "pan" | "skill";
+export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2";
 
 export interface JucfClickContext {
   player: Player;
@@ -90,7 +93,10 @@ export interface JucfContainerOptions {
   zoom?: boolean | JucfZoomOptions;
 }
 
-function resolveZoomConfig(zoom?: boolean | JucfZoomOptions): ResolvedZoomConfig | undefined {
+function resolveZoomConfig(
+  zoom?: boolean | JucfZoomOptions,
+  preset: JucfPreset = "default"
+): ResolvedZoomConfig | undefined {
   if (!zoom) {
     return undefined;
   }
@@ -115,14 +121,22 @@ function resolveZoomConfig(zoom?: boolean | JucfZoomOptions): ResolvedZoomConfig
     }
   }
 
+  const defaultCenter =
+    preset === "jucf2"
+      ? {
+          x: Math.round(JUCF2_CANVAS_WIDTH / 2),
+          y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
+        }
+      : {
+          x: Math.round(JUCF_DEFAULT_VIEWPORT_WIDTH / 2),
+          y: Math.round(JUCF_DEFAULT_VIEWPORT_HEIGHT / 2),
+        };
+
   return {
     steps,
     defaultIndex,
-    center: opts.center ?? {
-      x: Math.round(JUCF_DEFAULT_VIEWPORT_WIDTH / 2),
-      y: Math.round(JUCF_DEFAULT_VIEWPORT_HEIGHT / 2),
-    },
-    showHeaderControls: opts.showHeaderControls ?? true,
+    center: opts.center ?? defaultCenter,
+    showHeaderControls: opts.showHeaderControls ?? preset !== "jucf2",
   };
 }
 
@@ -289,33 +303,37 @@ export class JucfContainer {
   private zoomIndex = 0;
 
   constructor(options: JucfContainerOptions) {
-    this.zoomConfig = resolveZoomConfig(options.zoom);
+    const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
+    this.preset = preset;
+    this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
 
-    const requestedSize = options.size ?? (this.zoomConfig?.showHeaderControls ? 54 : 27);
+    const requestedSize = options.size ?? (this.zoomConfig?.showHeaderControls ? 54 : preset === "jucf2" ? 54 : 27);
     const effectiveSize = this.zoomConfig?.showHeaderControls
       ? Math.max(54, requestedSize)
       : requestedSize;
     this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
 
-    const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
-    this.preset = preset;
     this.canvasSlotLimit =
-      preset === "skill"
-        ? Math.min(this.size, 24)
-        : (preset === "default" || preset === "inv") && this.size >= 54
-          ? JUCF_CANVAS_SLOTS
-          : this.size;
+      preset === "jucf2"
+        ? this.size
+        : preset === "skill"
+          ? Math.min(this.size, 24)
+          : (preset === "default" || preset === "inv") && this.size >= 54
+            ? JUCF_CANVAS_SLOTS
+            : this.size;
     this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
 
     const prefix =
-      preset === "skill"
-        ? JUCF_PRESET_SKILL_PREFIX
-        : preset === "pan"
-          ? JUCF_PRESET_PAN_PREFIX
-          : preset === "inv"
-            ? JUCF_PRESET_INV_PREFIX
-            : JUCF_PRESET_PREFIX;
+      preset === "jucf2"
+        ? JUCF_PRESET_JUCF2_PREFIX
+        : preset === "skill"
+          ? JUCF_PRESET_SKILL_PREFIX
+          : preset === "pan"
+            ? JUCF_PRESET_PAN_PREFIX
+            : preset === "inv"
+              ? JUCF_PRESET_INV_PREFIX
+              : JUCF_PRESET_PREFIX;
     const title =
       preset === "skill"
         ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")

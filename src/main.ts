@@ -448,6 +448,399 @@ function openJucfDemo(player: Player, showInventory = false): void {
   ui.open(player);
 }
 
+function openJucf2Demo(player: Player): void {
+  const ui = new JucfContainer({
+    size: 54,
+    preset: "jucf2",
+  });
+
+  const themes: Array<{
+    label: string;
+    texturePath: string;
+    frameStyle: "none" | "default";
+    headerTex: string;
+  }> = [
+    {
+      label: "バニラ風",
+      texturePath: "textures/ui/dialog_background_opaque",
+      frameStyle: "none",
+      headerTex: "textures/ui/cell_image_darkgrey",
+    },
+    {
+      label: "ダーク",
+      texturePath: "textures/ui/cell_image_darkgrey",
+      frameStyle: "none",
+      headerTex: "textures/ui/Black",
+    },
+    {
+      label: "黒曜石",
+      texturePath: "textures/blocks/obsidian",
+      frameStyle: "none",
+      headerTex: "textures/ui/cell_image_darkgrey",
+    },
+    {
+      label: "ブルー",
+      texturePath: "textures/vc_ui/l_bl",
+      frameStyle: "none",
+      headerTex: "textures/ui/cell_image_darkgrey",
+    },
+    {
+      label: "枠なし透明",
+      texturePath: "",
+      frameStyle: "none",
+      headerTex: "",
+    },
+  ];
+  const bgPresets: Array<{ label: string; texturePath: string; frameStyle: "none" | "default" }> = [
+    { label: "ダイヤブロック", texturePath: "textures/blocks/diamond_block", frameStyle: "none" },
+    { label: "金ブロック", texturePath: "textures/blocks/gold_block", frameStyle: "none" },
+    { label: "エメラルドブロック", texturePath: "textures/blocks/emerald_block", frameStyle: "none" },
+    { label: "レッドストーンブロック", texturePath: "textures/blocks/redstone_block", frameStyle: "none" },
+    { label: "標準枠", texturePath: "textures/ui/cell_image", frameStyle: "default" },
+    { label: "背景なし", texturePath: "", frameStyle: "none" },
+  ];
+  const starPositions: Array<{ x: number; y: number; label: string }> = [
+    { x: 148, y: 92, label: "中央" },
+    { x: 96, y: 86, label: "左上" },
+    { x: 232, y: 86, label: "右上" },
+    { x: 232, y: 140, label: "右下" },
+  ];
+  const sizePresets: Array<{ width: number; height: number; label: string }> = [
+    { width: 36, height: 36, label: "36x36" },
+    { width: 18, height: 18, label: "18x18" },
+    { width: 54, height: 24, label: "54x24" },
+  ];
+
+  let themeIndex = 0;
+  let sideVisible = true;
+  let bgIndex = 0;
+  let starStep = 0;
+  let sizeIndex = 0;
+  let actionCount = 0;
+
+  const renderSidePanel = (): void => {
+    const theme = themes[themeIndex];
+    ui.setImageElement(1, {
+      x: 314,
+      y: 22,
+      width: 135,
+      height: 218,
+      texturePath: theme.texturePath,
+      frameStyle: theme.frameStyle,
+      disableClick: true,
+      hideHover: true,
+    });
+    ui.setImageElement(3, {
+      x: 320,
+      y: 28,
+      width: 123,
+      height: 18,
+      texturePath: theme.headerTex,
+      frameStyle: "none",
+      disableClick: true,
+      hideHover: true,
+    });
+    ui.setTextElement(5, {
+      x: 326,
+      y: 31,
+      width: 90,
+      height: 12,
+      hideFrame: true,
+      disableClick: true,
+      hideHover: true,
+      labelText: "§eサイドパネル",
+    });
+    ui.setElement(15, {
+      itemId: "minecraft:diamond_helmet",
+      x: 326,
+      y: 56,
+      width: 28,
+      height: 28,
+      frameStyle: "gold",
+      name: "ダイヤのヘルメット",
+      onClick: ({ player: p }) => {
+        p.sendMessage("§b[jucf2] ダイヤのヘルメットをクリック");
+      },
+    });
+    ui.setElement(16, {
+      itemId: "minecraft:diamond_chestplate",
+      x: 366,
+      y: 56,
+      width: 28,
+      height: 28,
+      frameStyle: "green",
+      name: "ダイヤのチェストプレート",
+      onClick: ({ player: p }) => {
+        p.sendMessage("§b[jucf2] ダイヤのチェストプレートをクリック");
+      },
+    });
+    ui.setElement(17, {
+      itemId: "minecraft:diamond_leggings",
+      x: 406,
+      y: 56,
+      width: 28,
+      height: 28,
+      frameStyle: "gold",
+      name: "ダイヤのレギンス",
+      onClick: ({ player: p }) => {
+        p.sendMessage("§b[jucf2] ダイヤのレギンスをクリック");
+      },
+    });
+    ui.setTextElement(18, {
+      x: 326,
+      y: 98,
+      width: 110,
+      height: 20,
+      hideFrame: false,
+      hideHover: true,
+      labelText: `§aアクション (${actionCount})`,
+      onClick: ({ player: p, ui: target }) => {
+        actionCount += 1;
+        target.updateElement(18, { labelText: `§aアクション (${actionCount})` });
+        target.updateElement(14, {
+          labelText: `§fテーマ: ${themes[themeIndex].label} / アクション: ${actionCount}`,
+        });
+        p.sendMessage(`§a[jucf2] サイドパネルのアクション (${actionCount})`);
+      },
+    });
+    ui.setTextElement(19, {
+      x: 326,
+      y: 128,
+      width: 110,
+      height: 42,
+      hideFrame: true,
+      disableClick: true,
+      hideHover: false,
+      labelText: "§7465x262 透明キャンバス",
+      hoverText: "§bJUCF2 仕様",
+      lore: ["§7clips_children: false", "§7全54スロット自由配置"],
+    });
+    ui.setTextElement(20, {
+      x: 326,
+      y: 206,
+      width: 110,
+      height: 20,
+      hideFrame: false,
+      hideHover: true,
+      labelText: "§c画面を閉じる",
+      onClick: ({ player: p, ui: target }) => {
+        target.close(p);
+      },
+    });
+  };
+
+  const hideSidePanel = (): void => {
+    for (const slot of [1, 3, 5, 15, 16, 17, 18, 19, 20]) {
+      ui.hideElement(slot);
+    }
+  };
+
+  // --- 左メインウィンドウ (x: 16, y: 22, 286x218) ---
+  ui.setImageElement(0, {
+    x: 16,
+    y: 22,
+    width: 286,
+    height: 218,
+    texturePath: themes[0].texturePath,
+    frameStyle: themes[0].frameStyle,
+    disableClick: true,
+    hideHover: true,
+  });
+  ui.setImageElement(2, {
+    x: 22,
+    y: 28,
+    width: 274,
+    height: 18,
+    texturePath: themes[0].headerTex,
+    frameStyle: "none",
+    disableClick: true,
+    hideHover: true,
+  });
+  ui.setTextElement(4, {
+    x: 28,
+    y: 31,
+    width: 180,
+    height: 12,
+    hideFrame: true,
+    disableClick: true,
+    hideHover: true,
+    labelText: "§bJUCF2 自前フォーム",
+  });
+  ui.setTextElement(6, {
+    x: 278,
+    y: 29,
+    width: 16,
+    height: 16,
+    hideFrame: false,
+    labelText: "§c×",
+    hoverText: "§c閉じる",
+    lore: ["§7ui.close(player) で終了"],
+    onClick: ({ player: p, ui: target }) => {
+      target.close(p);
+    },
+  });
+
+  ui.setTextElement(7, {
+    x: 26,
+    y: 54,
+    width: 126,
+    height: 20,
+    hideFrame: false,
+    hideHover: true,
+    labelText: `§e枠テーマ: ${themes[0].label}`,
+    onClick: ({ player: p, ui: target }) => {
+      themeIndex = (themeIndex + 1) % themes.length;
+      const next = themes[themeIndex];
+      target.updateElement(0, {
+        texturePath: next.texturePath,
+        frameStyle: next.frameStyle,
+      });
+      target.updateElement(2, {
+        texturePath: next.headerTex,
+        frameStyle: "none",
+      });
+      if (sideVisible) {
+        target.updateElement(1, {
+          texturePath: next.texturePath,
+          frameStyle: next.frameStyle,
+        });
+        target.updateElement(3, {
+          texturePath: next.headerTex,
+          frameStyle: "none",
+        });
+      }
+      target.updateElement(7, { labelText: `§e枠テーマ: ${next.label}` });
+      target.updateElement(14, {
+        labelText: `§fテーマ: ${next.label} / アクション: ${actionCount}`,
+      });
+      p.sendMessage(`§e[jucf2] 枠テーマ切替: ${next.label}`);
+    },
+  });
+
+  ui.setTextElement(8, {
+    x: 162,
+    y: 54,
+    width: 126,
+    height: 20,
+    hideFrame: false,
+    hideHover: true,
+    labelText: "§bサイドパネル: ON",
+    onClick: ({ player: p, ui: target }) => {
+      sideVisible = !sideVisible;
+      if (sideVisible) {
+        renderSidePanel();
+        target.updateElement(8, { labelText: "§bサイドパネル: ON" });
+        p.sendMessage("§b[jucf2] サイドパネルを表示しました");
+      } else {
+        hideSidePanel();
+        target.updateElement(8, { labelText: "§7サイドパネル: OFF" });
+        p.sendMessage("§7[jucf2] サイドパネルを非表示にしました");
+      }
+    },
+  });
+
+  ui.setElement(9, {
+    itemId: "minecraft:nether_star",
+    x: starPositions[0].x,
+    y: starPositions[0].y,
+    width: 20,
+    height: 20,
+    hoverText: "§eクリックで移動",
+    lore: ["§7空きスロット退避でツールチップ残留を回避"],
+    onClick: ({ player: p, ui: target }) => {
+      starStep = (starStep + 1) % starPositions.length;
+      const next = starPositions[starStep];
+      target.moveElement(9, next.x, next.y);
+      p.sendMessage(`§e[jucf2] 移動: ${next.label} (${next.x}, ${next.y})`);
+    },
+  });
+
+  ui.setElement(10, {
+    itemId: "minecraft:gold_ingot",
+    x: 30,
+    y: 134,
+    width: sizePresets[0].width,
+    height: sizePresets[0].height,
+    hoverText: "§6クリックでサイズ切替",
+    lore: ["§736x36 / 18x18 / 54x24 を切替"],
+    onClick: ({ player: p, ui: target }) => {
+      sizeIndex = (sizeIndex + 1) % sizePresets.length;
+      const next = sizePresets[sizeIndex];
+      target.resizeElement(10, next.width, next.height);
+      p.sendMessage(`§6[jucf2] サイズ変更: ${next.label}`);
+    },
+  });
+
+  ui.setElement(11, {
+    itemId: "minecraft:diamond_sword",
+    x: 30,
+    y: 86,
+    width: 32,
+    height: 32,
+    showItem: true,
+    texturePath: bgPresets[0].texturePath,
+    frameStyle: bgPresets[0].frameStyle,
+    hoverText: "§b背景テクスチャ切替",
+    lore: [`§7現在: ${bgPresets[0].label}`],
+    onClick: ({ player: p, ui: target }) => {
+      bgIndex = (bgIndex + 1) % bgPresets.length;
+      const next = bgPresets[bgIndex];
+      target.updateElement(11, {
+        texturePath: next.texturePath,
+        frameStyle: next.frameStyle,
+        hideFrame: next.frameStyle === "none",
+        lore: [`§7現在: ${next.label}`],
+      });
+      p.sendMessage(`§b[jucf2] 背景テクスチャ切替: ${next.label}`);
+    },
+  });
+
+  ui.setElement(12, {
+    itemId: "minecraft:book",
+    x: 96,
+    y: 140,
+    width: 118,
+    height: 24,
+    showItem: true,
+    texturePath: "textures/blocks/lapis_block",
+    frameStyle: "gold",
+    hideHover: false,
+    labelText: "§f背景+金枠+文字",
+    hoverText: "§64軸同時テスト",
+    lore: ["§7ラピス背景・本・金枠・文字を同時描画"],
+    onClick: ({ player: p }) => {
+      p.sendMessage("§6[jucf2] 4軸同時デモ (Slot 12) をクリック");
+    },
+  });
+
+  ui.setTextElement(13, {
+    x: 24,
+    y: 244,
+    width: 180,
+    height: 14,
+    hideFrame: true,
+    disableClick: true,
+    hideHover: true,
+    labelText: "§7ウィンドウ外にも自由に配置可能",
+  });
+
+  ui.setTextElement(14, {
+    x: 26,
+    y: 196,
+    width: 260,
+    height: 28,
+    frameStyle: "dark_dim",
+    disableClick: true,
+    hideHover: true,
+    labelText: "§f背景・枠・×ボタンすべて自前描画",
+  });
+
+  // --- 右サイドパネル (x: 314, y: 22, 135x218) ---
+  renderSidePanel();
+
+  ui.open(player);
+}
+
 function openJucfPanDemo(player: Player, panOrigin: JucfPanOrigin = "center"): void {
   const ui = new JucfContainer({
     size: 27,
@@ -821,6 +1214,35 @@ system.beforeEvents.startup.subscribe((event) => {
       return {
         status: CustomCommandStatus.Success,
         message: `vc_ui:jucf:skill 画面を開きます（開始位置: ${label}）。`,
+      };
+    }
+  );
+
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:jucf2",
+      description: "自前描画の透明キャンバス UI（vc_ui:jucf2 / 465x262）を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "このコマンドはプレイヤーのみ実行できます。",
+        };
+      }
+
+      system.run(() => {
+        if (entity.isValid) {
+          openJucf2Demo(entity);
+        }
+      });
+
+      return {
+        status: CustomCommandStatus.Success,
+        message: "vc_ui:jucf2 画面を開きます。",
       };
     }
   );
