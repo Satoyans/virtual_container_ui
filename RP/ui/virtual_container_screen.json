@@ -41,12 +41,6 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ct = 'vc_ui:jucf:bench')",
-        "target_property_name": "#eb"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
         "source_property_name": "(#ej or #ei)",
         "target_property_name": "#eji"
       },
@@ -60,12 +54,6 @@
         "binding_type": "view",
         "binding_condition": "always",
         "source_property_name": "(#eji or #eps)",
-        "target_property_name": "#ejps"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#ejps or #eb)",
         "target_property_name": "#any"
       },
       {
@@ -103,8 +91,7 @@
           { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
           { "vc_ui_jucf_root@vc_ui.jucf_vc_root": {} },
           { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} },
-          { "vc_ui_jucf_skill_root@vc_ui.jucf_skill_vc_root": {} },
-          { "vc_ui_bench_root@vc_bench.bench_vc_root": {} }
+          { "vc_ui_jucf_skill_root@vc_ui.jucf_skill_vc_root": {} }
         ]
       },
       {
