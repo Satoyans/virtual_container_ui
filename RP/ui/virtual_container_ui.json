@@ -1776,7 +1776,25 @@
     "$cell_image_size": ["100%", "100%"],
     "$item_renderer_panel_size": ["100%", "100%"],
     "$item_renderer_size": ["100% - 2px", "100% - 2px"],
-    "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
+    "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "remove",
+        "control_name": "item_button_ref"
+      },
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "item_button_ref@$button_ref": {
+              "layer": 5
+            }
+          }
+        ]
+      }
+    ]
   },
 
   "jucf_item_renderer": {
@@ -2247,7 +2265,6 @@
     "size": ["100%", "100%"],
     "layer": 1,
     "focus_enabled": false,
-    "sound_volume": 0.0,
     "consume_event": false,
     "default_control": "default",
     "hover_control": "hover",
