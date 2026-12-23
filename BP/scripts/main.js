@@ -1,6 +1,7 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player, VirtualContainerOpenError, system, world, } from "@minecraft/server";
 import { JucfContainer, registerJucfContainerEvents } from "./vc_ui/jucfContainer";
 import { openSkillTreeDemo } from "./vc_ui/skillTreeDemo";
+import { openMapDemo } from "./vc_ui/mapDemo";
 const VC_TITLE_PREFIX = "vc_ui:";
 const DEFAULT_CONTAINER_SIZE = 27;
 const MIN_CONTAINER_SIZE = 1;
@@ -1131,6 +1132,29 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: "vc_ui:jucf2 画面を開きます。",
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vc:map",
+        description: "マッププリセット（vc_ui:jucf2:map）を開きます",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+    }, (origin) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        system.run(() => {
+            if (entity.isValid) {
+                openMapDemo(entity);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: "vc_ui:jucf2:map 画面を開きます。",
         };
     });
 });

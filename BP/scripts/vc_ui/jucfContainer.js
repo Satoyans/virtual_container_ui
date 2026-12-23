@@ -1,5 +1,5 @@
 import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
 export const JUCF_CANVAS_SLOTS = 51;
 export const JUCF_HUD_SLOT_START = 51;
 export const JUCF_ZOOM_OUT_SLOT = 51;
@@ -31,7 +31,7 @@ function resolveZoomConfig(zoom, preset = "default") {
             }
         }
     }
-    const defaultCenter = preset === "jucf2"
+    const defaultCenter = preset === "jucf2" || preset === "map"
         ? {
             x: Math.round(JUCF2_CANVAS_WIDTH / 2),
             y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
@@ -44,7 +44,7 @@ function resolveZoomConfig(zoom, preset = "default") {
         steps,
         defaultIndex,
         center: opts.center ?? defaultCenter,
-        showHeaderControls: opts.showHeaderControls ?? preset !== "jucf2",
+        showHeaderControls: opts.showHeaderControls ?? (preset !== "jucf2" && preset !== "map"),
     };
 }
 const activeContainers = new Map();
@@ -205,13 +205,18 @@ export class JucfContainer {
         this.preset = preset;
         this.zoomConfig = resolveZoomConfig(options.zoom, preset);
         this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
-        const requestedSize = options.size ?? (this.zoomConfig?.showHeaderControls ? 54 : preset === "jucf2" ? 54 : 27);
+        const requestedSize = options.size ??
+            (this.zoomConfig?.showHeaderControls
+                ? 54
+                : preset === "jucf2" || preset === "map"
+                    ? 54
+                    : 27);
         const effectiveSize = this.zoomConfig?.showHeaderControls
             ? Math.max(54, requestedSize)
             : requestedSize;
         this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
         this.canvasSlotLimit =
-            preset === "jucf2"
+            preset === "jucf2" || preset === "map"
                 ? this.size
                 : preset === "skill"
                     ? Math.min(this.size, 24)
@@ -219,15 +224,17 @@ export class JucfContainer {
                         ? JUCF_CANVAS_SLOTS
                         : this.size;
         this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
-        const prefix = preset === "jucf2"
-            ? JUCF_PRESET_JUCF2_PREFIX
-            : preset === "skill"
-                ? JUCF_PRESET_SKILL_PREFIX
-                : preset === "pan"
-                    ? JUCF_PRESET_PAN_PREFIX
-                    : preset === "inv"
-                        ? JUCF_PRESET_INV_PREFIX
-                        : JUCF_PRESET_PREFIX;
+        const prefix = preset === "map"
+            ? JUCF_PRESET_MAP_PREFIX
+            : preset === "jucf2"
+                ? JUCF_PRESET_JUCF2_PREFIX
+                : preset === "skill"
+                    ? JUCF_PRESET_SKILL_PREFIX
+                    : preset === "pan"
+                        ? JUCF_PRESET_PAN_PREFIX
+                        : preset === "inv"
+                            ? JUCF_PRESET_INV_PREFIX
+                            : JUCF_PRESET_PREFIX;
         const title = preset === "skill"
             ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
             : preset === "pan"

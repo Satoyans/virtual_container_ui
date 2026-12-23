@@ -15,6 +15,7 @@ import {
   JUCF_HIDDEN_MARKER,
   JUCF_PRESET_INV_PREFIX,
   JUCF_PRESET_JUCF2_PREFIX,
+  JUCF_PRESET_MAP_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
   JUCF_PRESET_SKILL_PREFIX,
@@ -29,7 +30,7 @@ import {
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
-export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2";
+export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map";
 
 export interface JucfClickContext {
   player: Player;
@@ -124,7 +125,7 @@ function resolveZoomConfig(
   }
 
   const defaultCenter =
-    preset === "jucf2"
+    preset === "jucf2" || preset === "map"
       ? {
           x: Math.round(JUCF2_CANVAS_WIDTH / 2),
           y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
@@ -138,7 +139,7 @@ function resolveZoomConfig(
     steps,
     defaultIndex,
     center: opts.center ?? defaultCenter,
-    showHeaderControls: opts.showHeaderControls ?? preset !== "jucf2",
+    showHeaderControls: opts.showHeaderControls ?? (preset !== "jucf2" && preset !== "map"),
   };
 }
 
@@ -329,14 +330,20 @@ export class JucfContainer {
     this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
 
-    const requestedSize = options.size ?? (this.zoomConfig?.showHeaderControls ? 54 : preset === "jucf2" ? 54 : 27);
+    const requestedSize =
+      options.size ??
+      (this.zoomConfig?.showHeaderControls
+        ? 54
+        : preset === "jucf2" || preset === "map"
+          ? 54
+          : 27);
     const effectiveSize = this.zoomConfig?.showHeaderControls
       ? Math.max(54, requestedSize)
       : requestedSize;
     this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
 
     this.canvasSlotLimit =
-      preset === "jucf2"
+      preset === "jucf2" || preset === "map"
         ? this.size
         : preset === "skill"
           ? Math.min(this.size, 24)
@@ -346,15 +353,17 @@ export class JucfContainer {
     this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
 
     const prefix =
-      preset === "jucf2"
-        ? JUCF_PRESET_JUCF2_PREFIX
-        : preset === "skill"
-          ? JUCF_PRESET_SKILL_PREFIX
-          : preset === "pan"
-            ? JUCF_PRESET_PAN_PREFIX
-            : preset === "inv"
-              ? JUCF_PRESET_INV_PREFIX
-              : JUCF_PRESET_PREFIX;
+      preset === "map"
+        ? JUCF_PRESET_MAP_PREFIX
+        : preset === "jucf2"
+          ? JUCF_PRESET_JUCF2_PREFIX
+          : preset === "skill"
+            ? JUCF_PRESET_SKILL_PREFIX
+            : preset === "pan"
+              ? JUCF_PRESET_PAN_PREFIX
+              : preset === "inv"
+                ? JUCF_PRESET_INV_PREFIX
+                : JUCF_PRESET_PREFIX;
     const title =
       preset === "skill"
         ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
