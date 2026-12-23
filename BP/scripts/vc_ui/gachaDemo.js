@@ -1,5 +1,31 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
 import { JucfContainer } from "./jucfContainer";
+const PROMOTION_SHAKE_STEPS = [
+    [-2, 0],
+    [2, -1],
+    [-2, 1],
+    [2, 0],
+    [-2, -1],
+    [3, 1],
+    [-3, -1],
+    [3, -1],
+    [-3, 1],
+    [3, 0],
+    [-4, -1],
+    [4, 1],
+    [-4, 1],
+    [4, -1],
+    [0, -2],
+];
+const SHAKE_SOUND_STEPS = {
+    2: { sound: "note.hat", pitch: 1.0, volume: 0.45 },
+    5: { sound: "note.hat", pitch: 1.15, volume: 0.5 },
+    8: { sound: "note.hat", pitch: 1.3, volume: 0.55 },
+    10: { sound: "note.pling", pitch: 1.35, volume: 0.5 },
+    12: { sound: "note.hat", pitch: 1.45, volume: 0.6 },
+    13: { sound: "note.hat", pitch: 1.6, volume: 0.62 },
+    14: { sound: "note.pling", pitch: 1.75, volume: 0.65 },
+};
 const RARITY_ORDER = ["N", "R", "SR", "SSR"];
 const RARITY_META = {
     N: {
@@ -254,6 +280,7 @@ export function openGachaDemo(player) {
                 item,
                 stage: "unplaced",
                 isGuaranteed: guaranteed,
+                shakeStep: 0,
             });
         }
         return list;
@@ -457,6 +484,7 @@ export function openGachaDemo(player) {
             }
             else if (state.stage === "promoting1") {
                 ui.setImageElement(14, {
+                    itemId: shownMeta.shulkerId,
                     x: 200,
                     y: 66,
                     width: 64,
@@ -480,6 +508,7 @@ export function openGachaDemo(player) {
             }
             else if (state.stage === "promoting1b") {
                 ui.setImageElement(14, {
+                    itemId: shownMeta.shulkerId,
                     x: 196,
                     y: 62,
                     width: 72,
@@ -502,12 +531,16 @@ export function openGachaDemo(player) {
                 ui.hideElement(25);
             }
             else if (state.stage === "promoting2") {
+                const shakeIdx = Math.min(state.shakeStep, PROMOTION_SHAKE_STEPS.length - 1);
+                const [dx, dy] = PROMOTION_SHAKE_STEPS[shakeIdx] ?? [0, 0];
+                const grow = state.shakeStep >= 10 ? 2 : 0;
+                const size = 58 + grow;
                 ui.setElement(14, {
                     itemId: trueMeta.shulkerId,
-                    x: 203,
-                    y: 69,
-                    width: 58,
-                    height: 58,
+                    x: 203 + dx - Math.floor(grow / 2),
+                    y: 69 + dy - Math.floor(grow / 2),
+                    width: size,
+                    height: size,
                     frameStyle: "none",
                     hideFrame: true,
                     disableClick: true,
@@ -527,6 +560,7 @@ export function openGachaDemo(player) {
             }
             else if (state.stage === "flashing") {
                 ui.setImageElement(14, {
+                    itemId: shownMeta.shulkerId,
                     x: 200,
                     y: 66,
                     width: 64,
@@ -644,6 +678,7 @@ export function openGachaDemo(player) {
         }
         else if (state.stage === "promoting1") {
             ui.setImageElement(itemSlot, {
+                itemId: shownMeta.shulkerId,
                 x: pos.x + 14,
                 y: pos.y + 5,
                 width: 40,
@@ -666,6 +701,7 @@ export function openGachaDemo(player) {
         }
         else if (state.stage === "promoting1b") {
             ui.setImageElement(itemSlot, {
+                itemId: shownMeta.shulkerId,
                 x: pos.x + 11,
                 y: pos.y + 2,
                 width: 46,
@@ -687,12 +723,16 @@ export function openGachaDemo(player) {
             });
         }
         else if (state.stage === "promoting2") {
+            const shakeIdx = Math.min(state.shakeStep, PROMOTION_SHAKE_STEPS.length - 1);
+            const [dx, dy] = PROMOTION_SHAKE_STEPS[shakeIdx] ?? [0, 0];
+            const grow = state.shakeStep >= 10 ? 2 : 0;
+            const size = 38 + grow;
             ui.setElement(itemSlot, {
                 itemId: trueMeta.shulkerId,
-                x: pos.x + 15,
-                y: pos.y + 6,
-                width: 38,
-                height: 38,
+                x: pos.x + 15 + dx - Math.floor(grow / 2),
+                y: pos.y + 6 + dy - Math.floor(grow / 2),
+                width: size,
+                height: size,
                 frameStyle: "none",
                 hideFrame: true,
                 disableClick: true,
@@ -711,6 +751,7 @@ export function openGachaDemo(player) {
         }
         else if (state.stage === "flashing") {
             ui.setImageElement(itemSlot, {
+                itemId: shownMeta.shulkerId,
                 x: pos.x + 14,
                 y: pos.y + 5,
                 width: 40,
@@ -780,10 +821,24 @@ export function openGachaDemo(player) {
                 if (state.stage !== "promoting1b")
                     return;
                 state.stage = "promoting2";
+                state.shakeStep = 0;
                 renderPullSlot(state);
                 playSoundSafe(player, "note.bell", 1.2, 0.95);
                 playSoundSafe(player, "random.orb", 1.35, 0.95);
-                schedule(10, () => {
+                // 昇格後シュルカーを 2 tick × 15 ステップ = 30 tick (1.5 秒) 小刻みに振動させてから開封
+                for (let step = 1; step < PROMOTION_SHAKE_STEPS.length; step++) {
+                    schedule(step * 2, () => {
+                        if (state.stage !== "promoting2")
+                            return;
+                        state.shakeStep = step;
+                        renderPullSlot(state);
+                        const sfx = SHAKE_SOUND_STEPS[step];
+                        if (sfx) {
+                            playSoundSafe(player, sfx.sound, sfx.pitch, sfx.volume);
+                        }
+                    });
+                }
+                schedule(PROMOTION_SHAKE_STEPS.length * 2, () => {
                     if (state.stage !== "promoting2")
                         return;
                     state.stage = "opened";
@@ -844,7 +899,7 @@ export function openGachaDemo(player) {
             schedule(orderIdx * 2, () => {
                 triggerOpenSlot(state);
                 if (orderIdx === targets.length - 1) {
-                    schedule(30, () => {
+                    schedule(52, () => {
                         isBatchOpening = false;
                         if (mode === "ten") {
                             renderTenFooter();

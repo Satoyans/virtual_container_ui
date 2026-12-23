@@ -460,7 +460,7 @@ export class JucfContainer {
     this.physicalToLogical.set(newPhysical, logicalSlot);
     this.writeElementToPhysical(logicalSlot, newPhysical, element);
     if (oldPhysical !== undefined) {
-      this.writeHiddenMarker(oldPhysical, element.itemId ?? "minecraft:paper");
+      this.writeHiddenMarker(oldPhysical, element.itemId ?? element.itemStack?.typeId ?? "minecraft:paper");
     }
     return true;
   }
@@ -660,9 +660,11 @@ export class JucfContainer {
   }
 
   public setTextElement(slot: number, options: Omit<JucfElementOptions, "mode">): this {
+    const prev = this.elements.get(slot);
+    const fallbackItemId = prev?.itemId ?? prev?.itemStack?.typeId ?? "minecraft:paper";
     return this.setElement(slot, {
       ...options,
-      itemId: options.itemId ?? "minecraft:paper",
+      itemId: options.itemId ?? fallbackItemId,
       showItem: options.showItem ?? false,
       labelText: options.labelText ?? options.name ?? "",
       hoverText: options.hoverText ?? options.name ?? "",
@@ -690,9 +692,11 @@ export class JucfContainer {
     options: Omit<JucfElementOptions, "mode" | "name"> & { texturePath: string; name?: string }
   ): this {
     const { texturePath, ...rest } = options;
+    const prev = this.elements.get(slot);
+    const fallbackItemId = prev?.itemId ?? prev?.itemStack?.typeId ?? "minecraft:paper";
     return this.setElement(slot, {
       ...rest,
-      itemId: options.itemId ?? "minecraft:paper",
+      itemId: options.itemId ?? fallbackItemId,
       name: options.name ?? "",
       showItem: options.showItem ?? false,
       texturePath,
@@ -825,7 +829,8 @@ export class JucfContainer {
       return this;
     }
     const physicalSlot = this.logicalToPhysical.get(slot);
-    const prevItemId = this.elements.get(slot)?.itemId ?? "minecraft:paper";
+    const prev = this.elements.get(slot);
+    const prevItemId = prev?.itemId ?? prev?.itemStack?.typeId ?? "minecraft:paper";
     this.elements.delete(slot);
     this.logicalToPhysical.delete(slot);
     this.clearTouchSelectionForSlot(slot);
