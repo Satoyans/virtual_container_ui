@@ -1,13 +1,52 @@
+/**
+ * @file jucfContainer.ts
+ * @description
+ * Minecraft Bedrock `VirtualContainer` と JSON UI を組み合わせて、
+ * 任意座標・サイズ・テクスチャ・ラベル・ボタン・ズーム・タッチ 2 段階タップ制御を
+ * 扱うための高レベル UI クラス `JucfContainer`。
+ *
+ * @example
+ * ```ts
+ * import { JucfContainer } from "./vc_ui/index";
+ *
+ * const ui = new JucfContainer({ preset: "jucf2" });
+ * ui.setBackground(0, { x: 16, y: 24, width: 200, height: 120, texturePath: "textures/ui/dialog_background_opaque" })
+ *   .setLabel(1, { x: 24, y: 32, width: 184, height: 14, labelText: "§eカスタムメニュー" })
+ *   .setButton(2, {
+ *     x: 24,
+ *     y: 56,
+ *     width: 120,
+ *     height: 22,
+ *     labelText: "§a実行する",
+ *     onClick: ({ player }) => player.sendMessage("クリックしました"),
+ *   })
+ *   .open(player);
+ * ```
+ */
 import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+/** 通常プリセットでキャンバス領域に割り当てるスロット数。 */
 export const JUCF_CANVAS_SLOTS = 51;
+/** ヘッダ固定 HUD スロットの開始番号。 */
 export const JUCF_HUD_SLOT_START = 51;
+/** 汎用ズーム縮小ボタンの論理スロット番号。 */
 export const JUCF_ZOOM_OUT_SLOT = 51;
+/** 汎用ズーム倍率表示／リセットボタンの論理スロット番号。 */
 export const JUCF_ZOOM_LABEL_SLOT = 52;
+/** 汎用ズーム拡大ボタンの論理スロット番号。 */
 export const JUCF_ZOOM_IN_SLOT = 53;
+/** 標準ビューポート幅（px）。 */
 export const JUCF_DEFAULT_VIEWPORT_WIDTH = 318;
+/** 標準ビューポート高さ（px）。 */
 export const JUCF_DEFAULT_VIEWPORT_HEIGHT = 162;
+/** 既定のズーム倍率段階。 */
 export const JUCF_DEFAULT_ZOOM_STEPS = [0.5, 0.75, 1.0, 1.35];
+function isJucf2Family(preset) {
+    return (preset === "jucf2" ||
+        preset === "map" ||
+        preset === "gem" ||
+        preset === "gacha");
+}
 function resolveZoomConfig(zoom, preset = "default") {
     if (!zoom) {
         return undefined;
@@ -31,7 +70,7 @@ function resolveZoomConfig(zoom, preset = "default") {
             }
         }
     }
-    const defaultCenter = preset === "jucf2" || preset === "map" || preset === "gem" || preset === "gacha"
+    const defaultCenter = isJucf2Family(preset)
         ? {
             x: Math.round(JUCF2_CANVAS_WIDTH / 2),
             y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
@@ -44,8 +83,7 @@ function resolveZoomConfig(zoom, preset = "default") {
         steps,
         defaultIndex,
         center: opts.center ?? defaultCenter,
-        showHeaderControls: opts.showHeaderControls ??
-            (preset !== "jucf2" && preset !== "map" && preset !== "gem" && preset !== "gacha"),
+        showHeaderControls: opts.showHeaderControls ?? !isJucf2Family(preset),
     };
 }
 const activeContainers = new Map();
@@ -120,6 +158,9 @@ function purgeJucfItemsFromPlayer(player) {
         }
     }
 }
+/**
+ * プレイヤーのインベントリへアイテムを返却する（満杯時は足元へドロップする）。
+ */
 export function returnItemToPlayer(player, item) {
     if (!player.isValid) {
         return;
@@ -130,6 +171,10 @@ export function returnItemToPlayer(player, item) {
         player.dimension.spawnItem(leftover, player.location);
     }
 }
+/**
+ * `JucfContainer` が利用するグローバルイベントを登録する（複数回呼び出しても 1 回のみ登録）。
+ * `ui.open(player)` からも自動実行されるが、明示的に起動時へ呼び出しても問題ない。
+ */
 export function registerJucfContainerEvents() {
     if (eventsRegistered) {
         return;
@@ -196,8 +241,14 @@ export function registerJucfContainerEvents() {
         }
     });
 }
+/**
+ * `VirtualContainer` + JSON UI をラップしたカスタム画面ビルダー。
+ * スロット番号が大きいほど前面に描画される（Z 順）ため、背景 → 装飾 → ボタン／アイテムの順に配置する。
+ */
 export class JucfContainer {
+    /** 内部の Bedrock `VirtualContainer` インスタンス。 */
     container;
+    /** コンテナのスロット数（`1..54`）。 */
     size;
     preset;
     canvasSlotLimit;
@@ -210,7 +261,10 @@ export class JucfContainer {
     zoomIndex = 0;
     rawSlotChangeHandler;
     closeHandler;
-    constructor(options) {
+    /**
+     * 新しいカスタム UI コンテナを生成する。
+     */
+    constructor(options = {}) {
         const preset = options.preset ?? (options.showInventory ? "inv" : "default");
         this.preset = preset;
         this.zoomConfig = resolveZoomConfig(options.zoom, preset);
@@ -220,7 +274,7 @@ export class JucfContainer {
         const requestedSize = options.size ??
             (this.zoomConfig?.showHeaderControls
                 ? 54
-                : preset === "jucf2" || preset === "map" || preset === "gem" || preset === "gacha"
+                : isJucf2Family(preset)
                     ? 54
                     : 27);
         const effectiveSize = this.zoomConfig?.showHeaderControls
@@ -230,7 +284,7 @@ export class JucfContainer {
         this.canvasSlotLimit =
             preset === "gem"
                 ? Math.min(this.size, 50)
-                : preset === "jucf2" || preset === "map" || preset === "gacha"
+                : isJucf2Family(preset)
                     ? this.size
                     : preset === "skill"
                         ? Math.min(this.size, 24)
@@ -245,7 +299,9 @@ export class JucfContainer {
                 : preset === "map"
                     ? JUCF_PRESET_MAP_PREFIX
                     : preset === "jucf2"
-                        ? JUCF_PRESET_JUCF2_PREFIX
+                        ? options.showInventory
+                            ? JUCF_PRESET_JUCF2_INV_PREFIX
+                            : JUCF_PRESET_JUCF2_PREFIX
                         : preset === "skill"
                             ? JUCF_PRESET_SKILL_PREFIX
                             : preset === "pan"
@@ -313,12 +369,15 @@ export class JucfContainer {
         }
         return true;
     }
+    /** 物理スロット番号から対応する論理スロット番号を取得する。 */
     getLogicalSlot(physicalSlot) {
         return this.physicalToLogical.get(physicalSlot);
     }
+    /** 論理スロット番号から現在割り当てられている物理スロット番号を取得する。 */
     getPhysicalSlot(logicalSlot) {
         return this.logicalToPhysical.get(logicalSlot);
     }
+    /** クリック後に物理スロットの保護表示を再同期する（内部利用向け）。 */
     syncPhysicalSlotAfterClick(physicalSlot) {
         if (physicalSlot < 0 || physicalSlot >= this.size) {
             return;
@@ -415,15 +474,18 @@ export class JucfContainer {
             },
         });
     }
+    /** 現在のズーム倍率を取得する。ズーム無効時は `1.0`。 */
     getZoomScale() {
         if (!this.zoomConfig) {
             return 1.0;
         }
         return this.zoomConfig.steps[this.zoomIndex] ?? 1.0;
     }
+    /** 現在のズーム倍率インデックスを取得する。 */
     getZoomIndex() {
         return this.zoomIndex;
     }
+    /** ズーム倍率インデックスを変更し、非固定要素を再配置する。 */
     setZoomIndex(index) {
         if (!this.zoomConfig) {
             return this;
@@ -446,21 +508,26 @@ export class JucfContainer {
         }
         return this;
     }
+    /** ズーム倍率を 1 段階上げる。 */
     zoomIn() {
         return this.setZoomIndex(this.zoomIndex + 1);
     }
+    /** ズーム倍率を 1 段階下げる。 */
     zoomOut() {
         return this.setZoomIndex(this.zoomIndex - 1);
     }
+    /** ズーム倍率を初期値へ戻す。 */
     resetZoom() {
         if (!this.zoomConfig) {
             return this;
         }
         return this.setZoomIndex(this.zoomConfig.defaultIndex);
     }
+    /** 指定した論理スロットの要素定義を取得する。 */
     getElement(slot) {
         return this.elements.get(slot);
     }
+    /** 指定した論理スロットへ UI 要素を配置する。 */
     setElement(slot, element) {
         if (slot < 0 || slot >= this.size) {
             return this;
@@ -483,12 +550,14 @@ export class JucfContainer {
         this.writeElementToPhysical(slot, physicalSlot, stored);
         return this;
     }
+    /** ズームの影響を受けない固定 HUD 要素（`fixed: true`）を配置する。 */
     setHudElement(slot, options) {
         return this.setElement(slot, {
             ...options,
             fixed: true,
         });
     }
+    /** テキスト要素（アイテム非表示）を配置する。切替時の紙チラつきを防ぐため直前の `itemId` を引き継ぐ。 */
     setTextElement(slot, options) {
         const prev = this.elements.get(slot);
         const fallbackItemId = prev?.itemId ?? prev?.itemStack?.typeId ?? "minecraft:paper";
@@ -501,6 +570,7 @@ export class JucfContainer {
             hideHover: options.hideHover ?? (options.hoverText === undefined),
         });
     }
+    /** 枠なし・非表示の透明クリック領域を配置する。 */
     setHitboxElement(slot, options) {
         return this.setElement(slot, {
             ...options,
@@ -512,6 +582,7 @@ export class JucfContainer {
             hideHover: options.hideHover ?? (options.hoverText === undefined),
         });
     }
+    /** 任意のテクスチャ画像要素を配置する。切替時の紙チラつきを防ぐため直前の `itemId` を引き継ぐ。 */
     setImageElement(slot, options) {
         const { texturePath, ...rest } = options;
         const prev = this.elements.get(slot);
@@ -529,6 +600,46 @@ export class JucfContainer {
             hideHover: options.hideHover ?? (options.hoverText === undefined),
         });
     }
+    /**
+     * クリック可能なボタンを配置する高レベルショートカット。
+     * 既定で `touchSingleTap: true` とし、`texturePath` 指定時は自動で枠なしにする。
+     */
+    setButton(slot, options) {
+        const hasCustomTexture = Boolean(options.texturePath);
+        return this.setTextElement(slot, {
+            ...options,
+            disableClick: false,
+            touchSingleTap: options.touchSingleTap ?? true,
+            frameStyle: options.frameStyle ?? (hasCustomTexture ? "none" : "default"),
+            hideFrame: options.hideFrame ?? hasCustomTexture,
+            hideHover: options.hideHover ?? (options.hoverText === undefined),
+        });
+    }
+    /**
+     * クリック不可のテキスト見出し／ラベルを配置する高レベルショートカット。
+     */
+    setLabel(slot, options) {
+        return this.setTextElement(slot, {
+            ...options,
+            disableClick: true,
+            frameStyle: options.frameStyle ?? "none",
+            hideFrame: options.hideFrame ?? true,
+            hideHover: options.hideHover ?? (options.hoverText === undefined),
+        });
+    }
+    /**
+     * クリック不可・ホバー無しの背景画像を配置する高レベルショートカット。
+     */
+    setBackground(slot, options) {
+        return this.setImageElement(slot, {
+            ...options,
+            disableClick: true,
+            hideHover: true,
+            frameStyle: options.frameStyle ?? "none",
+            hideFrame: options.hideFrame ?? true,
+        });
+    }
+    /** 指定スロットの要素定義を部分更新して再描画する。 */
     updateElement(slot, patch) {
         const element = this.elements.get(slot);
         if (!element) {
@@ -542,6 +653,7 @@ export class JucfContainer {
         }
         return this;
     }
+    /** 指定スロットの現在の定義でアイテム表示を再書き込みする。 */
     refreshSlot(slot) {
         const element = this.elements.get(slot);
         if (!element) {
@@ -553,6 +665,10 @@ export class JucfContainer {
         }
         return this;
     }
+    /**
+     * 要素を新しい座標へ移動する。
+     * `relocate = true`（既定）のとき空き物理スロットへ退避し、ツールチップの残留を防ぐ。
+     */
     moveElement(slot, x, y, relocate = true) {
         const element = this.elements.get(slot);
         if (!element) {
@@ -569,6 +685,7 @@ export class JucfContainer {
         }
         return this;
     }
+    /** 要素のサイズを変更する。`relocate = true`（既定）で空きスロットへ退避する。 */
     resizeElement(slot, width, height, relocate = true) {
         const element = this.elements.get(slot);
         if (!element) {
@@ -585,6 +702,9 @@ export class JucfContainer {
         }
         return this;
     }
+    /**
+     * クリック時に `onClick` を発火させるか判定する（タッチ時は `touchSingleTap` が `true` のみ即発火）。
+     */
     shouldInvokeClick(player, logicalSlot, element) {
         if (!isTouchInput(player)) {
             return true;
@@ -599,6 +719,7 @@ export class JucfContainer {
         this.lastTouchSlot.set(player.id, logicalSlot);
         return false;
     }
+    /** タッチ操作の連続タップ選択状態をクリアする。 */
     clearTouchSelection(playerId) {
         if (playerId === undefined) {
             this.lastTouchSlot.clear();
@@ -613,6 +734,7 @@ export class JucfContainer {
             }
         }
     }
+    /** 指定スロットから要素を削除して空（`undefined`）にする。 */
     clearElement(slot) {
         if (slot < 0 || slot >= this.size) {
             return this;
@@ -631,8 +753,8 @@ export class JucfContainer {
         return this;
     }
     /**
-     * jucf_hover_preserver は空文字 "" を無視して直前の値を維持するため、
-     * 非空のマーカー文字列 ("vh") を設定して確実に #visible = false へ落とす。
+     * 非空のマーカー文字列（`"vh"`）を設定して要素を非表示化する。
+     * （JSON UI のホバー保持ロジックは空文字を無視して直前の値を残すため `"vh"` を使用する。）
      */
     hideElement(slot) {
         if (slot < 0 || slot >= this.size) {
@@ -653,7 +775,47 @@ export class JucfContainer {
         }
         return this;
     }
+    /** 指定範囲（`fromSlot..toSlot` 両端含む）のスロットを一括で非表示化する。 */
+    hideRange(fromSlot, toSlot) {
+        const start = Math.max(0, Math.trunc(Math.min(fromSlot, toSlot)));
+        const end = Math.min(this.size - 1, Math.trunc(Math.max(fromSlot, toSlot)));
+        for (let slot = start; slot <= end; slot++) {
+            this.hideElement(slot);
+        }
+        return this;
+    }
+    /**
+     * 未使用スロットを `"vh"` マーカーで埋める。
+     * 素のアイテムスロットを混在させる画面で、Shift+クリック等のクイック移動が
+     * 未使用スロットへ流れ込むのを防ぐ用途に利用する。
+     */
+    fillUnusedSlots(upToSlot = this.canvasSlotLimit) {
+        const limit = Math.max(0, Math.min(this.size, Math.trunc(upToSlot)));
+        for (let slot = 0; slot < limit; slot++) {
+            if (!this.elements.has(slot)) {
+                this.hideElement(slot);
+            }
+        }
+        return this;
+    }
+    /** 素のコンテナスロットへアイテムを直接設定する。 */
+    setRawItem(slot, item) {
+        if (slot < 0 || slot >= this.size) {
+            return this;
+        }
+        this.container.setItem(slot, item);
+        return this;
+    }
+    /** 素のコンテナスロットから現在のアイテムを取得する。 */
+    getRawItem(slot) {
+        if (slot < 0 || slot >= this.size) {
+            return undefined;
+        }
+        return this.container.getItem(slot);
+    }
+    /** プレイヤーにこのコンテナ画面を開く（未登録時はグローバルイベントを自動登録する）。 */
     open(player) {
+        registerJucfContainerEvents();
         activeContainers.set(this.container, this);
         try {
             this.container.open(player);
@@ -673,20 +835,33 @@ export class JucfContainer {
             }
         }
     }
+    /** 現在この画面を開いているプレイヤー一覧を返す。 */
+    getViewers() {
+        return this.container.getViewers();
+    }
+    /** 1 人以上のプレイヤーがこの画面を開いているか返す。 */
+    isOpen() {
+        return this.container.getViewers().length > 0;
+    }
+    /** 管理外スロットの変化時ハンドラを登録する。 */
     setRawSlotChangeHandler(handler) {
         this.rawSlotChangeHandler = handler;
         return this;
     }
+    /** 画面閉鎖時ハンドラを登録する。 */
     setCloseHandler(handler) {
         this.closeHandler = handler;
         return this;
     }
+    /** 管理外スロット変化イベントをディスパッチする（内部利用向け）。 */
     handleRawSlotChange(event) {
         this.rawSlotChangeHandler?.(event, this);
     }
+    /** 閉鎖イベントをディスパッチする（内部利用向け）。 */
     handleClose(player) {
         this.closeHandler?.(player, this);
     }
+    /** 画面を閉じる。`player` 省略時は閲覧者全員を閉じる。 */
     close(player) {
         return this.container.close(player);
     }

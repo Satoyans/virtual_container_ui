@@ -197,7 +197,7 @@
         "array_name": "controls",
         "operation": "insert_front",
         "value": [
-          { "vc_ui_overlay@vc_ui.debug_banner_bound": {} },
+          { "vc_ui_overlay@vc_ui.debug_banner_bound": { "ignored": true } },
           { "vc_ui_jucf_root@vc_ui.jucf_vc_root": { "ignored": true } },
           { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} },
           { "vc_ui_jucf_skill_root@vc_ui.jucf_skill_vc_root": {} },

@@ -1,5 +1,5 @@
 import { Player } from "@minecraft/server";
-import { JucfContainer, JucfFrameStyle, JucfPanOrigin, JucfSubImage } from "./jucfContainer";
+import { JucfContainer, JucfFrameStyle, JucfPanOrigin, JucfSubImage } from "../vc_ui/index";
 
 interface LineRect {
   x: number;

@@ -1,23 +1,55 @@
+/**
+ * @file layoutCodec.ts
+ * @description
+ * VirtualContainer のアイテム名（`nameTag`）へレイアウト・表示属性・テキスト・ホバー文言を
+ * 埋め込むための 63 バイト固定長 ASCII ヘッダ v3 エンコーダ / デコーダ。
+ *
+ * RP 側の JSON UI（`RP/ui/virtual_container_ui.json`）が `nameTag` 先頭の固定長フィールドを
+ * 文字列切り出し式で解析し、座標・サイズ・枠スタイル・背景画像・ラベル表示・クリック可否を制御する。
+ */
+/** 有効なカスタム UI ヘッダを示す先頭マーカー（2B）。 */
 export const JUCF_HEADER_MARKER = "vc";
+/** 固定長ヘッダ部のバイト長（UTF-8 ASCII 63B）。 */
 export const JUCF_HEADER_BYTES = 63;
+/** 旧標準プリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
 export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
+/** 旧インベントリ付きプリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
+/** 2D パン移動デモ用タイトル接頭辞。 */
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
+/** スキルツリー用タイトル接頭辞。 */
 export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:jucf:skill";
+/** 自前描画透明キャンバス（`465×262`）の標準プリセット用タイトル接頭辞。 */
 export const JUCF_PRESET_JUCF2_PREFIX = "vc_ui:jucf2";
+/** `jucf2` 透明キャンバス + プレイヤーインベントリ表示用タイトル接頭辞。 */
+export const JUCF_PRESET_JUCF2_INV_PREFIX = "vc_ui:jucf2:inv";
+/** マッププリセット用タイトル接頭辞（`jucf2` 互換）。 */
 export const JUCF_PRESET_MAP_PREFIX = "vc_ui:jucf2:map";
+/** 宝石ソケットプリセット用タイトル接頭辞（`jucf2` 互換・インベントリ＆素スロット 50..53 表示）。 */
 export const JUCF_PRESET_GEM_PREFIX = "vc_ui:jucf2:gem";
+/** ガチャプリセット用タイトル接頭辞（`jucf2` 互換）。 */
 export const JUCF_PRESET_GACHA_PREFIX = "vc_ui:jucf2:gacha";
+/** 非表示スロットを示すマーカー文字列（JSON UI の空文字保持対策として非空値を使う）。 */
 export const JUCF_HIDDEN_MARKER = "vh";
+/** `jucf2` 透明キャンバスの基準幅（px）。 */
 export const JUCF2_CANVAS_WIDTH = 465;
+/** `jucf2` 透明キャンバスの基準高さ（px）。 */
 export const JUCF2_CANVAS_HEIGHT = 262;
+/** パン画面ビューポートの幅（px）。 */
 export const PAN_VIEWPORT_WIDTH = 318;
+/** パン画面ビューポートの高さ（px）。 */
 export const PAN_VIEWPORT_HEIGHT = 162;
+/** パン画面内部キャンバスの幅（px）。 */
 export const PAN_CANVAS_WIDTH = 640;
+/** パン画面内部キャンバスの高さ（px）。 */
 export const PAN_CANVAS_HEIGHT = 360;
+/** 要素の既定幅（px）。 */
 export const DEFAULT_SLOT_WIDTH = 18;
+/** 要素の既定高さ（px）。 */
 export const DEFAULT_SLOT_HEIGHT = 18;
+/** 標準スロット背景テクスチャパス（拡張子なし）。 */
 export const DEFAULT_CELL_TEXTURE = "textures/ui/cell_image";
+/** 暗いスロット背景テクスチャパス（拡張子なし）。 */
 export const DARK_CELL_TEXTURE = "textures/ui/cell_image_darkgrey";
 const MASK_CHARS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const STYLE_TO_CHAR = {
@@ -42,18 +74,22 @@ function clampInt(value, min, max) {
     }
     return Math.max(min, Math.min(max, rounded));
 }
+/** 数値を `-999..9999` の範囲で右詰め 4 桁文字列に整形する。 */
 export function formatSigned4(value) {
     const clamped = clampInt(value, -999, 9999);
     return String(clamped).padStart(4, " ");
 }
+/** 数値を `1..9999` の範囲で右詰め 4 桁文字列に整形する。 */
 export function formatSize4(value) {
     const clamped = clampInt(value, 1, 9999);
     return String(clamped).padStart(4, " ");
 }
+/** 数値を `0..255` の範囲で右詰め 3 桁文字列に整形する。 */
 export function formatUint3(value) {
     const clamped = clampInt(value, 0, 255);
     return String(clamped).padStart(3, " ");
 }
+/** 文字列の UTF-8 バイト長を返す（JSON UI 側のバイト切り出し仕様に対応）。 */
 export function utf8ByteLength(str) {
     let bytes = 0;
     for (let i = 0; i < str.length; i++) {
@@ -179,7 +215,7 @@ function resolvePanShift(origin) {
     return { offX: -camX, offY: -camY };
 }
 /**
- * パン画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
+ * パン画面のタイトル文字列へ初期カメラ座標（シフト量 offX / offY 各 4 文字）を埋め込む。
  */
 export function encodeJucfPanTitle(origin = "center", titleSuffix) {
     const { offX, offY } = resolvePanShift(origin);
@@ -187,7 +223,7 @@ export function encodeJucfPanTitle(origin = "center", titleSuffix) {
     return `${JUCF_PRESET_PAN_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 /**
- * スキルツリー画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
+ * スキルツリー画面のタイトル文字列へ初期カメラ座標（シフト量 offX / offY 各 4 文字）を埋め込む。
  */
 export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキルツリー") {
     const { offX, offY } = resolvePanShift(origin);
@@ -196,6 +232,7 @@ export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキ�
 /**
  * 63 バイト固定長 ASCII ヘッダ v3 + 可変長 3 フィールド（UTF-8 バイト長指定）を生成する。
  *
+ * ```
  * [0..1]   "vc"     (2B: 有効マーカー)
  * [2]      mask     (1B: "a".."h" = bit0:item / bit1:image / bit2:text)
  * [3]      style    (1B: "d" 標準枠 / "n" 枠なし / "g" 金枠 / "a" 緑枠 / "x" 暗枠+くすみ)
@@ -209,6 +246,7 @@ export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキ�
  * [57..59] len1     (3B: field1 texturePath の UTF-8 バイト長 0..255)
  * [60..62] len2     (3B: field2 labelText(§r込み) の UTF-8 バイト長 0..255)
  * [63..]   body     (field1 + field2 + field3(hoverText、空でなければ§r付き))
+ * ```
  */
 export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const width = layout.width ?? DEFAULT_SLOT_WIDTH;
@@ -279,6 +317,7 @@ function inferDisplayMode(showItem, showImage, showText) {
     }
     return "hitbox";
 }
+/** 文字列が有効な 63 バイト v3 ヘッダで始まっているか判定する。 */
 export function hasJucfHeader(text) {
     if (!text) {
         return false;
@@ -286,6 +325,7 @@ export function hasJucfHeader(text) {
     const stripped = stripLeadingFormatCodes(text);
     return stripped.length >= JUCF_HEADER_BYTES && stripped.startsWith(JUCF_HEADER_MARKER);
 }
+/** ヘッダを除去して表示名のみを返す（非ヘッダ文字列はそのまま返す）。 */
 export function stripJucfHeader(text) {
     if (!text) {
         return "";
@@ -296,6 +336,7 @@ export function stripJucfHeader(text) {
     }
     return decoded.displayName;
 }
+/** ヘッダ付き文字列を解析して `DecodedJucfHeader` を返す。無効な場合は `undefined`。 */
 export function decodeJucfHeader(text) {
     if (!text) {
         return undefined;

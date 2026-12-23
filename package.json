@@ -1,6 +1,7 @@
 {
   "name": "virtual-container-ui",
   "version": "0.1.0",
+  "description": "Minecraft Bedrock 26.70 VirtualContainer + JSON UI custom UI framework",
   "private": true,
   "type": "module",
   "scripts": {

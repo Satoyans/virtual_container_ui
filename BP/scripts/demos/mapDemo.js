@@ -1,4 +1,4 @@
-import { JucfContainer } from "./jucfContainer";
+import { JucfContainer } from "../vc_ui/index";
 /**
  * マップ画像に対応するワールド座標範囲（仮値）。
  * 実際のワールド範囲へ差し替えることで現在地マーカーの対応位置を調整できます。

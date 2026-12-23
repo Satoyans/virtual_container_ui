@@ -1,5 +1,5 @@
 import { Player } from "@minecraft/server";
-import { JucfContainer } from "./jucfContainer";
+import { JucfContainer } from "../vc_ui/index";
 
 export interface MapWorldBounds {
   minX: number;

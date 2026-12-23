@@ -1,5 +1,5 @@
 import { EnchantmentTypes, ItemStack, Player, system } from "@minecraft/server";
-import { JucfContainer } from "./jucfContainer";
+import { JucfContainer } from "../vc_ui/index";
 
 type GachaType = "weapon" | "material";
 type Rarity = "N" | "R" | "SR" | "SSR";

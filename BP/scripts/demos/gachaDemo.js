@@ -1,5 +1,5 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
-import { JucfContainer } from "./jucfContainer";
+import { JucfContainer } from "../vc_ui/index";
 const PROMOTION_SHAKE_STEPS = [
     [-2, 0],
     [2, -1],

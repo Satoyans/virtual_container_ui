@@ -1,6 +1,6 @@
 import { EquipmentSlot, ItemStack, } from "@minecraft/server";
-import { JucfContainer, returnItemToPlayer } from "./jucfContainer";
-import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "./layoutCodec";
+import { JucfContainer, returnItemToPlayer } from "../vc_ui/index";
+import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "../vc_ui/index";
 const GEM_DYNAMIC_PROP_KEY = "vc_ui:gem_sockets";
 const GEM_LORE_PREFIX = "§5§r";
 const SOCKET_SLOTS = [50, 51, 52, 53];

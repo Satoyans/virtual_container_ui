@@ -1,4 +1,5 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,8 +7,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const projectRoot = path.resolve(__dirname, "..");
 
-const defaultComMojang =
-  "C:\\Users\\satoyan\\AppData\\Roaming\\Minecraft Bedrock\\Users\\Shared\\games\\com.mojang";
+const appDataDir = process.env.APPDATA ?? path.join(os.homedir(), "AppData", "Roaming");
+const defaultComMojang = path.join(
+  appDataDir,
+  "Minecraft Bedrock",
+  "Users",
+  "Shared",
+  "games",
+  "com.mojang"
+);
 const comMojangDir = process.env.MC_COM_MOJANG ?? defaultComMojang;
 
 const targets = [
