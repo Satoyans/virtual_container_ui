@@ -65,12 +65,13 @@ function openJucfDemo(player, showInventory = false) {
         { x: 150, y: 72, label: "中央" },
         { x: 96, y: 56, label: "左上寄り" },
         { x: 198, y: 56, label: "右上寄り" },
-        { x: 150, y: 108, label: "下中央" },
+        { x: 150, y: 86, label: "下中央" },
     ];
     let starStep = 0;
     let goldExpanded = true;
     let textClickCount = 0;
     let slot0HiddenAbove = false;
+    let bgEnabled = false;
     ui.setElement(0, {
         itemId: "minecraft:diamond",
         x: 10,
@@ -152,10 +153,13 @@ function openJucfDemo(player, showInventory = false) {
         width: 128,
         height: 20,
         hideFrame: false,
-        name: "§eテキストボタン (0)",
+        hideHover: false,
+        labelText: "§eテキストボタン (0)",
+        hoverText: "§6ホバー専用タイトル",
+        lore: ["§7ラベルと別内容のホバー表示"],
         onClick: ({ player: p, ui: target }) => {
             textClickCount += 1;
-            target.updateElement(6, { name: `§eテキストボタン (${textClickCount})` });
+            target.updateElement(6, { labelText: `§eテキストボタン (${textClickCount})` });
             p.sendMessage(`§e[jucf] テキストボタンをクリック (${textClickCount})`);
         },
     });
@@ -187,7 +191,7 @@ function openJucfDemo(player, showInventory = false) {
         height: 40,
         onClick: ({ player: p, ui: target }) => {
             textClickCount += 1;
-            target.updateElement(6, { name: `§eテキストボタン (${textClickCount})` });
+            target.updateElement(6, { labelText: `§eテキストボタン (${textClickCount})` });
             p.sendMessage("§d[jucf] 透明クリック領域 (242, 50, 62x40) をクリック");
         },
     });
@@ -209,6 +213,50 @@ function openJucfDemo(player, showInventory = false) {
             p.sendMessage(slot0HiddenAbove
                 ? "§d[jucf] Slot 0 をビューポート外 (y=-40) に移動しました"
                 : "§a[jucf] Slot 0 を表示域 (y=10) に戻しました");
+        },
+    });
+    ui.setElement(11, {
+        itemId: "minecraft:book",
+        x: 94,
+        y: 106,
+        width: 118,
+        height: 22,
+        showItem: true,
+        texturePath: "textures/vc_ui/l_bl",
+        frameStyle: "gold",
+        hideHover: false,
+        labelText: "§f画像+文字+ｱｲﾃﾑ",
+        hoverText: "§b4軸+3分割テスト",
+        lore: ["§7背景画像・アイテム・文字・別ホバーを同時表示"],
+        onClick: ({ player: p }) => {
+            p.sendMessage("§b[jucf] 4軸同時デモ (Slot 11) をクリック");
+        },
+    });
+    ui.setTextElement(12, {
+        x: 10,
+        y: 64,
+        width: 72,
+        height: 18,
+        hideFrame: false,
+        labelText: "§b背景切替",
+        onClick: ({ player: p, ui: target }) => {
+            bgEnabled = !bgEnabled;
+            if (bgEnabled) {
+                target.setImageElement(49, {
+                    x: 0,
+                    y: 0,
+                    width: 318,
+                    height: 162,
+                    texturePath: "textures/vc_ui/l_bl",
+                    disableClick: true,
+                    fixed: true,
+                });
+                p.sendMessage("§b[jucf] 背景テクスチャ ON (Slot 49)");
+            }
+            else {
+                target.hideElement(49);
+                p.sendMessage("§7[jucf] 背景テクスチャ OFF");
+            }
         },
     });
     ui.setElement(27, {
@@ -605,8 +653,12 @@ system.beforeEvents.startup.subscribe((event) => {
                 name: "level",
                 type: CustomCommandParamType.Integer,
             },
+            {
+                name: "live",
+                type: CustomCommandParamType.Boolean,
+            },
         ],
-    }, (origin, rawLevel) => {
+    }, (origin, rawLevel, rawLive) => {
         const entity = origin.sourceEntity;
         if (!(entity instanceof Player)) {
             return {
@@ -614,15 +666,16 @@ system.beforeEvents.startup.subscribe((event) => {
                 message: "このコマンドはプレイヤーのみ実行できます。",
             };
         }
-        const level = typeof rawLevel === "number" ? Math.max(0, Math.min(3, Math.trunc(rawLevel))) : 0;
+        const level = typeof rawLevel === "number" ? Math.max(0, Math.min(2, Math.trunc(rawLevel))) : 0;
+        const live = rawLive === true;
         system.run(() => {
             if (entity.isValid) {
-                openBenchDemo(entity, level);
+                openBenchDemo(entity, level, live);
             }
         });
         return {
             status: CustomCommandStatus.Success,
-            message: `vc_ui:jucf:bench 画面を開きます（初期レベル: ${level}）。`,
+            message: `vc_ui:jucf:bench 画面を開きます（初期レベル: ${level}, 毎tick更新: ${live ? "ON" : "OFF"}）。`,
         };
     });
 });

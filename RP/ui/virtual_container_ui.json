@@ -1934,7 +1934,49 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vci')",
+              "source_property_name": "(('%.4s' * #ps) - ('%.3s' * #ps))",
+              "target_property_name": "#m"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'b')",
+              "target_property_name": "#mb"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'd')",
+              "target_property_name": "#md"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'f')",
+              "target_property_name": "#mf"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'h')",
+              "target_property_name": "#mh"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#mb or #md)",
+              "target_property_name": "#m1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#mf or #mh)",
+              "target_property_name": "#m2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m1 or #m2)",
               "target_property_name": "#visible"
             }
           ],
@@ -1955,7 +1997,7 @@
   "jucf_custom_image": {
     "type": "panel",
     "size": ["100%", "100%"],
-    "layer": 3,
+    "layer": 0,
     "controls": [
       {
         "h_cache@vc_ui.jucf_hover_preserver": {}
@@ -1967,7 +2009,7 @@
           "texture": "#texture",
           "keep_ratio": false,
           "fill": true,
-          "layer": 3,
+          "layer": 0,
           "bindings": [
             {
               "binding_type": "view",
@@ -1992,13 +2034,85 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vcp')",
+              "source_property_name": "(('%.4s' * #ps) - ('%.3s' * #ps))",
+              "target_property_name": "#m"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'c')",
+              "target_property_name": "#mc"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'd')",
+              "target_property_name": "#md"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'g')",
+              "target_property_name": "#mg"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'h')",
+              "target_property_name": "#mh"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#mc or #md)",
+              "target_property_name": "#m1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#mg or #mh)",
+              "target_property_name": "#m2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m1 or #m2)",
               "target_property_name": "#visible"
             },
             {
               "binding_type": "view",
               "binding_condition": "always_when_visible",
-              "source_property_name": "(#ps - ('%.58s' * #ps))",
+              "source_property_name": "(('%.61s' * #ps) - ('%.58s' * #ps))",
+              "target_property_name": "#l1s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(#l1s - ' ' - ' ')",
+              "target_property_name": "#l1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(1 + #l1)",
+              "target_property_name": "#p1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(';' + (#ps - ('%.64s' * #ps)))",
+              "target_property_name": "#bd"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(('%.' + #p1 + 's') * #bd)",
+              "target_property_name": "#f1s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(#f1s - ';')",
               "target_property_name": "#texture"
             }
           ]
@@ -2194,13 +2308,115 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vct')",
+              "source_property_name": "(('%.4s' * #ps) - ('%.3s' * #ps))",
+              "target_property_name": "#m"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'e')",
+              "target_property_name": "#me"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'f')",
+              "target_property_name": "#mf"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'g')",
+              "target_property_name": "#mg"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m = 'h')",
+              "target_property_name": "#mh"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#me or #mf)",
+              "target_property_name": "#m1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#mg or #mh)",
+              "target_property_name": "#m2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#m1 or #m2)",
               "target_property_name": "#visible"
             },
             {
               "binding_type": "view",
               "binding_condition": "always_when_visible",
-              "source_property_name": "(#ps - ('%.58s' * #ps))",
+              "source_property_name": "(('%.61s' * #ps) - ('%.58s' * #ps))",
+              "target_property_name": "#l1s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(#l1s - ' ' - ' ')",
+              "target_property_name": "#l1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(1 + #l1)",
+              "target_property_name": "#p1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(('%.64s' * #ps) - ('%.61s' * #ps))",
+              "target_property_name": "#l2s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(#l2s - ' ' - ' ')",
+              "target_property_name": "#l2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(1 + #l2)",
+              "target_property_name": "#p2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(';' + (#ps - ('%.64s' * #ps)))",
+              "target_property_name": "#bd"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(('%.' + #p1 + 's') * #bd)",
+              "target_property_name": "#f1s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(';' + (#bd - #f1s))",
+              "target_property_name": "#a1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(('%.' + #p2 + 's') * #a1)",
+              "target_property_name": "#f2s"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always_when_visible",
+              "source_property_name": "(#f2s - ';')",
               "target_property_name": "#text"
             }
           ]
@@ -2592,7 +2808,67 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "(#ps - ('%.58s' * #ps))",
+        "source_property_name": "(('%.61s' * #ps) - ('%.58s' * #ps))",
+        "target_property_name": "#l1s"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#l1s - ' ' - ' ')",
+        "target_property_name": "#l1"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(1 + #l1)",
+        "target_property_name": "#p1"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.64s' * #ps) - ('%.61s' * #ps))",
+        "target_property_name": "#l2s"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#l2s - ' ' - ' ')",
+        "target_property_name": "#l2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(1 + #l2)",
+        "target_property_name": "#p2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(';' + (#ps - ('%.64s' * #ps)))",
+        "target_property_name": "#bd"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.' + #p1 + 's') * #bd)",
+        "target_property_name": "#f1s"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(';' + (#bd - #f1s))",
+        "target_property_name": "#a1"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.' + #p2 + 's') * #a1)",
+        "target_property_name": "#f2s"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#a1 - #f2s)",
         "target_property_name": "#hover_text"
       }
     ]

@@ -1,5 +1,5 @@
 export const JUCF_HEADER_MARKER = "vc";
-export const JUCF_HEADER_BYTES = 57;
+export const JUCF_HEADER_BYTES = 63;
 export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
 export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
 export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
@@ -12,18 +12,7 @@ export const PAN_CANVAS_WIDTH = 640;
 export const PAN_CANVAS_HEIGHT = 360;
 export const DEFAULT_SLOT_WIDTH = 18;
 export const DEFAULT_SLOT_HEIGHT = 18;
-const MODE_TO_CHAR = {
-    item: "i",
-    text: "t",
-    hitbox: "h",
-    image: "p",
-};
-const CHAR_TO_MODE = {
-    i: "item",
-    t: "text",
-    h: "hitbox",
-    p: "image",
-};
+const MASK_CHARS = ["a", "b", "c", "d", "e", "f", "g", "h"];
 const STYLE_TO_CHAR = {
     default: "d",
     none: "n",
@@ -53,6 +42,75 @@ export function formatSigned4(value) {
 export function formatSize4(value) {
     const clamped = clampInt(value, 1, 9999);
     return String(clamped).padStart(4, " ");
+}
+export function formatUint3(value) {
+    const clamped = clampInt(value, 0, 255);
+    return String(clamped).padStart(3, " ");
+}
+export function utf8ByteLength(str) {
+    let bytes = 0;
+    for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        if (code <= 0x7f) {
+            bytes += 1;
+        }
+        else if (code <= 0x7ff) {
+            bytes += 2;
+        }
+        else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+            const next = str.charCodeAt(i + 1);
+            if (next >= 0xdc00 && next <= 0xdfff) {
+                bytes += 4;
+                i += 1;
+            }
+            else {
+                bytes += 3;
+            }
+        }
+        else {
+            bytes += 3;
+        }
+    }
+    return bytes;
+}
+function sliceUtf8Bytes(str, startByte, endByte) {
+    let curByte = 0;
+    let result = "";
+    const limit = endByte ?? Number.POSITIVE_INFINITY;
+    for (let i = 0; i < str.length; i++) {
+        const code = str.charCodeAt(i);
+        let charLen = 1;
+        let charText = str[i];
+        if (code <= 0x7f) {
+            charLen = 1;
+        }
+        else if (code <= 0x7ff) {
+            charLen = 2;
+        }
+        else if (code >= 0xd800 && code <= 0xdbff && i + 1 < str.length) {
+            const next = str.charCodeAt(i + 1);
+            if (next >= 0xdc00 && next <= 0xdfff) {
+                charLen = 4;
+                charText = str.slice(i, i + 2);
+                i += 1;
+            }
+            else {
+                charLen = 3;
+            }
+        }
+        else {
+            charLen = 3;
+        }
+        const nextByte = curByte + charLen;
+        if (curByte >= startByte && nextByte <= limit) {
+            result += charText;
+        }
+        curByte = nextByte;
+        if (curByte >= limit) {
+            break;
+        }
+    }
+    return result;
 }
 function normalizeTexId2(texId) {
     if (!texId) {
@@ -115,11 +173,6 @@ function resolvePanShift(origin) {
 }
 /**
  * パン画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
- *
- * [0..13]  "vc_ui:jucf:pan" (14B)
- * [14..17] offX             (4B: 半角スペース左詰め符号付整数、-camX)
- * [18..21] offY             (4B: 半角スペース左詰め符号付整数、-camY)
- * [22..]   表示用タイトル
  */
 export function encodeJucfPanTitle(origin = "center", titleSuffix) {
     const { offX, offY } = resolvePanShift(origin);
@@ -128,30 +181,27 @@ export function encodeJucfPanTitle(origin = "center", titleSuffix) {
 }
 /**
  * スキルツリー画面のタイトル文字列へ初期カメラ座標（キャンバスシフト量 offX / offY 各 4 文字）を埋め込む。
- *
- * [0..15]  "vc_ui:jucf:skill" (16B)
- * [16..19] offX               (4B: 半角スペース左詰め符号付整数、-camX)
- * [20..23] offY               (4B: 半角スペース左詰め符号付整数、-camY)
- * [24..]   表示用タイトル
  */
 export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキルツリー") {
     const { offX, offY } = resolvePanShift(origin);
     return `${JUCF_PRESET_SKILL_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 /**
- * 57 バイト固定長 ASCII ヘッダ v2 + payload を生成する。
+ * 63 バイト固定長 ASCII ヘッダ v3 + 可変長 3 フィールド（UTF-8 バイト長指定）を生成する。
  *
  * [0..1]   "vc"     (2B: 有効マーカー)
- * [2]      mode     (1B: "i" アイテム / "t" テキスト / "h" 透明判定 / "p" 単体画像)
+ * [2]      mask     (1B: "a".."h" = bit0:item / bit1:image / bit2:text)
  * [3]      style    (1B: "d" 標準枠 / "n" 枠なし / "g" 金枠 / "a" 緑枠 / "x" 暗枠+くすみ)
- * [4]      flags    (1B: "h" クリック可+ホバーあり / "n" クリック可+ホバー非表示 / "k" クリック不可+ホバーあり / "x" クリック不可+ホバー非表示)
+ * [4]      flags    (1B: "h" クリック可+ホバー / "n" クリック可+ホバーなし / "k" クリック不可+ホバー / "x" クリック不可+ホバーなし)
  * [5..8]   sizeX    (4B: 幅)
  * [9..12]  sizeY    (4B: 高さ)
  * [13..16] offX     (4B: X座標・セル補正済)
  * [17..20] offY     (4B: Y座標・セル補正済)
- * [21..38] sub1     (18B: texId(2B) + W(4B) + H(4B) + X(4B) + Y(4B)、未使用は "--   0   0   0   0")
- * [39..56] sub2     (18B: 同上)
- * [57..]   payload  (mode="p" は §r なしでテクスチャパス、それ以外は §r + 表示名)
+ * [21..38] sub1     (18B: 付属画像1)
+ * [39..56] sub2     (18B: 付属画像2)
+ * [57..59] len1     (3B: field1 texturePath の UTF-8 バイト長 0..255)
+ * [60..62] len2     (3B: field2 labelText(§r込み) の UTF-8 バイト長 0..255)
+ * [63..]   body     (field1 + field2 + field3(hoverText、空でなければ§r付き))
  */
 export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const width = layout.width ?? DEFAULT_SLOT_WIDTH;
@@ -160,11 +210,21 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
     const gridRow = Math.floor(slotIndex / 9);
     const offX = layout.x - gridCol;
     const offY = layout.y - gridRow;
-    const mode = layout.mode ?? "item";
+    const texturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
+    const rawLabel = layout.labelText ?? (layout.mode === "text" ? displayName : "");
+    const rawHover = layout.hoverText !== undefined
+        ? layout.hoverText
+        : layout.mode === "image"
+            ? ""
+            : displayName;
+    const showItem = layout.showItem ?? (layout.mode ? layout.mode === "item" : true);
+    const showImage = texturePath.length > 0;
+    const showText = rawLabel.length > 0;
+    const maskBits = (showItem ? 1 : 0) + (showImage ? 2 : 0) + (showText ? 4 : 0);
+    const maskChar = MASK_CHARS[maskBits];
     const frameStyle = layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
-    const hideHover = layout.hideHover ?? mode === "image";
+    const hideHover = layout.hideHover ?? (layout.mode === "image" && layout.hoverText === undefined);
     const disableClick = layout.disableClick ?? false;
-    const modeChar = MODE_TO_CHAR[mode];
     const styleChar = STYLE_TO_CHAR[frameStyle];
     const flagChar = disableClick
         ? hideHover
@@ -175,18 +235,36 @@ export function encodeJucfItemName(displayName, layout, slotIndex = 0) {
             : "h";
     const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
     const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
-    const payload = mode === "image" ? displayName : `§r${displayName}`;
+    const field1 = texturePath;
+    const field2 = rawLabel.length > 0 ? `§r${rawLabel}` : "";
+    const field3 = rawHover.length > 0 ? `§r${rawHover}` : "";
+    const len1 = utf8ByteLength(field1);
+    const len2 = utf8ByteLength(field2);
     return (`${JUCF_HEADER_MARKER}` +
-        `${modeChar}${styleChar}${flagChar}` +
+        `${maskChar}${styleChar}${flagChar}` +
         `${formatSize4(width)}` +
         `${formatSize4(height)}` +
         `${formatSigned4(offX)}` +
         `${formatSigned4(offY)}` +
         `${sub1}${sub2}` +
-        payload);
+        `${formatUint3(len1)}` +
+        `${formatUint3(len2)}` +
+        `${field1}${field2}${field3}`);
 }
 function stripLeadingFormatCodes(text) {
     return text.replace(/^(?:§[0-9a-fk-or])+/i, "");
+}
+function inferDisplayMode(showItem, showImage, showText) {
+    if (showItem) {
+        return "item";
+    }
+    if (showText) {
+        return "text";
+    }
+    if (showImage) {
+        return "image";
+    }
+    return "hitbox";
 }
 export function hasJucfHeader(text) {
     if (!text) {
@@ -199,11 +277,11 @@ export function stripJucfHeader(text) {
     if (!text) {
         return "";
     }
-    const stripped = stripLeadingFormatCodes(text);
-    if (stripped.length < JUCF_HEADER_BYTES || !stripped.startsWith(JUCF_HEADER_MARKER)) {
+    const decoded = decodeJucfHeader(text);
+    if (!decoded) {
         return text;
     }
-    return stripped.slice(JUCF_HEADER_BYTES).replace(/^§r/i, "");
+    return decoded.displayName;
 }
 export function decodeJucfHeader(text) {
     if (!text) {
@@ -213,17 +291,21 @@ export function decodeJucfHeader(text) {
     if (stripped.length < JUCF_HEADER_BYTES || !stripped.startsWith(JUCF_HEADER_MARKER)) {
         return undefined;
     }
-    const mode = CHAR_TO_MODE[stripped[2]];
+    const maskIndex = MASK_CHARS.indexOf(stripped[2]);
     const frameStyle = CHAR_TO_STYLE[stripped[3]];
     const flagChar = stripped[4];
-    if (!mode || !frameStyle || (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")) {
+    if (maskIndex < 0 ||
+        !frameStyle ||
+        (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")) {
         return undefined;
     }
     const width = Number(stripped.slice(5, 9).trim());
     const height = Number(stripped.slice(9, 13).trim());
     const offsetX = Number(stripped.slice(13, 17).trim());
     const offsetY = Number(stripped.slice(17, 21).trim());
-    if ([width, height, offsetX, offsetY].some((n) => Number.isNaN(n))) {
+    const len1 = Number(stripped.slice(57, 60).trim());
+    const len2 = Number(stripped.slice(60, 63).trim());
+    if ([width, height, offsetX, offsetY, len1, len2].some((n) => Number.isNaN(n))) {
         return undefined;
     }
     const subImages = [];
@@ -235,8 +317,22 @@ export function decodeJucfHeader(text) {
     if (sub2) {
         subImages.push(sub2);
     }
+    const body = stripped.slice(JUCF_HEADER_BYTES);
+    const texturePath = len1 > 0 ? sliceUtf8Bytes(body, 0, len1) : "";
+    const rawField2 = len2 > 0 ? sliceUtf8Bytes(body, len1, len1 + len2) : "";
+    const rawField3 = sliceUtf8Bytes(body, len1 + len2);
+    const labelText = rawField2.replace(/^§r/i, "");
+    const hoverText = rawField3.replace(/^§r/i, "");
+    const showItem = (maskIndex & 1) !== 0;
+    const showImage = (maskIndex & 2) !== 0;
+    const showText = (maskIndex & 4) !== 0;
+    const mode = inferDisplayMode(showItem, showImage, showText);
+    const displayName = hoverText || labelText || texturePath;
     return {
         mode,
+        showItem,
+        showImage,
+        showText,
         frameStyle,
         hideFrame: frameStyle === "none",
         hideHover: flagChar === "n" || flagChar === "x",
@@ -246,6 +342,9 @@ export function decodeJucfHeader(text) {
         offsetX,
         offsetY,
         subImages,
-        displayName: stripped.slice(JUCF_HEADER_BYTES).replace(/^§r/i, ""),
+        texturePath,
+        labelText,
+        hoverText,
+        displayName,
     };
 }

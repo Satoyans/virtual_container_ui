@@ -183,19 +183,7 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
-              "target_property_name": "#l3"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
               "source_property_name": "(#l1 or #l2)",
-              "target_property_name": "#l12"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#l12 or #l3)",
               "target_property_name": "#visible"
             }
           ]
@@ -228,18 +216,6 @@
               "binding_type": "view",
               "binding_condition": "always",
               "source_property_name": "(('%.4s' * #ps) = ';vbc')",
-              "target_property_name": "#l2"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
-              "target_property_name": "#l3"
-            },
-            {
-              "binding_type": "view",
-              "binding_condition": "always",
-              "source_property_name": "(#l2 or #l3)",
               "target_property_name": "#visible"
             }
           ]
@@ -271,7 +247,39 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
+              "source_property_name": "(('%.4s' * #ps) = ';vbc')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "grp4@vc_bench.bench_heavy_group_10": {
+          "layer": 6,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "$jucf_collection_name",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbc')",
               "target_property_name": "#visible"
             }
           ]
@@ -464,7 +472,7 @@
             {
               "bench_hint": {
                 "type": "label",
-                "text": "ヘッダで 0x / 10x(500) / 20x(1000) / 30x(1500) を切替 (always_when_visible)",
+                "text": "ヘッダで 0x / 10x(500) / 40x(2000) と 毎tick更新 を切替",
                 "color": [0.7, 0.8, 0.92],
                 "font_scale_factor": 0.7,
                 "anchor_from": "bottom_middle",

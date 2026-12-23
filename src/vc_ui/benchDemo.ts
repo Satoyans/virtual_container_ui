@@ -1,4 +1,4 @@
-import { ItemStack, Player } from "@minecraft/server";
+import { ItemStack, Player, system, world } from "@minecraft/server";
 import { JucfContainer } from "./jucfContainer";
 
 const BENCH_SLOT_COUNT = 50;
@@ -28,10 +28,9 @@ interface BenchLevelDef {
 }
 
 const BENCH_LEVELS: readonly BenchLevelDef[] = [
-  { level: 0, code: "a", slot: 50, x: 96, width: 46, label: "0x(非表示)", rendererCount: 0, viewBindCount: 0 },
-  { level: 1, code: "b", slot: 51, x: 144, width: 48, label: "10x(500)", rendererCount: 500, viewBindCount: 5000 },
-  { level: 2, code: "c", slot: 52, x: 194, width: 50, label: "20x(1000)", rendererCount: 1000, viewBindCount: 10000 },
-  { level: 3, code: "d", slot: 53, x: 246, width: 50, label: "30x(1500)", rendererCount: 1500, viewBindCount: 15000 },
+  { level: 0, code: "a", slot: 50, x: 96, width: 42, label: "0x(0)", rendererCount: 0, viewBindCount: 0 },
+  { level: 1, code: "b", slot: 51, x: 140, width: 48, label: "10x(500)", rendererCount: 500, viewBindCount: 5000 },
+  { level: 2, code: "c", slot: 52, x: 190, width: 52, label: "40x(2000)", rendererCount: 2000, viewBindCount: 20000 },
 ];
 
 function clampLevel(raw: number): number {
@@ -42,21 +41,63 @@ function clampLevel(raw: number): number {
   return Math.max(0, Math.min(BENCH_LEVELS.length - 1, truncated));
 }
 
-export function openBenchDemo(player: Player, initialLevel = 0): void {
+export function openBenchDemo(
+  player: Player,
+  initialLevel = 0,
+  initialLiveUpdate = false
+): void {
   let currentLevel = clampLevel(initialLevel);
+  let liveUpdate = initialLiveUpdate;
+  let tickCount = 0;
+  let intervalId: number | undefined;
+
   const ui = new JucfContainer({
     size: 54,
     preset: "bench",
   });
 
-  const renderLevel = (announcePlayer?: Player): void => {
-    const def = BENCH_LEVELS[currentLevel] ?? BENCH_LEVELS[0];
+  const stopLiveTimer = (): void => {
+    if (intervalId !== undefined) {
+      system.clearRun(intervalId);
+      intervalId = undefined;
+    }
+  };
 
+  const writeBenchItems = (): void => {
+    const def = BENCH_LEVELS[currentLevel] ?? BENCH_LEVELS[0];
+    const num = String((tickCount % 900) + 100).padStart(4, " ");
     for (let i = 0; i < BENCH_SLOT_COUNT; i++) {
       const item = new ItemStack(BENCH_ITEMS[i % BENCH_ITEMS.length], 1);
-      item.nameTag = `vb${def.code}   18   18  120   45 負荷検証用ダミーデータ`;
+      item.nameTag = `vb${def.code} ${num}   18  120   45 負荷検証`;
       ui.container.setItem(i, item);
     }
+  };
+
+  const startLiveTimer = (): void => {
+    stopLiveTimer();
+    intervalId = system.runInterval(() => {
+      if (!player.isValid) {
+        stopLiveTimer();
+        return;
+      }
+      tickCount += 1;
+      writeBenchItems();
+    }, 1);
+  };
+
+  const closeSub = world.afterEvents.virtualContainerClose.subscribe((event) => {
+    if (event.container !== ui.container) {
+      return;
+    }
+    if (event.container.getViewers().length === 0) {
+      stopLiveTimer();
+      world.afterEvents.virtualContainerClose.unsubscribe(closeSub);
+    }
+  });
+
+  const renderControls = (announcePlayer?: Player): void => {
+    const def = BENCH_LEVELS[currentLevel] ?? BENCH_LEVELS[0];
+    writeBenchItems();
 
     for (const btn of BENCH_LEVELS) {
       const selected = btn.level === currentLevel;
@@ -78,18 +119,45 @@ export function openBenchDemo(player: Player, initialLevel = 0): void {
             return;
           }
           currentLevel = btn.level;
-          renderLevel(p);
+          renderControls(p);
         },
       });
     }
 
+    ui.setHudElement(53, {
+      mode: "text",
+      x: 244,
+      y: 2,
+      width: 52,
+      height: 14,
+      frameStyle: liveUpdate ? "green" : "default",
+      hideHover: false,
+      name: liveUpdate ? "§a毎tick:ON" : "§7毎tick:OFF",
+      lore: [
+        "§7全50スロットの nameTag を",
+        "§7毎 tick 更新して view バインドを回します",
+      ],
+      onClick: ({ player: p }) => {
+        liveUpdate = !liveUpdate;
+        if (liveUpdate) {
+          startLiveTimer();
+        } else {
+          stopLiveTimer();
+        }
+        renderControls(p);
+      },
+    });
+
     if (announcePlayer && announcePlayer.isValid) {
       announcePlayer.sendMessage(
-        `§e[bench] 切替: ${def.label} (${def.rendererCount} レンダラー / ${def.viewBindCount} viewバインド)`
+        `§e[bench] ${def.label} (${def.rendererCount} レンダラー / ${def.viewBindCount} viewバインド) / 毎tick更新: ${liveUpdate ? "ON" : "OFF"}`
       );
     }
   };
 
-  renderLevel();
+  if (liveUpdate) {
+    startLiveTimer();
+  }
+  renderControls();
   ui.open(player);
 }

@@ -65,13 +65,17 @@ export interface JucfElementOptions {
   width?: number;
   height?: number;
   mode?: JucfDisplayMode;
+  showItem?: boolean;
+  texturePath?: string;
+  labelText?: string;
+  hoverText?: string;
   frameStyle?: JucfFrameStyle;
   hideFrame?: boolean;
   hideHover?: boolean;
   disableClick?: boolean;
   subImages?: JucfSubImage[];
   fixed?: boolean;
-  name: string;
+  name?: string;
   lore?: string[];
   amount?: number;
   preventTake?: boolean;
@@ -128,17 +132,24 @@ let eventsRegistered = false;
 
 function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
   const item = new ItemStack(element.itemId ?? "minecraft:paper", element.amount ?? 1);
+  const frameStyle =
+    element.frameStyle ??
+    (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
   item.nameTag = encodeJucfItemName(
-    element.name,
+    element.name ?? "",
     {
       x: element.x,
       y: element.y,
       width: element.width ?? DEFAULT_SLOT_WIDTH,
       height: element.height ?? DEFAULT_SLOT_HEIGHT,
-      mode: element.mode ?? "item",
-      frameStyle: element.frameStyle,
+      mode: element.mode ?? (element.showItem === undefined ? "item" : undefined),
+      showItem: element.showItem,
+      texturePath: element.texturePath,
+      labelText: element.labelText,
+      hoverText: element.hoverText,
+      frameStyle,
       hideFrame: element.hideFrame ?? false,
-      hideHover: element.hideHover ?? false,
+      hideHover: element.hideHover,
       disableClick: element.disableClick ?? false,
       subImages: element.subImages,
     },
@@ -583,8 +594,10 @@ export class JucfContainer {
     return this.setElement(slot, {
       ...options,
       itemId: options.itemId ?? "minecraft:paper",
-      mode: "text",
-      hideHover: options.hideHover ?? true,
+      showItem: options.showItem ?? false,
+      labelText: options.labelText ?? options.name ?? "",
+      hoverText: options.hoverText ?? options.name ?? "",
+      hideHover: options.hideHover ?? (options.hoverText === undefined),
     });
   }
 
@@ -596,26 +609,29 @@ export class JucfContainer {
       ...options,
       itemId: options.itemId ?? "minecraft:paper",
       name: options.name ?? "",
-      mode: "hitbox",
+      showItem: false,
       frameStyle: options.frameStyle ?? "none",
       hideFrame: options.hideFrame ?? true,
-      hideHover: options.hideHover ?? true,
+      hideHover: options.hideHover ?? (options.hoverText === undefined),
     });
   }
 
   public setImageElement(
     slot: number,
-    options: Omit<JucfElementOptions, "mode" | "name"> & { texturePath: string }
+    options: Omit<JucfElementOptions, "mode" | "name"> & { texturePath: string; name?: string }
   ): this {
     const { texturePath, ...rest } = options;
     return this.setElement(slot, {
       ...rest,
       itemId: options.itemId ?? "minecraft:paper",
-      name: texturePath,
-      mode: "image",
+      name: options.name ?? "",
+      showItem: options.showItem ?? false,
+      texturePath,
+      labelText: options.labelText,
+      hoverText: options.hoverText ?? "",
       frameStyle: options.frameStyle ?? "none",
       hideFrame: options.hideFrame ?? true,
-      hideHover: options.hideHover ?? true,
+      hideHover: options.hideHover ?? (options.hoverText === undefined),
     });
   }
 
