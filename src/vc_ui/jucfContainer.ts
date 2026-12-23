@@ -1,4 +1,5 @@
 import {
+  InputMode,
   ItemStack,
   Player,
   VirtualContainer,
@@ -75,6 +76,7 @@ export interface JucfElementOptions {
   hideFrame?: boolean;
   hideHover?: boolean;
   disableClick?: boolean;
+  touchSingleTap?: boolean;
   subImages?: JucfSubImage[];
   fixed?: boolean;
   name?: string;
@@ -178,6 +180,14 @@ function isManagedJucfItemName(nameTag?: string): boolean {
   return nameTag === JUCF_HIDDEN_MARKER || hasJucfHeader(nameTag);
 }
 
+function isTouchInput(player: Player): boolean {
+  try {
+    return player.inputInfo.lastInputModeUsed === InputMode.Touch;
+  } catch {
+    return false;
+  }
+}
+
 function purgeJucfItemsFromPlayer(player: Player): void {
   if (!player.isValid) {
     return;
@@ -267,7 +277,12 @@ export function registerJucfContainerEvents(): void {
       }, 2);
     }
 
-    if (!element.disableClick && element.onClick && event.player.isValid) {
+    if (
+      !element.disableClick &&
+      element.onClick &&
+      event.player.isValid &&
+      ui.shouldInvokeClick(event.player, logicalSlot, element)
+    ) {
       element.onClick({
         player: event.player,
         slot: logicalSlot,
@@ -282,6 +297,8 @@ export function registerJucfContainerEvents(): void {
     if (!ui) {
       return;
     }
+
+    ui.clearTouchSelection(event.player.id);
 
     if (event.player.isValid) {
       purgeJucfItemsFromPlayer(event.player);
@@ -302,6 +319,7 @@ export class JucfContainer {
   private readonly logicalToPhysical = new Map<number, number>();
   private readonly physicalToLogical = new Map<number, number>();
   private relocateCursor: number;
+  private readonly lastTouchSlot = new Map<string, number>();
   private readonly zoomConfig?: ResolvedZoomConfig;
   private zoomIndex = 0;
 
@@ -483,6 +501,7 @@ export class JucfContainer {
       height: 14,
       frameStyle: atMin ? "dark_dim" : "default",
       hideHover: false,
+      touchSingleTap: true,
       name: atMin ? "§8-" : "§f-",
       lore: [atMin ? "§7最小倍率です" : "§7クリックで縮小"],
       onClick: () => {
@@ -498,6 +517,7 @@ export class JucfContainer {
       height: 14,
       frameStyle: "default",
       hideHover: false,
+      touchSingleTap: true,
       name: `§f${this.formatZoomLabel(scale)}`,
       lore: ["§7クリックでリセット"],
       onClick: () => {
@@ -513,6 +533,7 @@ export class JucfContainer {
       height: 14,
       frameStyle: atMax ? "dark_dim" : "default",
       hideHover: false,
+      touchSingleTap: true,
       name: atMax ? "§8+" : "§f+",
       lore: [atMax ? "§7最大倍率です" : "§7クリックで拡大"],
       onClick: () => {
@@ -709,6 +730,41 @@ export class JucfContainer {
     return this;
   }
 
+  public shouldInvokeClick(
+    player: Player,
+    logicalSlot: number,
+    element: JucfElementOptions
+  ): boolean {
+    if (!isTouchInput(player)) {
+      return true;
+    }
+    if (element.touchSingleTap === true) {
+      this.lastTouchSlot.delete(player.id);
+      return true;
+    }
+    if (this.lastTouchSlot.get(player.id) === logicalSlot) {
+      return true;
+    }
+    this.lastTouchSlot.set(player.id, logicalSlot);
+    return false;
+  }
+
+  public clearTouchSelection(playerId?: string): void {
+    if (playerId === undefined) {
+      this.lastTouchSlot.clear();
+      return;
+    }
+    this.lastTouchSlot.delete(playerId);
+  }
+
+  private clearTouchSelectionForSlot(slot: number): void {
+    for (const [playerId, selectedSlot] of this.lastTouchSlot.entries()) {
+      if (selectedSlot === slot) {
+        this.lastTouchSlot.delete(playerId);
+      }
+    }
+  }
+
   public clearElement(slot: number): this {
     if (slot < 0 || slot >= this.size) {
       return this;
@@ -716,6 +772,7 @@ export class JucfContainer {
     const physicalSlot = this.logicalToPhysical.get(slot);
     this.elements.delete(slot);
     this.logicalToPhysical.delete(slot);
+    this.clearTouchSelectionForSlot(slot);
     if (physicalSlot !== undefined) {
       this.physicalToLogical.delete(physicalSlot);
       this.container.setItem(physicalSlot, undefined);
@@ -737,6 +794,7 @@ export class JucfContainer {
     const prevItemId = this.elements.get(slot)?.itemId ?? "minecraft:paper";
     this.elements.delete(slot);
     this.logicalToPhysical.delete(slot);
+    this.clearTouchSelectionForSlot(slot);
     if (physicalSlot !== undefined) {
       this.physicalToLogical.delete(physicalSlot);
       this.writeHiddenMarker(physicalSlot, prevItemId);

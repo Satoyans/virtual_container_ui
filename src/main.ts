@@ -593,6 +593,7 @@ function openJucf2Demo(player: Player): void {
       height: 20,
       hideFrame: false,
       hideHover: true,
+      touchSingleTap: true,
       labelText: `§aアクション (${actionCount})`,
       onClick: ({ player: p, ui: target }) => {
         actionCount += 1;
@@ -622,6 +623,7 @@ function openJucf2Demo(player: Player): void {
       height: 20,
       hideFrame: false,
       hideHover: true,
+      touchSingleTap: true,
       labelText: "§c画面を閉じる",
       onClick: ({ player: p, ui: target }) => {
         target.close(p);
@@ -672,6 +674,7 @@ function openJucf2Demo(player: Player): void {
     width: 16,
     height: 16,
     hideFrame: false,
+    touchSingleTap: true,
     labelText: "§c×",
     hoverText: "§c閉じる",
     lore: ["§7ui.close(player) で終了"],
@@ -687,6 +690,7 @@ function openJucf2Demo(player: Player): void {
     height: 20,
     hideFrame: false,
     hideHover: true,
+    touchSingleTap: true,
     labelText: `§e枠テーマ: ${themes[0].label}`,
     onClick: ({ player: p, ui: target }) => {
       themeIndex = (themeIndex + 1) % themes.length;
@@ -724,6 +728,7 @@ function openJucf2Demo(player: Player): void {
     height: 20,
     hideFrame: false,
     hideHover: true,
+    touchSingleTap: true,
     labelText: "§bサイドパネル: ON",
     onClick: ({ player: p, ui: target }) => {
       sideVisible = !sideVisible;

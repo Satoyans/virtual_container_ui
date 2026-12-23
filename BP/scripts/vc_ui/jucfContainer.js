@@ -1,4 +1,4 @@
-import { ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
+import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
 import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
 export const JUCF_CANVAS_SLOTS = 51;
 export const JUCF_HUD_SLOT_START = 51;
@@ -77,6 +77,14 @@ function buildItemStack(slot, element) {
 function isManagedJucfItemName(nameTag) {
     return nameTag === JUCF_HIDDEN_MARKER || hasJucfHeader(nameTag);
 }
+function isTouchInput(player) {
+    try {
+        return player.inputInfo.lastInputModeUsed === InputMode.Touch;
+    }
+    catch {
+        return false;
+    }
+}
 function purgeJucfItemsFromPlayer(player) {
     if (!player.isValid) {
         return;
@@ -154,7 +162,10 @@ export function registerJucfContainerEvents() {
                 purgeJucfItemsFromPlayer(event.player);
             }, 2);
         }
-        if (!element.disableClick && element.onClick && event.player.isValid) {
+        if (!element.disableClick &&
+            element.onClick &&
+            event.player.isValid &&
+            ui.shouldInvokeClick(event.player, logicalSlot, element)) {
             element.onClick({
                 player: event.player,
                 slot: logicalSlot,
@@ -168,6 +179,7 @@ export function registerJucfContainerEvents() {
         if (!ui) {
             return;
         }
+        ui.clearTouchSelection(event.player.id);
         if (event.player.isValid) {
             purgeJucfItemsFromPlayer(event.player);
         }
@@ -185,6 +197,7 @@ export class JucfContainer {
     logicalToPhysical = new Map();
     physicalToLogical = new Map();
     relocateCursor;
+    lastTouchSlot = new Map();
     zoomConfig;
     zoomIndex = 0;
     constructor(options) {
@@ -339,6 +352,7 @@ export class JucfContainer {
             height: 14,
             frameStyle: atMin ? "dark_dim" : "default",
             hideHover: false,
+            touchSingleTap: true,
             name: atMin ? "§8-" : "§f-",
             lore: [atMin ? "§7最小倍率です" : "§7クリックで縮小"],
             onClick: () => {
@@ -353,6 +367,7 @@ export class JucfContainer {
             height: 14,
             frameStyle: "default",
             hideHover: false,
+            touchSingleTap: true,
             name: `§f${this.formatZoomLabel(scale)}`,
             lore: ["§7クリックでリセット"],
             onClick: () => {
@@ -367,6 +382,7 @@ export class JucfContainer {
             height: 14,
             frameStyle: atMax ? "dark_dim" : "default",
             hideHover: false,
+            touchSingleTap: true,
             name: atMax ? "§8+" : "§f+",
             lore: [atMax ? "§7最大倍率です" : "§7クリックで拡大"],
             onClick: () => {
@@ -540,6 +556,34 @@ export class JucfContainer {
         }
         return this;
     }
+    shouldInvokeClick(player, logicalSlot, element) {
+        if (!isTouchInput(player)) {
+            return true;
+        }
+        if (element.touchSingleTap === true) {
+            this.lastTouchSlot.delete(player.id);
+            return true;
+        }
+        if (this.lastTouchSlot.get(player.id) === logicalSlot) {
+            return true;
+        }
+        this.lastTouchSlot.set(player.id, logicalSlot);
+        return false;
+    }
+    clearTouchSelection(playerId) {
+        if (playerId === undefined) {
+            this.lastTouchSlot.clear();
+            return;
+        }
+        this.lastTouchSlot.delete(playerId);
+    }
+    clearTouchSelectionForSlot(slot) {
+        for (const [playerId, selectedSlot] of this.lastTouchSlot.entries()) {
+            if (selectedSlot === slot) {
+                this.lastTouchSlot.delete(playerId);
+            }
+        }
+    }
     clearElement(slot) {
         if (slot < 0 || slot >= this.size) {
             return this;
@@ -547,6 +591,7 @@ export class JucfContainer {
         const physicalSlot = this.logicalToPhysical.get(slot);
         this.elements.delete(slot);
         this.logicalToPhysical.delete(slot);
+        this.clearTouchSelectionForSlot(slot);
         if (physicalSlot !== undefined) {
             this.physicalToLogical.delete(physicalSlot);
             this.container.setItem(physicalSlot, undefined);
@@ -568,6 +613,7 @@ export class JucfContainer {
         const prevItemId = this.elements.get(slot)?.itemId ?? "minecraft:paper";
         this.elements.delete(slot);
         this.logicalToPhysical.delete(slot);
+        this.clearTouchSelectionForSlot(slot);
         if (physicalSlot !== undefined) {
             this.physicalToLogical.delete(physicalSlot);
             this.writeHiddenMarker(physicalSlot, prevItemId);

@@ -346,6 +346,7 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             height: 14,
             frameStyle: atMinZoom ? "dark_dim" : "default",
             hideHover: false,
+            touchSingleTap: true,
             name: atMinZoom ? "§8-" : "§f-",
             lore: [atMinZoom ? "§7最小倍率です" : "§7クリックで縮小"],
             onClick: () => {
@@ -362,6 +363,7 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             height: 14,
             frameStyle: "default",
             hideHover: false,
+            touchSingleTap: true,
             name: `§f${step.label}`,
             lore: ["§7クリックで 1.0x にリセット"],
             onClick: () => {
@@ -378,6 +380,7 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
             height: 14,
             frameStyle: atMaxZoom ? "dark_dim" : "default",
             hideHover: false,
+            touchSingleTap: true,
             name: atMaxZoom ? "§8+" : "§f+",
             lore: [atMaxZoom ? "§7最大倍率です" : "§7クリックで拡大"],
             onClick: () => {
