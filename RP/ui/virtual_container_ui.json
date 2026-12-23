@@ -127,7 +127,6 @@
     "layer": 1,
     "$jucf_collection_name|default": "virtual_container_items",
     "$container_size|default": 54,
-    "$button_ref": "vc_ui.jucf_slot_button",
     "controls": [
       {
         "jucf_root_stack": {
@@ -143,6 +142,7 @@
                 "type": "panel",
                 "size": [320, 180],
                 "layer": 2,
+                "$button_ref": "vc_ui.jucf_slot_button",
                 "controls": [
                   {
                     "canvas_bg": {
