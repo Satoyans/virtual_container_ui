@@ -3,6 +3,7 @@ import {
   ItemStack,
   Player,
   VirtualContainer,
+  VirtualContainerItemChangeAfterEvent,
   VirtualContainerOpenError,
   system,
   world,
@@ -16,6 +17,7 @@ import {
   JUCF_PRESET_INV_PREFIX,
   JUCF_PRESET_JUCF2_PREFIX,
   JUCF_PRESET_MAP_PREFIX,
+  JUCF_PRESET_GEM_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
   JUCF_PRESET_SKILL_PREFIX,
@@ -30,7 +32,7 @@ import {
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
-export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map";
+export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map" | "gem";
 
 export interface JucfClickContext {
   player: Player;
@@ -64,6 +66,7 @@ interface ResolvedZoomConfig {
 
 export interface JucfElementOptions {
   itemId?: string;
+  itemStack?: ItemStack;
   x: number;
   y: number;
   width?: number;
@@ -94,6 +97,8 @@ export interface JucfContainerOptions {
   preset?: JucfPreset;
   panOrigin?: JucfPanOrigin;
   zoom?: boolean | JucfZoomOptions;
+  onRawSlotChange?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
+  onClose?: (player: Player, ui: JucfContainer) => void;
 }
 
 function resolveZoomConfig(
@@ -125,7 +130,7 @@ function resolveZoomConfig(
   }
 
   const defaultCenter =
-    preset === "jucf2" || preset === "map"
+    preset === "jucf2" || preset === "map" || preset === "gem"
       ? {
           x: Math.round(JUCF2_CANVAS_WIDTH / 2),
           y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
@@ -139,7 +144,7 @@ function resolveZoomConfig(
     steps,
     defaultIndex,
     center: opts.center ?? defaultCenter,
-    showHeaderControls: opts.showHeaderControls ?? (preset !== "jucf2" && preset !== "map"),
+    showHeaderControls: opts.showHeaderControls ?? (preset !== "jucf2" && preset !== "map" && preset !== "gem"),
   };
 }
 
@@ -147,7 +152,12 @@ const activeContainers = new Map<VirtualContainer, JucfContainer>();
 let eventsRegistered = false;
 
 function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
-  const item = new ItemStack(element.itemId ?? "minecraft:paper", element.amount ?? 1);
+  const item = element.itemStack
+    ? element.itemStack.clone()
+    : new ItemStack(element.itemId ?? "minecraft:paper", element.amount ?? 1);
+  if (element.itemStack && element.amount !== undefined) {
+    item.amount = element.amount;
+  }
   const frameStyle =
     element.frameStyle ??
     (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
@@ -222,7 +232,7 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   }
 }
 
-function returnItemToPlayer(player: Player, item: ItemStack): void {
+export function returnItemToPlayer(player: Player, item: ItemStack): void {
   if (!player.isValid) {
     return;
   }
@@ -247,6 +257,7 @@ export function registerJucfContainerEvents(): void {
 
     const logicalSlot = ui.getLogicalSlot(event.slot);
     if (logicalSlot === undefined) {
+      ui.handleRawSlotChange(event);
       return;
     }
 
@@ -300,6 +311,7 @@ export function registerJucfContainerEvents(): void {
     }
 
     ui.clearTouchSelection(event.player.id);
+    ui.handleClose(event.player);
 
     if (event.player.isValid) {
       purgeJucfItemsFromPlayer(event.player);
@@ -323,18 +335,22 @@ export class JucfContainer {
   private readonly lastTouchSlot = new Map<string, number>();
   private readonly zoomConfig?: ResolvedZoomConfig;
   private zoomIndex = 0;
+  private rawSlotChangeHandler?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
+  private closeHandler?: (player: Player, ui: JucfContainer) => void;
 
   constructor(options: JucfContainerOptions) {
     const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
     this.preset = preset;
     this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
+    this.rawSlotChangeHandler = options.onRawSlotChange;
+    this.closeHandler = options.onClose;
 
     const requestedSize =
       options.size ??
       (this.zoomConfig?.showHeaderControls
         ? 54
-        : preset === "jucf2" || preset === "map"
+        : preset === "jucf2" || preset === "map" || preset === "gem"
           ? 54
           : 27);
     const effectiveSize = this.zoomConfig?.showHeaderControls
@@ -343,27 +359,31 @@ export class JucfContainer {
     this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
 
     this.canvasSlotLimit =
-      preset === "jucf2" || preset === "map"
-        ? this.size
-        : preset === "skill"
-          ? Math.min(this.size, 24)
-          : (preset === "default" || preset === "inv") && this.size >= 54
-            ? JUCF_CANVAS_SLOTS
-            : this.size;
+      preset === "gem"
+        ? Math.min(this.size, 50)
+        : preset === "jucf2" || preset === "map"
+          ? this.size
+          : preset === "skill"
+            ? Math.min(this.size, 24)
+            : (preset === "default" || preset === "inv") && this.size >= 54
+              ? JUCF_CANVAS_SLOTS
+              : this.size;
     this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
 
     const prefix =
-      preset === "map"
-        ? JUCF_PRESET_MAP_PREFIX
-        : preset === "jucf2"
-          ? JUCF_PRESET_JUCF2_PREFIX
-          : preset === "skill"
-            ? JUCF_PRESET_SKILL_PREFIX
-            : preset === "pan"
-              ? JUCF_PRESET_PAN_PREFIX
-              : preset === "inv"
-                ? JUCF_PRESET_INV_PREFIX
-                : JUCF_PRESET_PREFIX;
+      preset === "gem"
+        ? JUCF_PRESET_GEM_PREFIX
+        : preset === "map"
+          ? JUCF_PRESET_MAP_PREFIX
+          : preset === "jucf2"
+            ? JUCF_PRESET_JUCF2_PREFIX
+            : preset === "skill"
+              ? JUCF_PRESET_SKILL_PREFIX
+              : preset === "pan"
+                ? JUCF_PRESET_PAN_PREFIX
+                : preset === "inv"
+                  ? JUCF_PRESET_INV_PREFIX
+                  : JUCF_PRESET_PREFIX;
     const title =
       preset === "skill"
         ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
@@ -832,6 +852,26 @@ export class JucfContainer {
         player.sendMessage(`§c[vc_ui] コンテナを開けませんでした: ${reason}`);
       }
     }
+  }
+
+  public setRawSlotChangeHandler(
+    handler?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void
+  ): this {
+    this.rawSlotChangeHandler = handler;
+    return this;
+  }
+
+  public setCloseHandler(handler?: (player: Player, ui: JucfContainer) => void): this {
+    this.closeHandler = handler;
+    return this;
+  }
+
+  public handleRawSlotChange(event: VirtualContainerItemChangeAfterEvent): void {
+    this.rawSlotChangeHandler?.(event, this);
+  }
+
+  public handleClose(player: Player): void {
+    this.closeHandler?.(player, this);
   }
 
   public close(player?: Player): number {

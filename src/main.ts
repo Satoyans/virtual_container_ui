@@ -11,6 +11,7 @@ import {
 import { JucfContainer, JucfPanOrigin, registerJucfContainerEvents } from "./vc_ui/jucfContainer";
 import { openSkillTreeDemo } from "./vc_ui/skillTreeDemo";
 import { openMapDemo } from "./vc_ui/mapDemo";
+import { openGemDemo } from "./vc_ui/gemDemo";
 
 const VC_TITLE_PREFIX = "vc_ui:";
 const DEFAULT_CONTAINER_SIZE = 27;
@@ -1278,6 +1279,35 @@ system.beforeEvents.startup.subscribe((event) => {
       return {
         status: CustomCommandStatus.Success,
         message: "vc_ui:jucf2:map 画面を開きます。",
+      };
+    }
+  );
+
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:gem",
+      description: "装備への宝石埋め込みUI（vc_ui:jucf2:gem）を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return {
+          status: CustomCommandStatus.Failure,
+          message: "このコマンドはプレイヤーのみ実行できます。",
+        };
+      }
+
+      system.run(() => {
+        if (entity.isValid) {
+          openGemDemo(entity);
+        }
+      });
+
+      return {
+        status: CustomCommandStatus.Success,
+        message: "vc_ui:jucf2:gem 画面を開きます。",
       };
     }
   );
