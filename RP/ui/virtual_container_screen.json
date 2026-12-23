@@ -17,37 +17,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
-        "target_property_name": "#ep"
+        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "target_property_name": "#ec"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
-        "target_property_name": "#es"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(('%.12s' * #ts) = ';vc_ui:jucf2')",
-        "target_property_name": "#ej2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#ep or #es)",
-        "target_property_name": "#eps"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#eps or #ej2)",
-        "target_property_name": "#any"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(not #any)",
+        "source_property_name": "(not #ec)",
         "target_property_name": "#visible"
       }
     ],
@@ -90,37 +66,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
-        "target_property_name": "#ep"
+        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "target_property_name": "#ec"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
-        "target_property_name": "#es"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(('%.12s' * #ts) = ';vc_ui:jucf2')",
-        "target_property_name": "#ej2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#ep or #es)",
-        "target_property_name": "#eps"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#eps or #ej2)",
-        "target_property_name": "#any"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(not #any)",
+        "source_property_name": "(not #ec)",
         "target_property_name": "#na"
       },
       {
@@ -149,37 +101,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
-        "target_property_name": "#ep"
+        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "target_property_name": "#ec"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
-        "target_property_name": "#es"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(('%.12s' * #ts) = ';vc_ui:jucf2')",
-        "target_property_name": "#ej2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#ep or #es)",
-        "target_property_name": "#eps"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#eps or #ej2)",
-        "target_property_name": "#any"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(not #any)",
+        "source_property_name": "(not #ec)",
         "target_property_name": "#visible"
       }
     ],
@@ -198,10 +126,10 @@
         "operation": "insert_front",
         "value": [
           { "vc_ui_overlay@vc_ui.debug_banner_bound": { "ignored": true } },
-          { "vc_ui_jucf_root@vc_ui.jucf_vc_root": { "ignored": true } },
-          { "vc_ui_jucf_pan_root@vc_ui.jucf_pan_vc_root": {} },
-          { "vc_ui_jucf_skill_root@vc_ui.jucf_skill_vc_root": {} },
-          { "vc_ui_jucf2_root@vc_ui.jucf2_vc_root": {} }
+          { "vc_ui_legacy_root@vc_ui.legacy_vc_root": { "ignored": true } },
+          { "vc_ui_custom_pan_root@vc_ui.custom_pan_vc_root": {} },
+          { "vc_ui_custom_skill_root@vc_ui.custom_skill_vc_root": {} },
+          { "vc_ui_custom_root@vc_ui.custom_vc_root": {} }
         ]
       },
       {

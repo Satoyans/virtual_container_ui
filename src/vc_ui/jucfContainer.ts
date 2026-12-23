@@ -9,7 +9,7 @@
  * ```ts
  * import { JucfContainer } from "./vc_ui/index";
  *
- * const ui = new JucfContainer({ preset: "jucf2" });
+ * const ui = new JucfContainer({ preset: "custom" });
  * ui.setBackground(0, { x: 16, y: 24, width: 200, height: 120, texturePath: "textures/ui/dialog_background_opaque" })
  *   .setLabel(1, { x: 24, y: 32, width: 184, height: 14, labelText: "§eカスタムメニュー" })
  *   .setButton(2, {
@@ -35,16 +35,16 @@ import {
   world,
 } from "@minecraft/server";
 import {
+  CUSTOM_CANVAS_HEIGHT,
+  CUSTOM_CANVAS_WIDTH,
   DEFAULT_SLOT_HEIGHT,
   DEFAULT_SLOT_WIDTH,
-  JUCF2_CANVAS_HEIGHT,
-  JUCF2_CANVAS_WIDTH,
   JUCF_HIDDEN_MARKER,
+  JUCF_PRESET_CUSTOM_INV_PREFIX,
+  JUCF_PRESET_CUSTOM_PREFIX,
   JUCF_PRESET_GACHA_PREFIX,
   JUCF_PRESET_GEM_PREFIX,
   JUCF_PRESET_INV_PREFIX,
-  JUCF_PRESET_JUCF2_INV_PREFIX,
-  JUCF_PRESET_JUCF2_PREFIX,
   JUCF_PRESET_MAP_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
@@ -63,13 +63,21 @@ export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
 
 /**
  * 利用する JSON UI プリセット種別。
- * - `"jucf2"`: 推奨。`465×262` の透明キャンバス（`showInventory: true` で下部インベントリも表示可能）
+ * - `"custom"`: 推奨（既定）。`465×262` の透明キャンバス（`showInventory: true` で下部インベントリも表示可能）
  * - `"pan"`: 2D ドラッグ移動対応の `640×360` キャンバス
  * - `"skill"`: 2D ドラッグ移動＋ヘッダズーム枠対応のスキルツリー用キャンバス
- * - `"map"` / `"gem"` / `"gacha"`: `jucf2` 互換のサンプルプリセット用識別子
+ * - `"map"` / `"gem"` / `"gacha"`: `custom` 互換のサンプルプリセット用識別子
  * - `"default"` / `"inv"`: 旧プリセット（JSON UI 側で `ignored: true`）
  */
-export type JucfPreset = "default" | "inv" | "pan" | "skill" | "jucf2" | "map" | "gem" | "gacha";
+export type JucfPreset =
+  | "custom"
+  | "default"
+  | "inv"
+  | "pan"
+  | "skill"
+  | "map"
+  | "gem"
+  | "gacha";
 
 /** クリックコールバックへ渡されるコンテキスト。 */
 export interface JucfClickContext {
@@ -201,16 +209,16 @@ export interface JucfBackgroundOptions
 
 /** `JucfContainer` の生成オプション。 */
 export interface JucfContainerOptions {
-  /** 内部コンテナのスロット数（`1..54`）。`jucf2` 系は既定 `54`。 */
+  /** 内部コンテナのスロット数（`1..54`）。`custom` 系は既定 `54`。 */
   size?: number;
   /** タイトル末尾へ付与する任意の識別子。 */
   titleSuffix?: string;
   /**
    * `true` でプレイヤーインベントリを同時表示する。
-   * `preset: "jucf2"` 指定時は `vc_ui:jucf2:inv` タイトルが自動で選ばれる。
+   * `preset: "custom"`（または省略時）は `vc_ui:custom:inv` タイトルが自動で選ばれる。
    */
   showInventory?: boolean;
-  /** 使用する JSON UI プリセット。省略時は `"default"`（`showInventory` 指定時は `"inv"`）。 */
+  /** 使用する JSON UI プリセット。省略時は `"custom"`。 */
   preset?: JucfPreset;
   /** `pan` / `skill` プリセットの初期カメラ位置。 */
   panOrigin?: JucfPanOrigin;
@@ -222,9 +230,9 @@ export interface JucfContainerOptions {
   onClose?: (player: Player, ui: JucfContainer) => void;
 }
 
-function isJucf2Family(preset: JucfPreset): boolean {
+function isCustomCanvasPreset(preset: JucfPreset): boolean {
   return (
-    preset === "jucf2" ||
+    preset === "custom" ||
     preset === "map" ||
     preset === "gem" ||
     preset === "gacha"
@@ -259,10 +267,10 @@ function resolveZoomConfig(
     }
   }
 
-  const defaultCenter = isJucf2Family(preset)
+  const defaultCenter = isCustomCanvasPreset(preset)
     ? {
-        x: Math.round(JUCF2_CANVAS_WIDTH / 2),
-        y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
+        x: Math.round(CUSTOM_CANVAS_WIDTH / 2),
+        y: Math.round(CUSTOM_CANVAS_HEIGHT / 2),
       }
     : {
         x: Math.round(JUCF_DEFAULT_VIEWPORT_WIDTH / 2),
@@ -273,7 +281,7 @@ function resolveZoomConfig(
     steps,
     defaultIndex,
     center: opts.center ?? defaultCenter,
-    showHeaderControls: opts.showHeaderControls ?? !isJucf2Family(preset),
+    showHeaderControls: opts.showHeaderControls ?? !isCustomCanvasPreset(preset),
   };
 }
 
@@ -484,7 +492,7 @@ export class JucfContainer {
    * 新しいカスタム UI コンテナを生成する。
    */
   constructor(options: JucfContainerOptions = {}) {
-    const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
+    const preset: JucfPreset = options.preset ?? "custom";
     this.preset = preset;
     this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
@@ -495,7 +503,7 @@ export class JucfContainer {
       options.size ??
       (this.zoomConfig?.showHeaderControls
         ? 54
-        : isJucf2Family(preset)
+        : isCustomCanvasPreset(preset)
           ? 54
           : 27);
     const effectiveSize = this.zoomConfig?.showHeaderControls
@@ -506,7 +514,7 @@ export class JucfContainer {
     this.canvasSlotLimit =
       preset === "gem"
         ? Math.min(this.size, 50)
-        : isJucf2Family(preset)
+        : isCustomCanvasPreset(preset)
           ? this.size
           : preset === "skill"
             ? Math.min(this.size, 24)
@@ -522,10 +530,10 @@ export class JucfContainer {
           ? JUCF_PRESET_GEM_PREFIX
           : preset === "map"
             ? JUCF_PRESET_MAP_PREFIX
-            : preset === "jucf2"
+            : preset === "custom"
               ? options.showInventory
-                ? JUCF_PRESET_JUCF2_INV_PREFIX
-                : JUCF_PRESET_JUCF2_PREFIX
+                ? JUCF_PRESET_CUSTOM_INV_PREFIX
+                : JUCF_PRESET_CUSTOM_PREFIX
               : preset === "skill"
                 ? JUCF_PRESET_SKILL_PREFIX
                 : preset === "pan"

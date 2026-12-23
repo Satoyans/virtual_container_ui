@@ -2,12 +2,12 @@
  * @file main.ts
  * @description
  * サンプルアドオンのエントリポイント。
- * カスタムコマンド（`/vc:open`, `/vc:jucf`, `/vc:pan`, `/vc:skill`, `/vc:jucf2`, `/vc:map`, `/vc:gem`, `/vc:gacha`）
+ * カスタムコマンド（`/vc:open`, `/vc:jucf`, `/vc:pan`, `/vc:skill`, `/vc:custom`, `/vc:map`, `/vc:gem`, `/vc:gacha`）
  * およびテスト用イベント（コンパス使用・`vc_ui:test` ログ出力）を登録する。
  */
-import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system, world, } from "@minecraft/server";
+import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system, world } from "@minecraft/server";
 import { registerJucfContainerEvents } from "./vc_ui/index";
-import { DEFAULT_CONTAINER_SIZE, VC_TITLE_PREFIX, clampContainerSize, openJucf2Demo, openJucfDemo, openJucfPanDemo, openSampleVirtualContainer, } from "./demos/basicDemos";
+import { DEFAULT_CONTAINER_SIZE, VC_TITLE_PREFIX, clampContainerSize, openCustomDemo, openJucfDemo, openJucfPanDemo, openSampleVirtualContainer } from "./demos/basicDemos";
 import { openSkillTreeDemo } from "./demos/skillTreeDemo";
 import { openMapDemo } from "./demos/mapDemo";
 import { openGemDemo } from "./demos/gemDemo";
@@ -46,7 +46,7 @@ system.beforeEvents.startup.subscribe((event) => {
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:jucf",
-        description: "アイテム名座標指定（旧 vc_ui:jucf）のデモ画面を開きます",
+        description: "アイテム名座標指定（旧 vc_ui:legacy）のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
         optionalParameters: [
@@ -71,12 +71,12 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: `vc_ui:jucf${showInventory ? ":inv" : ""} デモ画面を開きます。`,
+            message: `vc_ui:legacy${showInventory ? ":inv" : ""} デモ画面を開きます。`,
         };
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:pan",
-        description: "2D パン移動（vc_ui:jucf:pan）のデモ画面を開きます",
+        description: "2D パン移動（vc_ui:custom:pan）のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
         optionalParameters: [
@@ -98,9 +98,7 @@ system.beforeEvents.startup.subscribe((event) => {
             };
         }
         const hasCoords = typeof rawX === "number" || typeof rawY === "number";
-        const panOrigin = hasCoords
-            ? { x: rawX ?? 0, y: rawY ?? 0 }
-            : "center";
+        const panOrigin = hasCoords ? { x: rawX ?? 0, y: rawY ?? 0 } : "center";
         const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
         system.run(() => {
             if (entity.isValid) {
@@ -109,12 +107,12 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: `vc_ui:jucf:pan デモ画面を開きます（開始位置: ${label}）。`,
+            message: `vc_ui:custom:pan デモ画面を開きます（開始位置: ${label}）。`,
         };
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:skill",
-        description: "スキルツリー風プリセット（vc_ui:jucf:skill）を開きます",
+        description: "スキルツリー風プリセット（vc_ui:custom:skill）を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
         optionalParameters: [
@@ -136,9 +134,7 @@ system.beforeEvents.startup.subscribe((event) => {
             };
         }
         const hasCoords = typeof rawX === "number" || typeof rawY === "number";
-        const panOrigin = hasCoords
-            ? { x: rawX ?? 0, y: rawY ?? 0 }
-            : "center";
+        const panOrigin = hasCoords ? { x: rawX ?? 0, y: rawY ?? 0 } : "center";
         const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
         system.run(() => {
             if (entity.isValid) {
@@ -147,12 +143,12 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: `vc_ui:jucf:skill 画面を開きます（開始位置: ${label}）。`,
+            message: `vc_ui:custom:skill 画面を開きます（開始位置: ${label}）。`,
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:jucf2",
-        description: "自前描画の透明キャンバス UI（vc_ui:jucf2 / 465x262）を開きます",
+        name: "vc:custom",
+        description: "自前描画の透明キャンバス UI（vc_ui:custom / 465x262）を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
     }, (origin) => {
@@ -165,17 +161,17 @@ system.beforeEvents.startup.subscribe((event) => {
         }
         system.run(() => {
             if (entity.isValid) {
-                openJucf2Demo(entity);
+                openCustomDemo(entity);
             }
         });
         return {
             status: CustomCommandStatus.Success,
-            message: "vc_ui:jucf2 画面を開きます。",
+            message: "vc_ui:custom 画面を開きます。",
         };
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:map",
-        description: "マッププリセット（vc_ui:jucf2:map）を開きます",
+        description: "マッププリセット（vc_ui:custom:map）を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
     }, (origin) => {
@@ -193,12 +189,12 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: "vc_ui:jucf2:map 画面を開きます。",
+            message: "vc_ui:custom:map 画面を開きます。",
         };
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:gem",
-        description: "装備への宝石埋め込み UI（vc_ui:jucf2:gem）を開きます",
+        description: "装備への宝石埋め込み UI（vc_ui:custom:gem）を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
     }, (origin) => {
@@ -216,12 +212,12 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: "vc_ui:jucf2:gem 画面を開きます。",
+            message: "vc_ui:custom:gem 画面を開きます。",
         };
     });
     event.customCommandRegistry.registerCommand({
         name: "vc:gacha",
-        description: "色付きシュルカー演出付きガチャ UI（vc_ui:jucf2:gacha）を開きます",
+        description: "色付きシュルカー演出付きガチャ UI（vc_ui:custom:gacha）を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
     }, (origin) => {
@@ -239,7 +235,7 @@ system.beforeEvents.startup.subscribe((event) => {
         });
         return {
             status: CustomCommandStatus.Success,
-            message: "vc_ui:jucf2:gacha 画面を開きます。",
+            message: "vc_ui:custom:gacha 画面を開きます。",
         };
     });
 });
@@ -250,10 +246,7 @@ world.afterEvents.itemUse.subscribe((event) => {
     openSampleVirtualContainer(event.source, DEFAULT_CONTAINER_SIZE);
 });
 world.afterEvents.virtualContainerItemChange.subscribe((event) => {
-    if (!event.container.title.startsWith(VC_TITLE_PREFIX)) {
-        return;
-    }
-    if (event.container.title.startsWith("vc_ui:jucf")) {
+    if (event.container.title !== `${VC_TITLE_PREFIX}test`) {
         return;
     }
     const beforeId = event.beforeItemStack?.typeId ?? "empty";
@@ -265,10 +258,7 @@ world.afterEvents.virtualContainerItemChange.subscribe((event) => {
     }
 });
 world.afterEvents.virtualContainerClose.subscribe((event) => {
-    if (!event.container.title.startsWith(VC_TITLE_PREFIX)) {
-        return;
-    }
-    if (event.container.title.startsWith("vc_ui:jucf")) {
+    if (event.container.title !== `${VC_TITLE_PREFIX}test`) {
         return;
     }
     const filledCount = event.items.filter((item) => item !== undefined).length;

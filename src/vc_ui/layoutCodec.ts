@@ -14,31 +14,31 @@ export const JUCF_HEADER_MARKER = "vc";
 export const JUCF_HEADER_BYTES = 63;
 
 /** 旧標準プリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
-export const JUCF_PRESET_PREFIX = "vc_ui:jucf";
+export const JUCF_PRESET_PREFIX = "vc_ui:legacy";
 /** 旧インベントリ付きプリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
-export const JUCF_PRESET_INV_PREFIX = "vc_ui:jucf:inv";
+export const JUCF_PRESET_INV_PREFIX = "vc_ui:legacy:inv";
 /** 2D パン移動デモ用タイトル接頭辞。 */
-export const JUCF_PRESET_PAN_PREFIX = "vc_ui:jucf:pan";
+export const JUCF_PRESET_PAN_PREFIX = "vc_ui:custom:pan";
 /** スキルツリー用タイトル接頭辞。 */
-export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:jucf:skill";
+export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:custom:skill";
 /** 自前描画透明キャンバス（`465×262`）の標準プリセット用タイトル接頭辞。 */
-export const JUCF_PRESET_JUCF2_PREFIX = "vc_ui:jucf2";
-/** `jucf2` 透明キャンバス + プレイヤーインベントリ表示用タイトル接頭辞。 */
-export const JUCF_PRESET_JUCF2_INV_PREFIX = "vc_ui:jucf2:inv";
-/** マッププリセット用タイトル接頭辞（`jucf2` 互換）。 */
-export const JUCF_PRESET_MAP_PREFIX = "vc_ui:jucf2:map";
-/** 宝石ソケットプリセット用タイトル接頭辞（`jucf2` 互換・インベントリ＆素スロット 50..53 表示）。 */
-export const JUCF_PRESET_GEM_PREFIX = "vc_ui:jucf2:gem";
-/** ガチャプリセット用タイトル接頭辞（`jucf2` 互換）。 */
-export const JUCF_PRESET_GACHA_PREFIX = "vc_ui:jucf2:gacha";
+export const JUCF_PRESET_CUSTOM_PREFIX = "vc_ui:custom";
+/** `custom` 透明キャンバス + プレイヤーインベントリ表示用タイトル接頭辞。 */
+export const JUCF_PRESET_CUSTOM_INV_PREFIX = "vc_ui:custom:inv";
+/** マッププリセット用タイトル接頭辞（`custom` 互換）。 */
+export const JUCF_PRESET_MAP_PREFIX = "vc_ui:custom:map";
+/** 宝石ソケットプリセット用タイトル接頭辞（`custom` 互換・インベントリ＆素スロット 50..53 表示）。 */
+export const JUCF_PRESET_GEM_PREFIX = "vc_ui:custom:gem";
+/** ガチャプリセット用タイトル接頭辞（`custom` 互換）。 */
+export const JUCF_PRESET_GACHA_PREFIX = "vc_ui:custom:gacha";
 
 /** 非表示スロットを示すマーカー文字列（JSON UI の空文字保持対策として非空値を使う）。 */
 export const JUCF_HIDDEN_MARKER = "vh";
 
-/** `jucf2` 透明キャンバスの基準幅（px）。 */
-export const JUCF2_CANVAS_WIDTH = 465;
-/** `jucf2` 透明キャンバスの基準高さ（px）。 */
-export const JUCF2_CANVAS_HEIGHT = 262;
+/** `custom` 透明キャンバスの基準幅（px）。 */
+export const CUSTOM_CANVAS_WIDTH = 465;
+/** `custom` 透明キャンバスの基準高さ（px）。 */
+export const CUSTOM_CANVAS_HEIGHT = 262;
 
 /** パン画面ビューポートの幅（px）。 */
 export const PAN_VIEWPORT_WIDTH = 318;
@@ -66,7 +66,7 @@ export type JucfFrameStyle = "default" | "none" | "gold" | "green" | "dark_dim";
 export type JucfPanOrigin = "top_left" | "center" | "bottom_right" | { x: number; y: number };
 
 /**
- * 付属サブ画像（`jucf_sub_image_1` / `2`）の配置情報。
+ * 付属サブ画像（`custom_sub_image_1` / `2`）の配置情報。
  * 主にスキルツリーの接続線など、単一スロットに重ねる矩形描画へ使用する。
  */
 export interface JucfSubImage {

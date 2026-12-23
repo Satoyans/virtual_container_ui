@@ -61,8 +61,8 @@
       }
     ]
   },
-  "jucf_vc_root@vc_ui.jucf_root": {
-    "$jucf_collection_name": "virtual_container_items",
+  "legacy_vc_root@vc_ui.legacy_root": {
+    "$custom_collection_name": "virtual_container_items",
     "$container_title|default": "<UNDEF>",
     "layer": 20,
     "property_bag": {
@@ -72,13 +72,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ct = 'vc_ui:jucf')",
+        "source_property_name": "(#ct = 'vc_ui:legacy')",
         "target_property_name": "#ej"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+        "source_property_name": "(#ct = 'vc_ui:legacy:inv')",
         "target_property_name": "#ei"
       },
       {
@@ -89,8 +89,8 @@
       }
     ]
   },
-  "jucf_pan_vc_root@vc_ui.jucf_pan_root": {
-    "$jucf_collection_name": "virtual_container_items",
+  "custom_pan_vc_root@vc_ui.custom_pan_root": {
+    "$custom_collection_name": "virtual_container_items",
     "$container_title|default": "<UNDEF>",
     "layer": 20,
     "property_bag": {
@@ -106,13 +106,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.15s' * #ts) = ';vc_ui:jucf:pan')",
+        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:pan')",
         "target_property_name": "#visible"
       }
     ]
   },
-  "jucf_skill_vc_root@vc_ui.jucf_skill_root": {
-    "$jucf_collection_name": "virtual_container_items",
+  "custom_skill_vc_root@vc_ui.custom_skill_root": {
+    "$custom_collection_name": "virtual_container_items",
     "$container_title|default": "<UNDEF>",
     "layer": 20,
     "property_bag": {
@@ -128,13 +128,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:jucf:skill')",
+        "source_property_name": "(('%.19s' * #ts) = ';vc_ui:custom:skill')",
         "target_property_name": "#visible"
       }
     ]
   },
-  "jucf2_vc_root@vc_ui.jucf2_root": {
-    "$jucf_collection_name": "virtual_container_items",
+  "custom_vc_root@vc_ui.custom_root": {
+    "$custom_collection_name": "virtual_container_items",
     "$container_title|default": "<UNDEF>",
     "layer": 20,
     "property_bag": {
@@ -150,23 +150,53 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.12s' * #ts) = ';vc_ui:jucf2')",
+        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "target_property_name": "#ec"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:pan')",
+        "target_property_name": "#ep"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.19s' * #ts) = ';vc_ui:custom:skill')",
+        "target_property_name": "#es"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ep or #es)",
+        "target_property_name": "#eps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #eps)",
+        "target_property_name": "#neps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ec and #neps)",
         "target_property_name": "#visible"
       }
     ]
   },
-  "jucf_root": {
+  "legacy_root": {
     "type": "panel",
     "size": [
       "100%",
       "100%"
     ],
     "layer": 1,
-    "$jucf_collection_name|default": "virtual_container_items",
+    "$custom_collection_name|default": "virtual_container_items",
     "$container_size|default": 54,
     "controls": [
       {
-        "jucf_root_stack": {
+        "legacy_root_stack": {
           "type": "stack_panel",
           "orientation": "vertical",
           "anchor_from": "center",
@@ -178,7 +208,7 @@
           "layer": 5,
           "controls": [
             {
-              "jucf_canvas": {
+              "legacy_canvas": {
                 "type": "panel",
                 "size": [
                   320,
@@ -204,7 +234,7 @@
                     }
                   },
                   {
-                    "jucf_viewport": {
+                    "legacy_viewport": {
                       "type": "panel",
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -220,7 +250,7 @@
                       "layer": 2,
                       "controls": [
                         {
-                          "jucf_slots_panel": {
+                          "legacy_slots_panel": {
                             "type": "collection_panel",
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
@@ -230,10 +260,10 @@
                             ],
                             "clips_children": false,
                             "layer": 5,
-                            "collection_name": "$jucf_collection_name",
+                            "collection_name": "$custom_collection_name",
                             "controls": [
                               {
-                                "s0@vc_ui.jucf_slot_cell_lite": {
+                                "s0@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 0,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -244,7 +274,7 @@
                                 }
                               },
                               {
-                                "s1@vc_ui.jucf_slot_cell_lite": {
+                                "s1@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 1,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -255,7 +285,7 @@
                                 }
                               },
                               {
-                                "s2@vc_ui.jucf_slot_cell_lite": {
+                                "s2@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 2,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -266,7 +296,7 @@
                                 }
                               },
                               {
-                                "s3@vc_ui.jucf_slot_cell_lite": {
+                                "s3@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 3,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -277,7 +307,7 @@
                                 }
                               },
                               {
-                                "s4@vc_ui.jucf_slot_cell_lite": {
+                                "s4@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 4,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -288,7 +318,7 @@
                                 }
                               },
                               {
-                                "s5@vc_ui.jucf_slot_cell_lite": {
+                                "s5@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 5,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -299,7 +329,7 @@
                                 }
                               },
                               {
-                                "s6@vc_ui.jucf_slot_cell_lite": {
+                                "s6@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 6,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -310,7 +340,7 @@
                                 }
                               },
                               {
-                                "s7@vc_ui.jucf_slot_cell_lite": {
+                                "s7@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 7,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -321,7 +351,7 @@
                                 }
                               },
                               {
-                                "s8@vc_ui.jucf_slot_cell_lite": {
+                                "s8@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 8,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -332,7 +362,7 @@
                                 }
                               },
                               {
-                                "s9@vc_ui.jucf_slot_cell_lite": {
+                                "s9@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 9,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -343,7 +373,7 @@
                                 }
                               },
                               {
-                                "s10@vc_ui.jucf_slot_cell_lite": {
+                                "s10@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 10,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -354,7 +384,7 @@
                                 }
                               },
                               {
-                                "s11@vc_ui.jucf_slot_cell_lite": {
+                                "s11@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 11,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -365,7 +395,7 @@
                                 }
                               },
                               {
-                                "s12@vc_ui.jucf_slot_cell_lite": {
+                                "s12@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 12,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -376,7 +406,7 @@
                                 }
                               },
                               {
-                                "s13@vc_ui.jucf_slot_cell_lite": {
+                                "s13@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 13,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -387,7 +417,7 @@
                                 }
                               },
                               {
-                                "s14@vc_ui.jucf_slot_cell_lite": {
+                                "s14@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 14,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -398,7 +428,7 @@
                                 }
                               },
                               {
-                                "s15@vc_ui.jucf_slot_cell_lite": {
+                                "s15@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 15,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -409,7 +439,7 @@
                                 }
                               },
                               {
-                                "s16@vc_ui.jucf_slot_cell_lite": {
+                                "s16@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 16,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -420,7 +450,7 @@
                                 }
                               },
                               {
-                                "s17@vc_ui.jucf_slot_cell_lite": {
+                                "s17@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 17,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -431,7 +461,7 @@
                                 }
                               },
                               {
-                                "s18@vc_ui.jucf_slot_cell_lite": {
+                                "s18@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 18,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -442,7 +472,7 @@
                                 }
                               },
                               {
-                                "s19@vc_ui.jucf_slot_cell_lite": {
+                                "s19@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 19,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -453,7 +483,7 @@
                                 }
                               },
                               {
-                                "s20@vc_ui.jucf_slot_cell_lite": {
+                                "s20@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 20,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -464,7 +494,7 @@
                                 }
                               },
                               {
-                                "s21@vc_ui.jucf_slot_cell_lite": {
+                                "s21@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 21,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -475,7 +505,7 @@
                                 }
                               },
                               {
-                                "s22@vc_ui.jucf_slot_cell_lite": {
+                                "s22@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 22,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -486,7 +516,7 @@
                                 }
                               },
                               {
-                                "s23@vc_ui.jucf_slot_cell_lite": {
+                                "s23@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 23,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -497,7 +527,7 @@
                                 }
                               },
                               {
-                                "s24@vc_ui.jucf_slot_cell_lite": {
+                                "s24@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 24,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -508,7 +538,7 @@
                                 }
                               },
                               {
-                                "s25@vc_ui.jucf_slot_cell_lite": {
+                                "s25@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 25,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -519,7 +549,7 @@
                                 }
                               },
                               {
-                                "s26@vc_ui.jucf_slot_cell_lite": {
+                                "s26@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 26,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -530,7 +560,7 @@
                                 }
                               },
                               {
-                                "s27@vc_ui.jucf_slot_cell_lite": {
+                                "s27@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 27,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -541,7 +571,7 @@
                                 }
                               },
                               {
-                                "s28@vc_ui.jucf_slot_cell_lite": {
+                                "s28@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 28,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -552,7 +582,7 @@
                                 }
                               },
                               {
-                                "s29@vc_ui.jucf_slot_cell_lite": {
+                                "s29@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 29,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -563,7 +593,7 @@
                                 }
                               },
                               {
-                                "s30@vc_ui.jucf_slot_cell_lite": {
+                                "s30@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 30,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -574,7 +604,7 @@
                                 }
                               },
                               {
-                                "s31@vc_ui.jucf_slot_cell_lite": {
+                                "s31@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 31,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -585,7 +615,7 @@
                                 }
                               },
                               {
-                                "s32@vc_ui.jucf_slot_cell_lite": {
+                                "s32@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 32,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -596,7 +626,7 @@
                                 }
                               },
                               {
-                                "s33@vc_ui.jucf_slot_cell_lite": {
+                                "s33@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 33,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -607,7 +637,7 @@
                                 }
                               },
                               {
-                                "s34@vc_ui.jucf_slot_cell_lite": {
+                                "s34@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 34,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -618,7 +648,7 @@
                                 }
                               },
                               {
-                                "s35@vc_ui.jucf_slot_cell_lite": {
+                                "s35@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 35,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -629,7 +659,7 @@
                                 }
                               },
                               {
-                                "s36@vc_ui.jucf_slot_cell_lite": {
+                                "s36@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 36,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -640,7 +670,7 @@
                                 }
                               },
                               {
-                                "s37@vc_ui.jucf_slot_cell_lite": {
+                                "s37@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 37,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -651,7 +681,7 @@
                                 }
                               },
                               {
-                                "s38@vc_ui.jucf_slot_cell_lite": {
+                                "s38@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 38,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -662,7 +692,7 @@
                                 }
                               },
                               {
-                                "s39@vc_ui.jucf_slot_cell_lite": {
+                                "s39@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 39,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -673,7 +703,7 @@
                                 }
                               },
                               {
-                                "s40@vc_ui.jucf_slot_cell_lite": {
+                                "s40@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 40,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -684,7 +714,7 @@
                                 }
                               },
                               {
-                                "s41@vc_ui.jucf_slot_cell_lite": {
+                                "s41@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 41,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -695,7 +725,7 @@
                                 }
                               },
                               {
-                                "s42@vc_ui.jucf_slot_cell_lite": {
+                                "s42@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 42,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -706,7 +736,7 @@
                                 }
                               },
                               {
-                                "s43@vc_ui.jucf_slot_cell_lite": {
+                                "s43@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 43,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -717,7 +747,7 @@
                                 }
                               },
                               {
-                                "s44@vc_ui.jucf_slot_cell_lite": {
+                                "s44@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 44,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -728,7 +758,7 @@
                                 }
                               },
                               {
-                                "s45@vc_ui.jucf_slot_cell_lite": {
+                                "s45@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 45,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -739,7 +769,7 @@
                                 }
                               },
                               {
-                                "s46@vc_ui.jucf_slot_cell_lite": {
+                                "s46@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 46,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -750,7 +780,7 @@
                                 }
                               },
                               {
-                                "s47@vc_ui.jucf_slot_cell_lite": {
+                                "s47@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 47,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -761,7 +791,7 @@
                                 }
                               },
                               {
-                                "s48@vc_ui.jucf_slot_cell_lite": {
+                                "s48@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 48,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -772,7 +802,7 @@
                                 }
                               },
                               {
-                                "s49@vc_ui.jucf_slot_cell_lite": {
+                                "s49@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 49,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -783,7 +813,7 @@
                                 }
                               },
                               {
-                                "s50@vc_ui.jucf_slot_cell_lite": {
+                                "s50@vc_ui.custom_slot_cell_lite": {
                                   "collection_index": 50,
                                   "anchor_from": "top_left",
                                   "anchor_to": "top_left",
@@ -919,7 +949,7 @@
                     }
                   },
                   {
-                    "jucf_hud_slots": {
+                    "legacy_hud_slots": {
                       "type": "collection_panel",
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -929,10 +959,10 @@
                       ],
                       "clips_children": false,
                       "layer": 22,
-                      "collection_name": "$jucf_collection_name",
+                      "collection_name": "$custom_collection_name",
                       "controls": [
                         {
-                          "s51@vc_ui.jucf_slot_cell_lite": {
+                          "s51@vc_ui.custom_slot_cell_lite": {
                             "collection_index": 51,
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
@@ -943,7 +973,7 @@
                           }
                         },
                         {
-                          "s52@vc_ui.jucf_slot_cell_lite": {
+                          "s52@vc_ui.custom_slot_cell_lite": {
                             "collection_index": 52,
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
@@ -954,7 +984,7 @@
                           }
                         },
                         {
-                          "s53@vc_ui.jucf_slot_cell_lite": {
+                          "s53@vc_ui.custom_slot_cell_lite": {
                             "collection_index": 53,
                             "anchor_from": "top_left",
                             "anchor_to": "top_left",
@@ -996,7 +1026,7 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "source_property_name": "(#ct = 'vc_ui:legacy:inv')",
                     "target_property_name": "#visible"
                   }
                 ]
@@ -1017,7 +1047,7 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+                    "source_property_name": "(#ct = 'vc_ui:legacy:inv')",
                     "target_property_name": "#visible"
                   }
                 ],
@@ -1073,7 +1103,7 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(#ct = 'vc_ui:jucf:inv')",
+              "source_property_name": "(#ct = 'vc_ui:legacy:inv')",
               "target_property_name": "#visible"
             }
           ],
@@ -1094,18 +1124,18 @@
       }
     ]
   },
-  "jucf2_root": {
+  "custom_root": {
     "type": "panel",
     "size": [
       "100%",
       "100%"
     ],
     "layer": 1,
-    "$jucf_collection_name|default": "virtual_container_items",
+    "$custom_collection_name|default": "virtual_container_items",
     "$container_size|default": 54,
     "controls": [
       {
-        "jucf2_canvas": {
+        "custom_canvas": {
           "type": "panel",
           "anchor_from": "center",
           "anchor_to": "center",
@@ -1117,7 +1147,7 @@
           "layer": 2,
           "controls": [
             {
-              "jucf2_slots_panel": {
+              "custom_slots_panel": {
                 "type": "collection_panel",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -1127,10 +1157,10 @@
                 ],
                 "clips_children": false,
                 "layer": 5,
-                "collection_name": "$jucf_collection_name",
+                "collection_name": "$custom_collection_name",
                 "controls": [
                   {
-                    "s0@vc_ui.jucf_slot_cell_lite": {
+                    "s0@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 0,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1141,7 +1171,7 @@
                     }
                   },
                   {
-                    "s1@vc_ui.jucf_slot_cell_lite": {
+                    "s1@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 1,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1152,7 +1182,7 @@
                     }
                   },
                   {
-                    "s2@vc_ui.jucf_slot_cell_lite": {
+                    "s2@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 2,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1163,7 +1193,7 @@
                     }
                   },
                   {
-                    "s3@vc_ui.jucf_slot_cell_lite": {
+                    "s3@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 3,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1174,7 +1204,7 @@
                     }
                   },
                   {
-                    "s4@vc_ui.jucf_slot_cell_lite": {
+                    "s4@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 4,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1185,7 +1215,7 @@
                     }
                   },
                   {
-                    "s5@vc_ui.jucf_slot_cell_lite": {
+                    "s5@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 5,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1196,7 +1226,7 @@
                     }
                   },
                   {
-                    "s6@vc_ui.jucf_slot_cell_lite": {
+                    "s6@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 6,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1207,7 +1237,7 @@
                     }
                   },
                   {
-                    "s7@vc_ui.jucf_slot_cell_lite": {
+                    "s7@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 7,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1218,7 +1248,7 @@
                     }
                   },
                   {
-                    "s8@vc_ui.jucf_slot_cell_lite": {
+                    "s8@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 8,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1229,7 +1259,7 @@
                     }
                   },
                   {
-                    "s9@vc_ui.jucf_slot_cell_lite": {
+                    "s9@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 9,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1240,7 +1270,7 @@
                     }
                   },
                   {
-                    "s10@vc_ui.jucf_slot_cell_lite": {
+                    "s10@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 10,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1251,7 +1281,7 @@
                     }
                   },
                   {
-                    "s11@vc_ui.jucf_slot_cell_lite": {
+                    "s11@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 11,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1262,7 +1292,7 @@
                     }
                   },
                   {
-                    "s12@vc_ui.jucf_slot_cell_lite": {
+                    "s12@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 12,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1273,7 +1303,7 @@
                     }
                   },
                   {
-                    "s13@vc_ui.jucf_slot_cell_lite": {
+                    "s13@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 13,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1284,7 +1314,7 @@
                     }
                   },
                   {
-                    "s14@vc_ui.jucf_slot_cell_lite": {
+                    "s14@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 14,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1295,7 +1325,7 @@
                     }
                   },
                   {
-                    "s15@vc_ui.jucf_slot_cell_lite": {
+                    "s15@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 15,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1306,7 +1336,7 @@
                     }
                   },
                   {
-                    "s16@vc_ui.jucf_slot_cell_lite": {
+                    "s16@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 16,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1317,7 +1347,7 @@
                     }
                   },
                   {
-                    "s17@vc_ui.jucf_slot_cell_lite": {
+                    "s17@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 17,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1328,7 +1358,7 @@
                     }
                   },
                   {
-                    "s18@vc_ui.jucf_slot_cell_lite": {
+                    "s18@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 18,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1339,7 +1369,7 @@
                     }
                   },
                   {
-                    "s19@vc_ui.jucf_slot_cell_lite": {
+                    "s19@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 19,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1350,7 +1380,7 @@
                     }
                   },
                   {
-                    "s20@vc_ui.jucf_slot_cell_lite": {
+                    "s20@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 20,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1361,7 +1391,7 @@
                     }
                   },
                   {
-                    "s21@vc_ui.jucf_slot_cell_lite": {
+                    "s21@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 21,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1372,7 +1402,7 @@
                     }
                   },
                   {
-                    "s22@vc_ui.jucf_slot_cell_lite": {
+                    "s22@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 22,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1383,7 +1413,7 @@
                     }
                   },
                   {
-                    "s23@vc_ui.jucf_slot_cell_lite": {
+                    "s23@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 23,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1394,7 +1424,7 @@
                     }
                   },
                   {
-                    "s24@vc_ui.jucf_slot_cell_lite": {
+                    "s24@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 24,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1405,7 +1435,7 @@
                     }
                   },
                   {
-                    "s25@vc_ui.jucf_slot_cell_lite": {
+                    "s25@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 25,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1416,7 +1446,7 @@
                     }
                   },
                   {
-                    "s26@vc_ui.jucf_slot_cell_lite": {
+                    "s26@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 26,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1427,7 +1457,7 @@
                     }
                   },
                   {
-                    "s27@vc_ui.jucf_slot_cell_lite": {
+                    "s27@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 27,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1438,7 +1468,7 @@
                     }
                   },
                   {
-                    "s28@vc_ui.jucf_slot_cell_lite": {
+                    "s28@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 28,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1449,7 +1479,7 @@
                     }
                   },
                   {
-                    "s29@vc_ui.jucf_slot_cell_lite": {
+                    "s29@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 29,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1460,7 +1490,7 @@
                     }
                   },
                   {
-                    "s30@vc_ui.jucf_slot_cell_lite": {
+                    "s30@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 30,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1471,7 +1501,7 @@
                     }
                   },
                   {
-                    "s31@vc_ui.jucf_slot_cell_lite": {
+                    "s31@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 31,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1482,7 +1512,7 @@
                     }
                   },
                   {
-                    "s32@vc_ui.jucf_slot_cell_lite": {
+                    "s32@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 32,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1493,7 +1523,7 @@
                     }
                   },
                   {
-                    "s33@vc_ui.jucf_slot_cell_lite": {
+                    "s33@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 33,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1504,7 +1534,7 @@
                     }
                   },
                   {
-                    "s34@vc_ui.jucf_slot_cell_lite": {
+                    "s34@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 34,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1515,7 +1545,7 @@
                     }
                   },
                   {
-                    "s35@vc_ui.jucf_slot_cell_lite": {
+                    "s35@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 35,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1526,7 +1556,7 @@
                     }
                   },
                   {
-                    "s36@vc_ui.jucf_slot_cell_lite": {
+                    "s36@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 36,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1537,7 +1567,7 @@
                     }
                   },
                   {
-                    "s37@vc_ui.jucf_slot_cell_lite": {
+                    "s37@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 37,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1548,7 +1578,7 @@
                     }
                   },
                   {
-                    "s38@vc_ui.jucf_slot_cell_lite": {
+                    "s38@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 38,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1559,7 +1589,7 @@
                     }
                   },
                   {
-                    "s39@vc_ui.jucf_slot_cell_lite": {
+                    "s39@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 39,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1570,7 +1600,7 @@
                     }
                   },
                   {
-                    "s40@vc_ui.jucf_slot_cell_lite": {
+                    "s40@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 40,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1581,7 +1611,7 @@
                     }
                   },
                   {
-                    "s41@vc_ui.jucf_slot_cell_lite": {
+                    "s41@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 41,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1592,7 +1622,7 @@
                     }
                   },
                   {
-                    "s42@vc_ui.jucf_slot_cell_lite": {
+                    "s42@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 42,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1603,7 +1633,7 @@
                     }
                   },
                   {
-                    "s43@vc_ui.jucf_slot_cell_lite": {
+                    "s43@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 43,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1614,7 +1644,7 @@
                     }
                   },
                   {
-                    "s44@vc_ui.jucf_slot_cell_lite": {
+                    "s44@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 44,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1625,7 +1655,7 @@
                     }
                   },
                   {
-                    "s45@vc_ui.jucf_slot_cell_lite": {
+                    "s45@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 45,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1636,7 +1666,7 @@
                     }
                   },
                   {
-                    "s46@vc_ui.jucf_slot_cell_lite": {
+                    "s46@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 46,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1647,7 +1677,7 @@
                     }
                   },
                   {
-                    "s47@vc_ui.jucf_slot_cell_lite": {
+                    "s47@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 47,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1658,7 +1688,7 @@
                     }
                   },
                   {
-                    "s48@vc_ui.jucf_slot_cell_lite": {
+                    "s48@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 48,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1669,7 +1699,7 @@
                     }
                   },
                   {
-                    "s49@vc_ui.jucf_slot_cell_lite": {
+                    "s49@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 49,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1680,7 +1710,7 @@
                     }
                   },
                   {
-                    "s50@vc_ui.jucf_slot_cell_lite": {
+                    "s50@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 50,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1691,7 +1721,7 @@
                     }
                   },
                   {
-                    "s51@vc_ui.jucf_slot_cell_lite": {
+                    "s51@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 51,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1702,7 +1732,7 @@
                     }
                   },
                   {
-                    "s52@vc_ui.jucf_slot_cell_lite": {
+                    "s52@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 52,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1713,7 +1743,7 @@
                     }
                   },
                   {
-                    "s53@vc_ui.jucf_slot_cell_lite": {
+                    "s53@vc_ui.custom_slot_cell_lite": {
                       "collection_index": 53,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -1727,7 +1757,7 @@
               }
             },
             {
-              "jucf2_gem_sockets_panel": {
+              "custom_gem_sockets_panel": {
                 "type": "collection_panel",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -1737,8 +1767,8 @@
                 ],
                 "clips_children": false,
                 "layer": 8,
-                "collection_name": "$jucf_collection_name",
-                "$item_collection_name": "$jucf_collection_name",
+                "collection_name": "$custom_collection_name",
+                "$item_collection_name": "$custom_collection_name",
                 "$container_title|default": "<UNDEF>",
                 "property_bag": {
                   "#ct": "$container_title"
@@ -1753,7 +1783,7 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(('%.16s' * #ts) = ';vc_ui:jucf2:gem')",
+                    "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:gem')",
                     "target_property_name": "#visible"
                   }
                 ],
@@ -1822,7 +1852,7 @@
               }
             },
             {
-              "jucf2_player_inventory_wrapper": {
+              "custom_player_inventory_wrapper": {
                 "type": "panel",
                 "anchor_from": "top_middle",
                 "anchor_to": "top_middle",
@@ -1849,13 +1879,13 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(('%.16s' * #ts) = ';vc_ui:jucf2:gem')",
+                    "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:gem')",
                     "target_property_name": "#eg"
                   },
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(('%.16s' * #ts) = ';vc_ui:jucf2:inv')",
+                    "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:inv')",
                     "target_property_name": "#einv"
                   },
                   {
@@ -1903,7 +1933,7 @@
         "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
       },
       {
-        "jucf2_inv_cursor_layer": {
+        "custom_inv_cursor_layer": {
           "type": "panel",
           "size": [
             "100%",
@@ -1923,13 +1953,13 @@
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.16s' * #ts) = ';vc_ui:jucf2:gem')",
+              "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:gem')",
               "target_property_name": "#eg"
             },
             {
               "binding_type": "view",
               "binding_condition": "always",
-              "source_property_name": "(('%.16s' * #ts) = ';vc_ui:jucf2:inv')",
+              "source_property_name": "(('%.17s' * #ts) = ';vc_ui:custom:inv')",
               "target_property_name": "#einv"
             },
             {
@@ -1956,18 +1986,18 @@
       }
     ]
   },
-  "jucf_pan_root": {
+  "custom_pan_root": {
     "type": "panel",
     "size": [
       "100%",
       "100%"
     ],
     "layer": 1,
-    "$jucf_collection_name|default": "virtual_container_items",
+    "$custom_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
     "controls": [
       {
-        "jucf_pan_frame": {
+        "custom_pan_frame": {
           "type": "panel",
           "anchor_from": "center",
           "anchor_to": "center",
@@ -2048,7 +2078,7 @@
                               {
                                 "binding_type": "view",
                                 "binding_condition": "always",
-                                "source_property_name": "(('%.19s' * #ts) - ('%.15s' * #ts))",
+                                "source_property_name": "(('%.21s' * #ts) - ('%.17s' * #ts))",
                                 "target_property_name": "#ox"
                               },
                               {
@@ -2060,7 +2090,7 @@
                               {
                                 "binding_type": "view",
                                 "binding_condition": "always",
-                                "source_property_name": "(('%.23s' * #ts) - ('%.19s' * #ts))",
+                                "source_property_name": "(('%.25s' * #ts) - ('%.21s' * #ts))",
                                 "target_property_name": "#oy"
                               },
                               {
@@ -2446,7 +2476,7 @@
                                                   }
                                                 },
                                                 {
-                                                  "jucf_pan_slots_panel": {
+                                                  "custom_pan_slots_panel": {
                                                     "type": "collection_panel",
                                                     "anchor_from": "top_left",
                                                     "anchor_to": "top_left",
@@ -2456,10 +2486,10 @@
                                                     ],
                                                     "clips_children": false,
                                                     "layer": 5,
-                                                    "collection_name": "$jucf_collection_name",
+                                                    "collection_name": "$custom_collection_name",
                                                     "controls": [
                                                       {
-                                                        "s0@vc_ui.jucf_slot_cell": {
+                                                        "s0@vc_ui.custom_slot_cell": {
                                                           "collection_index": 0,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2470,7 +2500,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s1@vc_ui.jucf_slot_cell": {
+                                                        "s1@vc_ui.custom_slot_cell": {
                                                           "collection_index": 1,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2481,7 +2511,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s2@vc_ui.jucf_slot_cell": {
+                                                        "s2@vc_ui.custom_slot_cell": {
                                                           "collection_index": 2,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2492,7 +2522,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s3@vc_ui.jucf_slot_cell": {
+                                                        "s3@vc_ui.custom_slot_cell": {
                                                           "collection_index": 3,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2503,7 +2533,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s4@vc_ui.jucf_slot_cell": {
+                                                        "s4@vc_ui.custom_slot_cell": {
                                                           "collection_index": 4,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2514,7 +2544,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s5@vc_ui.jucf_slot_cell": {
+                                                        "s5@vc_ui.custom_slot_cell": {
                                                           "collection_index": 5,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2525,7 +2555,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s6@vc_ui.jucf_slot_cell": {
+                                                        "s6@vc_ui.custom_slot_cell": {
                                                           "collection_index": 6,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2536,7 +2566,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s7@vc_ui.jucf_slot_cell": {
+                                                        "s7@vc_ui.custom_slot_cell": {
                                                           "collection_index": 7,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2547,7 +2577,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s8@vc_ui.jucf_slot_cell": {
+                                                        "s8@vc_ui.custom_slot_cell": {
                                                           "collection_index": 8,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2558,7 +2588,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s9@vc_ui.jucf_slot_cell": {
+                                                        "s9@vc_ui.custom_slot_cell": {
                                                           "collection_index": 9,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2569,7 +2599,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s10@vc_ui.jucf_slot_cell": {
+                                                        "s10@vc_ui.custom_slot_cell": {
                                                           "collection_index": 10,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2580,7 +2610,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s11@vc_ui.jucf_slot_cell": {
+                                                        "s11@vc_ui.custom_slot_cell": {
                                                           "collection_index": 11,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2591,7 +2621,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s12@vc_ui.jucf_slot_cell": {
+                                                        "s12@vc_ui.custom_slot_cell": {
                                                           "collection_index": 12,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2602,7 +2632,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s13@vc_ui.jucf_slot_cell": {
+                                                        "s13@vc_ui.custom_slot_cell": {
                                                           "collection_index": 13,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2613,7 +2643,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s14@vc_ui.jucf_slot_cell": {
+                                                        "s14@vc_ui.custom_slot_cell": {
                                                           "collection_index": 14,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2624,7 +2654,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s15@vc_ui.jucf_slot_cell": {
+                                                        "s15@vc_ui.custom_slot_cell": {
                                                           "collection_index": 15,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2635,7 +2665,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s16@vc_ui.jucf_slot_cell": {
+                                                        "s16@vc_ui.custom_slot_cell": {
                                                           "collection_index": 16,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2646,7 +2676,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s17@vc_ui.jucf_slot_cell": {
+                                                        "s17@vc_ui.custom_slot_cell": {
                                                           "collection_index": 17,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2657,7 +2687,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s18@vc_ui.jucf_slot_cell": {
+                                                        "s18@vc_ui.custom_slot_cell": {
                                                           "collection_index": 18,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2668,7 +2698,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s19@vc_ui.jucf_slot_cell": {
+                                                        "s19@vc_ui.custom_slot_cell": {
                                                           "collection_index": 19,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2679,7 +2709,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s20@vc_ui.jucf_slot_cell": {
+                                                        "s20@vc_ui.custom_slot_cell": {
                                                           "collection_index": 20,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2690,7 +2720,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s21@vc_ui.jucf_slot_cell": {
+                                                        "s21@vc_ui.custom_slot_cell": {
                                                           "collection_index": 21,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2701,7 +2731,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s22@vc_ui.jucf_slot_cell": {
+                                                        "s22@vc_ui.custom_slot_cell": {
                                                           "collection_index": 22,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2712,7 +2742,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s23@vc_ui.jucf_slot_cell": {
+                                                        "s23@vc_ui.custom_slot_cell": {
                                                           "collection_index": 23,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2723,7 +2753,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s24@vc_ui.jucf_slot_cell": {
+                                                        "s24@vc_ui.custom_slot_cell": {
                                                           "collection_index": 24,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2734,7 +2764,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s25@vc_ui.jucf_slot_cell": {
+                                                        "s25@vc_ui.custom_slot_cell": {
                                                           "collection_index": 25,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2745,7 +2775,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s26@vc_ui.jucf_slot_cell": {
+                                                        "s26@vc_ui.custom_slot_cell": {
                                                           "collection_index": 26,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -2907,7 +2937,7 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(#ts - ('%.23s' * #ts))",
+                    "source_property_name": "(#ts - ('%.25s' * #ts))",
                     "target_property_name": "#display_title"
                   }
                 ]
@@ -2954,20 +2984,20 @@
         "gamepad_cursor@common.gamepad_cursor_button": {}
       }
     ],
-    "$jucf_inner_slot_button": "vc_ui.jucf_pan_slot_button_inner"
+    "$custom_inner_slot_button": "vc_ui.custom_pan_slot_button_inner"
   },
-  "jucf_skill_root": {
+  "custom_skill_root": {
     "type": "panel",
     "size": [
       "100%",
       "100%"
     ],
     "layer": 1,
-    "$jucf_collection_name|default": "virtual_container_items",
+    "$custom_collection_name|default": "virtual_container_items",
     "$container_size|default": 27,
     "controls": [
       {
-        "jucf_pan_frame": {
+        "custom_pan_frame": {
           "type": "panel",
           "anchor_from": "center",
           "anchor_to": "center",
@@ -3048,7 +3078,7 @@
                               {
                                 "binding_type": "view",
                                 "binding_condition": "always",
-                                "source_property_name": "(('%.21s' * #ts) - ('%.17s' * #ts))",
+                                "source_property_name": "(('%.23s' * #ts) - ('%.19s' * #ts))",
                                 "target_property_name": "#ox"
                               },
                               {
@@ -3060,7 +3090,7 @@
                               {
                                 "binding_type": "view",
                                 "binding_condition": "always",
-                                "source_property_name": "(('%.25s' * #ts) - ('%.21s' * #ts))",
+                                "source_property_name": "(('%.27s' * #ts) - ('%.23s' * #ts))",
                                 "target_property_name": "#oy"
                               },
                               {
@@ -3135,7 +3165,7 @@
                                               "clips_children": false,
                                               "controls": [
                                                 {
-                                                  "jucf_pan_slots_panel": {
+                                                  "custom_pan_slots_panel": {
                                                     "type": "collection_panel",
                                                     "anchor_from": "top_left",
                                                     "anchor_to": "top_left",
@@ -3145,10 +3175,10 @@
                                                     ],
                                                     "clips_children": false,
                                                     "layer": 5,
-                                                    "collection_name": "$jucf_collection_name",
+                                                    "collection_name": "$custom_collection_name",
                                                     "controls": [
                                                       {
-                                                        "s0@vc_ui.jucf_slot_cell": {
+                                                        "s0@vc_ui.custom_slot_cell": {
                                                           "collection_index": 0,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3159,7 +3189,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s1@vc_ui.jucf_slot_cell": {
+                                                        "s1@vc_ui.custom_slot_cell": {
                                                           "collection_index": 1,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3170,7 +3200,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s2@vc_ui.jucf_slot_cell": {
+                                                        "s2@vc_ui.custom_slot_cell": {
                                                           "collection_index": 2,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3181,7 +3211,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s3@vc_ui.jucf_slot_cell": {
+                                                        "s3@vc_ui.custom_slot_cell": {
                                                           "collection_index": 3,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3192,7 +3222,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s4@vc_ui.jucf_slot_cell": {
+                                                        "s4@vc_ui.custom_slot_cell": {
                                                           "collection_index": 4,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3203,7 +3233,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s5@vc_ui.jucf_slot_cell": {
+                                                        "s5@vc_ui.custom_slot_cell": {
                                                           "collection_index": 5,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3214,7 +3244,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s6@vc_ui.jucf_slot_cell": {
+                                                        "s6@vc_ui.custom_slot_cell": {
                                                           "collection_index": 6,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3225,7 +3255,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s7@vc_ui.jucf_slot_cell": {
+                                                        "s7@vc_ui.custom_slot_cell": {
                                                           "collection_index": 7,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3236,7 +3266,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s8@vc_ui.jucf_slot_cell": {
+                                                        "s8@vc_ui.custom_slot_cell": {
                                                           "collection_index": 8,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3247,7 +3277,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s9@vc_ui.jucf_slot_cell": {
+                                                        "s9@vc_ui.custom_slot_cell": {
                                                           "collection_index": 9,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3258,7 +3288,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s10@vc_ui.jucf_slot_cell": {
+                                                        "s10@vc_ui.custom_slot_cell": {
                                                           "collection_index": 10,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3269,7 +3299,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s11@vc_ui.jucf_slot_cell": {
+                                                        "s11@vc_ui.custom_slot_cell": {
                                                           "collection_index": 11,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3280,7 +3310,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s12@vc_ui.jucf_slot_cell": {
+                                                        "s12@vc_ui.custom_slot_cell": {
                                                           "collection_index": 12,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3291,7 +3321,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s13@vc_ui.jucf_slot_cell": {
+                                                        "s13@vc_ui.custom_slot_cell": {
                                                           "collection_index": 13,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3302,7 +3332,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s14@vc_ui.jucf_slot_cell": {
+                                                        "s14@vc_ui.custom_slot_cell": {
                                                           "collection_index": 14,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3313,7 +3343,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s15@vc_ui.jucf_slot_cell": {
+                                                        "s15@vc_ui.custom_slot_cell": {
                                                           "collection_index": 15,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3324,7 +3354,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s16@vc_ui.jucf_slot_cell": {
+                                                        "s16@vc_ui.custom_slot_cell": {
                                                           "collection_index": 16,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3335,7 +3365,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s17@vc_ui.jucf_slot_cell": {
+                                                        "s17@vc_ui.custom_slot_cell": {
                                                           "collection_index": 17,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3346,7 +3376,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s18@vc_ui.jucf_slot_cell": {
+                                                        "s18@vc_ui.custom_slot_cell": {
                                                           "collection_index": 18,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3357,7 +3387,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s19@vc_ui.jucf_slot_cell": {
+                                                        "s19@vc_ui.custom_slot_cell": {
                                                           "collection_index": 19,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3368,7 +3398,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s20@vc_ui.jucf_slot_cell": {
+                                                        "s20@vc_ui.custom_slot_cell": {
                                                           "collection_index": 20,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3379,7 +3409,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s21@vc_ui.jucf_slot_cell": {
+                                                        "s21@vc_ui.custom_slot_cell": {
                                                           "collection_index": 21,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3390,7 +3420,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s22@vc_ui.jucf_slot_cell": {
+                                                        "s22@vc_ui.custom_slot_cell": {
                                                           "collection_index": 22,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3401,7 +3431,7 @@
                                                         }
                                                       },
                                                       {
-                                                        "s23@vc_ui.jucf_slot_cell": {
+                                                        "s23@vc_ui.custom_slot_cell": {
                                                           "collection_index": 23,
                                                           "anchor_from": "top_left",
                                                           "anchor_to": "top_left",
@@ -3563,7 +3593,7 @@
                   {
                     "binding_type": "view",
                     "binding_condition": "always",
-                    "source_property_name": "(#ts - ('%.25s' * #ts))",
+                    "source_property_name": "(#ts - ('%.27s' * #ts))",
                     "target_property_name": "#display_title"
                   }
                 ]
@@ -3590,7 +3620,7 @@
               }
             },
             {
-              "jucf_skill_hud_slots": {
+              "custom_skill_hud_slots": {
                 "type": "collection_panel",
                 "anchor_from": "top_left",
                 "anchor_to": "top_left",
@@ -3600,10 +3630,10 @@
                 ],
                 "clips_children": false,
                 "layer": 22,
-                "collection_name": "$jucf_collection_name",
+                "collection_name": "$custom_collection_name",
                 "controls": [
                   {
-                    "s24@vc_ui.jucf_slot_cell": {
+                    "s24@vc_ui.custom_slot_cell": {
                       "collection_index": 24,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -3614,7 +3644,7 @@
                     }
                   },
                   {
-                    "s25@vc_ui.jucf_slot_cell": {
+                    "s25@vc_ui.custom_slot_cell": {
                       "collection_index": 25,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -3625,7 +3655,7 @@
                     }
                   },
                   {
-                    "s26@vc_ui.jucf_slot_cell": {
+                    "s26@vc_ui.custom_slot_cell": {
                       "collection_index": 26,
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
@@ -3659,9 +3689,9 @@
         "gamepad_cursor@common.gamepad_cursor_button": {}
       }
     ],
-    "$jucf_inner_slot_button": "vc_ui.jucf_pan_slot_button_inner"
+    "$custom_inner_slot_button": "vc_ui.custom_pan_slot_button_inner"
   },
-  "jucf_outer_cache": {
+  "custom_outer_cache": {
     "type": "panel",
     "size": [
       1,
@@ -3679,14 +3709,14 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
+        "binding_collection_name": "$custom_collection_name",
         "binding_condition": "always"
       },
       {
         "binding_name": "#hover_text",
         "binding_name_override": "#preserved_h",
         "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
+        "binding_collection_name": "$custom_collection_name",
         "binding_condition": "visibility_changed"
       },
       {
@@ -3769,7 +3799,7 @@
       }
     ]
   },
-  "jucf_inner_cache": {
+  "custom_inner_cache": {
     "type": "panel",
     "size": [
       1,
@@ -3793,14 +3823,14 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
+        "binding_collection_name": "$custom_collection_name",
         "binding_condition": "always"
       },
       {
         "binding_name": "#hover_text",
         "binding_name_override": "#preserved_h",
         "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
+        "binding_collection_name": "$custom_collection_name",
         "binding_condition": "visibility_changed"
       },
       {
@@ -3997,7 +4027,7 @@
       }
     ]
   },
-  "jucf_slot_cell": {
+  "custom_slot_cell": {
     "type": "panel",
     "size": [
       1,
@@ -4006,22 +4036,22 @@
     "clips_children": false,
     "controls": [
       {
-        "h_cache@vc_ui.jucf_outer_cache": {}
+        "h_cache@vc_ui.custom_outer_cache": {}
       },
       {
-        "sub1@vc_ui.jucf_sub_image_1": {}
+        "sub1@vc_ui.custom_sub_image_1": {}
       },
       {
-        "sub2@vc_ui.jucf_sub_image_2": {}
+        "sub2@vc_ui.custom_sub_image_2": {}
       },
       {
-        "main_ui@vc_ui.jucf_main_ui": {
+        "main_ui@vc_ui.custom_main_ui": {
           "layer": 5
         }
       }
     ]
   },
-  "jucf_slot_cell_lite": {
+  "custom_slot_cell_lite": {
     "type": "panel",
     "size": [
       1,
@@ -4030,16 +4060,16 @@
     "clips_children": false,
     "controls": [
       {
-        "h_cache@vc_ui.jucf_outer_cache": {}
+        "h_cache@vc_ui.custom_outer_cache": {}
       },
       {
-        "main_ui@vc_ui.jucf_main_ui": {
+        "main_ui@vc_ui.custom_main_ui": {
           "layer": 5
         }
       }
     ]
   },
-  "jucf_sub_image_1": {
+  "custom_sub_image_1": {
     "type": "image",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
@@ -4155,7 +4185,7 @@
       }
     ]
   },
-  "jucf_sub_image_2": {
+  "custom_sub_image_2": {
     "type": "image",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
@@ -4271,7 +4301,7 @@
       }
     ]
   },
-  "jucf_main_ui": {
+  "custom_main_ui": {
     "type": "panel",
     "anchor_from": "top_left",
     "anchor_to": "top_left",
@@ -4280,9 +4310,9 @@
       1
     ],
     "use_anchored_offset": true,
-    "$item_collection_name": "$jucf_collection_name",
+    "$item_collection_name": "$custom_collection_name",
     "$stack_count_required": true,
-    "$jucf_inner_slot_button|default": "vc_ui.jucf_slot_button_inner",
+    "$custom_inner_slot_button|default": "vc_ui.custom_slot_button_inner",
     "property_bag": {
       "#anchored_offset_value_x": 0,
       "#anchored_offset_value_y": 0,
@@ -4357,7 +4387,7 @@
     ],
     "controls": [
       {
-        "h_cache@vc_ui.jucf_inner_cache": {}
+        "h_cache@vc_ui.custom_inner_cache": {}
       },
       {
         "bg_img": {
@@ -4493,7 +4523,7 @@
           ],
           "controls": [
             {
-              "slot_btn@$jucf_inner_slot_button": {
+              "slot_btn@$custom_inner_slot_button": {
                 "size": [
                   "100%",
                   "100%"
@@ -4523,7 +4553,7 @@
           ],
           "controls": [
             {
-              "hover_btn@vc_ui.jucf_hover_only_button": {}
+              "hover_btn@vc_ui.custom_hover_only_button": {}
             }
           ]
         }
@@ -4719,8 +4749,8 @@
       }
     ]
   },
-  "jucf_slot_button_inner@common.container_slot_button_prototype": {
-    "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+  "custom_slot_button_inner@common.container_slot_button_prototype": {
+    "$highlight_control": "vc_ui.custom_highlight_slot_panel",
     "button_mappings": [
       {
         "ignored": "(not $touch)",
@@ -4771,8 +4801,8 @@
     ],
     "pressed_control": "hover"
   },
-  "jucf_pan_slot_button_inner@common.container_slot_button_prototype": {
-    "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+  "custom_pan_slot_button_inner@common.container_slot_button_prototype": {
+    "$highlight_control": "vc_ui.custom_highlight_slot_panel",
     "button_mappings": [
       {
         "ignored": "(not $touch)",
@@ -4813,7 +4843,7 @@
     ],
     "pressed_control": "hover"
   },
-  "jucf_hover_only_panel": {
+  "custom_hover_only_panel": {
     "type": "panel",
     "size": [
       "100%",
@@ -4821,11 +4851,11 @@
     ],
     "controls": [
       {
-        "hover_text@vc_ui.jucf_hover_text": {}
+        "hover_text@vc_ui.custom_hover_text": {}
       }
     ]
   },
-  "jucf_hover_only_button": {
+  "custom_hover_only_button": {
     "type": "button",
     "size": [
       "100%",
@@ -4849,11 +4879,11 @@
         }
       },
       {
-        "hover@vc_ui.jucf_hover_only_panel": {}
+        "hover@vc_ui.custom_hover_only_panel": {}
       }
     ]
   },
-  "jucf_highlight_slot_panel": {
+  "custom_highlight_slot_panel": {
     "type": "panel",
     "size": [
       "100%",
@@ -4878,11 +4908,11 @@
         }
       },
       {
-        "hover_text@vc_ui.jucf_hover_text": {}
+        "hover_text@vc_ui.custom_hover_text": {}
       }
     ]
   },
-  "jucf_hover_text": {
+  "custom_hover_text": {
     "type": "custom",
     "renderer": "hover_text_renderer",
     "layer": 60,
@@ -4892,7 +4922,7 @@
         "binding_name": "#hover_text",
         "binding_name_override": "#h",
         "binding_type": "collection",
-        "binding_collection_name": "$jucf_collection_name",
+        "binding_collection_name": "$custom_collection_name",
         "binding_condition": "always"
       },
       {

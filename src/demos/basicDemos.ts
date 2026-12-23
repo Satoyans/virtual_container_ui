@@ -1,7 +1,7 @@
 /**
  * @file basicDemos.ts
  * @description
- * 基本プリセット（`vc_ui:test`・旧 `vc_ui:jucf`・`vc_ui:jucf2`・`vc_ui:jucf:pan`）の
+ * 基本プリセット（`vc_ui:test`・旧 `vc_ui:legacy`・`vc_ui:custom`・`vc_ui:custom:pan`）の
  * サンプル画面実装。
  */
 
@@ -85,6 +85,7 @@ export function openSampleVirtualContainer(player: Player, requestedSize = DEFAU
 export function openJucfDemo(player: Player, showInventory = false): void {
   const ui = new JucfContainer({
     size: 54,
+    preset: showInventory ? "inv" : "default",
     showInventory,
     zoom: true,
   });
@@ -449,10 +450,10 @@ export function openJucfDemo(player: Player, showInventory = false): void {
   ui.open(player);
 }
 
-export function openJucf2Demo(player: Player): void {
+export function openCustomDemo(player: Player): void {
   const ui = new JucfContainer({
     size: 54,
-    preset: "jucf2",
+    preset: "custom",
   });
 
   const themes: Array<{
@@ -560,7 +561,7 @@ export function openJucf2Demo(player: Player): void {
       frameStyle: "gold",
       name: "ダイヤのヘルメット",
       onClick: ({ player: p }) => {
-        p.sendMessage("§b[jucf2] ダイヤのヘルメットをクリック");
+        p.sendMessage("§b[custom] ダイヤのヘルメットをクリック");
       },
     });
     ui.setElement(16, {
@@ -572,7 +573,7 @@ export function openJucf2Demo(player: Player): void {
       frameStyle: "green",
       name: "ダイヤのチェストプレート",
       onClick: ({ player: p }) => {
-        p.sendMessage("§b[jucf2] ダイヤのチェストプレートをクリック");
+        p.sendMessage("§b[custom] ダイヤのチェストプレートをクリック");
       },
     });
     ui.setElement(17, {
@@ -584,7 +585,7 @@ export function openJucf2Demo(player: Player): void {
       frameStyle: "gold",
       name: "ダイヤのレギンス",
       onClick: ({ player: p }) => {
-        p.sendMessage("§b[jucf2] ダイヤのレギンスをクリック");
+        p.sendMessage("§b[custom] ダイヤのレギンスをクリック");
       },
     });
     ui.setTextElement(18, {
@@ -602,7 +603,7 @@ export function openJucf2Demo(player: Player): void {
         target.updateElement(14, {
           labelText: `§fテーマ: ${themes[themeIndex].label} / アクション: ${actionCount}`,
         });
-        p.sendMessage(`§a[jucf2] サイドパネルのアクション (${actionCount})`);
+        p.sendMessage(`§a[custom] サイドパネルのアクション (${actionCount})`);
       },
     });
     ui.setTextElement(19, {
@@ -614,7 +615,7 @@ export function openJucf2Demo(player: Player): void {
       disableClick: true,
       hideHover: false,
       labelText: "§7465x262 透明キャンバス",
-      hoverText: "§bJUCF2 仕様",
+      hoverText: "§bCustom 仕様",
       lore: ["§7clips_children: false", "§7全54スロット自由配置"],
     });
     ui.setTextElement(20, {
@@ -667,7 +668,7 @@ export function openJucf2Demo(player: Player): void {
     hideFrame: true,
     disableClick: true,
     hideHover: true,
-    labelText: "§bJUCF2 自前フォーム",
+    labelText: "§bCustom 自前フォーム",
   });
   ui.setTextElement(6, {
     x: 278,
@@ -718,7 +719,7 @@ export function openJucf2Demo(player: Player): void {
       target.updateElement(14, {
         labelText: `§fテーマ: ${next.label} / アクション: ${actionCount}`,
       });
-      p.sendMessage(`§e[jucf2] 枠テーマ切替: ${next.label}`);
+      p.sendMessage(`§e[custom] 枠テーマ切替: ${next.label}`);
     },
   });
 
@@ -736,11 +737,11 @@ export function openJucf2Demo(player: Player): void {
       if (sideVisible) {
         renderSidePanel();
         target.updateElement(8, { labelText: "§bサイドパネル: ON" });
-        p.sendMessage("§b[jucf2] サイドパネルを表示しました");
+        p.sendMessage("§b[custom] サイドパネルを表示しました");
       } else {
         hideSidePanel();
         target.updateElement(8, { labelText: "§7サイドパネル: OFF" });
-        p.sendMessage("§7[jucf2] サイドパネルを非表示にしました");
+        p.sendMessage("§7[custom] サイドパネルを非表示にしました");
       }
     },
   });
@@ -757,7 +758,7 @@ export function openJucf2Demo(player: Player): void {
       starStep = (starStep + 1) % starPositions.length;
       const next = starPositions[starStep];
       target.moveElement(9, next.x, next.y);
-      p.sendMessage(`§e[jucf2] 移動: ${next.label} (${next.x}, ${next.y})`);
+      p.sendMessage(`§e[custom] 移動: ${next.label} (${next.x}, ${next.y})`);
     },
   });
 
@@ -773,7 +774,7 @@ export function openJucf2Demo(player: Player): void {
       sizeIndex = (sizeIndex + 1) % sizePresets.length;
       const next = sizePresets[sizeIndex];
       target.resizeElement(10, next.width, next.height);
-      p.sendMessage(`§6[jucf2] サイズ変更: ${next.label}`);
+      p.sendMessage(`§6[custom] サイズ変更: ${next.label}`);
     },
   });
 
@@ -797,7 +798,7 @@ export function openJucf2Demo(player: Player): void {
         hideFrame: next.frameStyle === "none",
         lore: [`§7現在: ${next.label}`],
       });
-      p.sendMessage(`§b[jucf2] 背景テクスチャ切替: ${next.label}`);
+      p.sendMessage(`§b[custom] 背景テクスチャ切替: ${next.label}`);
     },
   });
 
@@ -815,7 +816,7 @@ export function openJucf2Demo(player: Player): void {
     hoverText: "§64軸同時テスト",
     lore: ["§7ラピス背景・本・金枠・文字を同時描画"],
     onClick: ({ player: p }) => {
-      p.sendMessage("§6[jucf2] 4軸同時デモ (Slot 12) をクリック");
+      p.sendMessage("§6[custom] 4軸同時デモ (Slot 12) をクリック");
     },
   });
 

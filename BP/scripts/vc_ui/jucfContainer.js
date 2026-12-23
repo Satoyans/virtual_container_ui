@@ -9,7 +9,7 @@
  * ```ts
  * import { JucfContainer } from "./vc_ui/index";
  *
- * const ui = new JucfContainer({ preset: "jucf2" });
+ * const ui = new JucfContainer({ preset: "custom" });
  * ui.setBackground(0, { x: 16, y: 24, width: 200, height: 120, texturePath: "textures/ui/dialog_background_opaque" })
  *   .setLabel(1, { x: 24, y: 32, width: 184, height: 14, labelText: "§eカスタムメニュー" })
  *   .setButton(2, {
@@ -24,7 +24,7 @@
  * ```
  */
 import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF2_CANVAS_HEIGHT, JUCF2_CANVAS_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_JUCF2_INV_PREFIX, JUCF_PRESET_JUCF2_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+import { CUSTOM_CANVAS_HEIGHT, CUSTOM_CANVAS_WIDTH, DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_CUSTOM_INV_PREFIX, JUCF_PRESET_CUSTOM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
 /** 通常プリセットでキャンバス領域に割り当てるスロット数。 */
 export const JUCF_CANVAS_SLOTS = 51;
 /** ヘッダ固定 HUD スロットの開始番号。 */
@@ -41,8 +41,8 @@ export const JUCF_DEFAULT_VIEWPORT_WIDTH = 318;
 export const JUCF_DEFAULT_VIEWPORT_HEIGHT = 162;
 /** 既定のズーム倍率段階。 */
 export const JUCF_DEFAULT_ZOOM_STEPS = [0.5, 0.75, 1.0, 1.35];
-function isJucf2Family(preset) {
-    return (preset === "jucf2" ||
+function isCustomCanvasPreset(preset) {
+    return (preset === "custom" ||
         preset === "map" ||
         preset === "gem" ||
         preset === "gacha");
@@ -70,10 +70,10 @@ function resolveZoomConfig(zoom, preset = "default") {
             }
         }
     }
-    const defaultCenter = isJucf2Family(preset)
+    const defaultCenter = isCustomCanvasPreset(preset)
         ? {
-            x: Math.round(JUCF2_CANVAS_WIDTH / 2),
-            y: Math.round(JUCF2_CANVAS_HEIGHT / 2),
+            x: Math.round(CUSTOM_CANVAS_WIDTH / 2),
+            y: Math.round(CUSTOM_CANVAS_HEIGHT / 2),
         }
         : {
             x: Math.round(JUCF_DEFAULT_VIEWPORT_WIDTH / 2),
@@ -83,7 +83,7 @@ function resolveZoomConfig(zoom, preset = "default") {
         steps,
         defaultIndex,
         center: opts.center ?? defaultCenter,
-        showHeaderControls: opts.showHeaderControls ?? !isJucf2Family(preset),
+        showHeaderControls: opts.showHeaderControls ?? !isCustomCanvasPreset(preset),
     };
 }
 const activeContainers = new Map();
@@ -265,7 +265,7 @@ export class JucfContainer {
      * 新しいカスタム UI コンテナを生成する。
      */
     constructor(options = {}) {
-        const preset = options.preset ?? (options.showInventory ? "inv" : "default");
+        const preset = options.preset ?? "custom";
         this.preset = preset;
         this.zoomConfig = resolveZoomConfig(options.zoom, preset);
         this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
@@ -274,7 +274,7 @@ export class JucfContainer {
         const requestedSize = options.size ??
             (this.zoomConfig?.showHeaderControls
                 ? 54
-                : isJucf2Family(preset)
+                : isCustomCanvasPreset(preset)
                     ? 54
                     : 27);
         const effectiveSize = this.zoomConfig?.showHeaderControls
@@ -284,7 +284,7 @@ export class JucfContainer {
         this.canvasSlotLimit =
             preset === "gem"
                 ? Math.min(this.size, 50)
-                : isJucf2Family(preset)
+                : isCustomCanvasPreset(preset)
                     ? this.size
                     : preset === "skill"
                         ? Math.min(this.size, 24)
@@ -298,10 +298,10 @@ export class JucfContainer {
                 ? JUCF_PRESET_GEM_PREFIX
                 : preset === "map"
                     ? JUCF_PRESET_MAP_PREFIX
-                    : preset === "jucf2"
+                    : preset === "custom"
                         ? options.showInventory
-                            ? JUCF_PRESET_JUCF2_INV_PREFIX
-                            : JUCF_PRESET_JUCF2_PREFIX
+                            ? JUCF_PRESET_CUSTOM_INV_PREFIX
+                            : JUCF_PRESET_CUSTOM_PREFIX
                         : preset === "skill"
                             ? JUCF_PRESET_SKILL_PREFIX
                             : preset === "pan"
