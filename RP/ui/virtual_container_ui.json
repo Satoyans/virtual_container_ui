@@ -351,8 +351,8 @@
                         {
                           "pan_canvas": {
                             "type": "input_panel",
-                            "anchor_from": "top_left",
-                            "anchor_to": "top_left",
+                            "anchor_from": "center",
+                            "anchor_to": "center",
                             "offset": [0, 0],
                             "size": [640, 360],
                             "draggable": "both",
