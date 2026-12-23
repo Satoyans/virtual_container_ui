@@ -209,7 +209,12 @@ export function registerJucfContainerEvents(): void {
       return;
     }
 
-    const element = ui.getElement(event.slot);
+    const logicalSlot = ui.getLogicalSlot(event.slot);
+    if (logicalSlot === undefined) {
+      return;
+    }
+
+    const element = ui.getElement(logicalSlot);
     if (!element) {
       return;
     }
@@ -220,22 +225,24 @@ export function registerJucfContainerEvents(): void {
         ? event.itemStack.clone()
         : undefined;
 
+    const clickedPhysicalSlot = event.slot;
     if (preventTake) {
-      ui.refreshSlot(event.slot);
+      ui.syncPhysicalSlotAfterClick(clickedPhysicalSlot);
       purgeJucfItemsFromPlayer(event.player);
       if (placedNonJucfItem) {
         returnItemToPlayer(event.player, placedNonJucfItem);
       }
       system.run(() => {
         purgeJucfItemsFromPlayer(event.player);
-        ui.refreshSlot(event.slot);
+        ui.refreshSlot(logicalSlot);
+        ui.syncPhysicalSlotAfterClick(clickedPhysicalSlot);
       });
     }
 
     if (!element.disableClick && element.onClick && event.player.isValid) {
       element.onClick({
         player: event.player,
-        slot: event.slot,
+        slot: logicalSlot,
         ui,
         element,
       });
@@ -261,7 +268,12 @@ export function registerJucfContainerEvents(): void {
 export class JucfContainer {
   public readonly container: VirtualContainer;
   public readonly size: number;
+  private readonly preset: JucfPreset;
+  private readonly canvasSlotLimit: number;
   private readonly elements = new Map<number, JucfElementOptions>();
+  private readonly logicalToPhysical = new Map<number, number>();
+  private readonly physicalToLogical = new Map<number, number>();
+  private relocateCursor: number;
   private readonly zoomConfig?: ResolvedZoomConfig;
   private zoomIndex = 0;
 
@@ -276,6 +288,15 @@ export class JucfContainer {
     this.size = Math.max(1, Math.min(54, Math.trunc(effectiveSize)));
 
     const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
+    this.preset = preset;
+    this.canvasSlotLimit =
+      preset === "skill"
+        ? Math.min(this.size, 24)
+        : (preset === "default" || preset === "inv") && this.size >= 54
+          ? JUCF_CANVAS_SLOTS
+          : this.size;
+    this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
+
     const prefix =
       preset === "skill"
         ? JUCF_PRESET_SKILL_PREFIX
@@ -303,8 +324,88 @@ export class JucfContainer {
     }
   }
 
-  private buildScaledElement(slot: number, element: JucfElementOptions): JucfElementOptions {
-    if (!this.zoomConfig || element.fixed || slot >= JUCF_HUD_SLOT_START) {
+  private writeHiddenMarker(physicalSlot: number): void {
+    const hidden = new ItemStack("minecraft:paper", 1);
+    hidden.nameTag = JUCF_HIDDEN_MARKER;
+    this.container.setItem(physicalSlot, hidden);
+  }
+
+  private writeElementToPhysical(
+    logicalSlot: number,
+    physicalSlot: number,
+    element: JucfElementOptions
+  ): void {
+    this.container.setItem(
+      physicalSlot,
+      buildItemStack(physicalSlot, this.buildScaledElement(logicalSlot, element))
+    );
+  }
+
+  private findFreeCanvasPhysicalSlot(excludePhysical?: number): number | undefined {
+    if (this.canvasSlotLimit <= 0) {
+      return undefined;
+    }
+    for (let i = 0; i < this.canvasSlotLimit; i++) {
+      const cand = (this.relocateCursor - i + this.canvasSlotLimit) % this.canvasSlotLimit;
+      if (cand !== excludePhysical && !this.physicalToLogical.has(cand)) {
+        this.relocateCursor = (cand - 1 + this.canvasSlotLimit) % this.canvasSlotLimit;
+        return cand;
+      }
+    }
+    return undefined;
+  }
+
+  private relocateLogicalSlot(logicalSlot: number): boolean {
+    if (logicalSlot < 0 || logicalSlot >= this.canvasSlotLimit) {
+      return false;
+    }
+    const element = this.elements.get(logicalSlot);
+    if (!element) {
+      return false;
+    }
+    const oldPhysical = this.logicalToPhysical.get(logicalSlot);
+    const newPhysical = this.findFreeCanvasPhysicalSlot(oldPhysical);
+    if (newPhysical === undefined) {
+      return false;
+    }
+
+    if (oldPhysical !== undefined) {
+      this.physicalToLogical.delete(oldPhysical);
+    }
+    this.logicalToPhysical.set(logicalSlot, newPhysical);
+    this.physicalToLogical.set(newPhysical, logicalSlot);
+    this.writeElementToPhysical(logicalSlot, newPhysical, element);
+    if (oldPhysical !== undefined) {
+      this.writeHiddenMarker(oldPhysical);
+    }
+    return true;
+  }
+
+  public getLogicalSlot(physicalSlot: number): number | undefined {
+    return this.physicalToLogical.get(physicalSlot);
+  }
+
+  public getPhysicalSlot(logicalSlot: number): number | undefined {
+    return this.logicalToPhysical.get(logicalSlot);
+  }
+
+  public syncPhysicalSlotAfterClick(physicalSlot: number): void {
+    if (physicalSlot < 0 || physicalSlot >= this.size) {
+      return;
+    }
+    const logicalSlot = this.physicalToLogical.get(physicalSlot);
+    if (logicalSlot === undefined) {
+      this.writeHiddenMarker(physicalSlot);
+      return;
+    }
+    const element = this.elements.get(logicalSlot);
+    if (element) {
+      this.writeElementToPhysical(logicalSlot, physicalSlot, element);
+    }
+  }
+
+  private buildScaledElement(logicalSlot: number, element: JucfElementOptions): JucfElementOptions {
+    if (!this.zoomConfig || element.fixed || logicalSlot >= this.canvasSlotLimit) {
       return element;
     }
     const scale = this.getZoomScale();
@@ -404,9 +505,12 @@ export class JucfContainer {
       return this;
     }
     this.zoomIndex = clamped;
-    for (const [slot, element] of this.elements.entries()) {
-      if (slot < JUCF_HUD_SLOT_START && !element.fixed) {
-        this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
+    for (const [logicalSlot, element] of this.elements.entries()) {
+      if (logicalSlot < this.canvasSlotLimit && !element.fixed) {
+        const physicalSlot = this.logicalToPhysical.get(logicalSlot);
+        if (physicalSlot !== undefined) {
+          this.writeElementToPhysical(logicalSlot, physicalSlot, element);
+        }
       }
     }
     if (this.zoomConfig.showHeaderControls) {
@@ -438,9 +542,22 @@ export class JucfContainer {
     if (slot < 0 || slot >= this.size) {
       return this;
     }
+    let physicalSlot = this.logicalToPhysical.get(slot);
+    if (physicalSlot === undefined) {
+      const occupant = this.physicalToLogical.get(slot);
+      if (occupant !== undefined && occupant !== slot) {
+        const moved = this.relocateLogicalSlot(occupant);
+        physicalSlot = moved ? slot : (this.findFreeCanvasPhysicalSlot() ?? slot);
+      } else {
+        physicalSlot = slot;
+      }
+      this.logicalToPhysical.set(slot, physicalSlot);
+      this.physicalToLogical.set(physicalSlot, slot);
+    }
+
     const stored: JucfElementOptions = { ...element };
     this.elements.set(slot, stored);
-    this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, stored)));
+    this.writeElementToPhysical(slot, physicalSlot, stored);
     return this;
   }
 
@@ -496,9 +613,12 @@ export class JucfContainer {
     if (!element) {
       return this;
     }
+    const physicalSlot = this.logicalToPhysical.get(slot);
     const next: JucfElementOptions = { ...element, ...patch };
     this.elements.set(slot, next);
-    this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, next)));
+    if (physicalSlot !== undefined) {
+      this.writeElementToPhysical(slot, physicalSlot, next);
+    }
     return this;
   }
 
@@ -507,29 +627,44 @@ export class JucfContainer {
     if (!element) {
       return this;
     }
-    this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
+    const physicalSlot = this.logicalToPhysical.get(slot);
+    if (physicalSlot !== undefined) {
+      this.writeElementToPhysical(slot, physicalSlot, element);
+    }
     return this;
   }
 
-  public moveElement(slot: number, x: number, y: number): this {
+  public moveElement(slot: number, x: number, y: number, relocate = true): this {
     const element = this.elements.get(slot);
     if (!element) {
       return this;
     }
     element.x = x;
     element.y = y;
-    this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
+    if (relocate && this.relocateLogicalSlot(slot)) {
+      return this;
+    }
+    const physicalSlot = this.logicalToPhysical.get(slot);
+    if (physicalSlot !== undefined) {
+      this.writeElementToPhysical(slot, physicalSlot, element);
+    }
     return this;
   }
 
-  public resizeElement(slot: number, width: number, height: number): this {
+  public resizeElement(slot: number, width: number, height: number, relocate = true): this {
     const element = this.elements.get(slot);
     if (!element) {
       return this;
     }
     element.width = width;
     element.height = height;
-    this.container.setItem(slot, buildItemStack(slot, this.buildScaledElement(slot, element)));
+    if (relocate && this.relocateLogicalSlot(slot)) {
+      return this;
+    }
+    const physicalSlot = this.logicalToPhysical.get(slot);
+    if (physicalSlot !== undefined) {
+      this.writeElementToPhysical(slot, physicalSlot, element);
+    }
     return this;
   }
 
@@ -537,8 +672,15 @@ export class JucfContainer {
     if (slot < 0 || slot >= this.size) {
       return this;
     }
+    const physicalSlot = this.logicalToPhysical.get(slot);
     this.elements.delete(slot);
-    this.container.setItem(slot, undefined);
+    this.logicalToPhysical.delete(slot);
+    if (physicalSlot !== undefined) {
+      this.physicalToLogical.delete(physicalSlot);
+      this.container.setItem(physicalSlot, undefined);
+    } else if (!this.physicalToLogical.has(slot)) {
+      this.container.setItem(slot, undefined);
+    }
     return this;
   }
 
@@ -550,10 +692,15 @@ export class JucfContainer {
     if (slot < 0 || slot >= this.size) {
       return this;
     }
+    const physicalSlot = this.logicalToPhysical.get(slot);
     this.elements.delete(slot);
-    const hidden = new ItemStack("minecraft:paper", 1);
-    hidden.nameTag = JUCF_HIDDEN_MARKER;
-    this.container.setItem(slot, hidden);
+    this.logicalToPhysical.delete(slot);
+    if (physicalSlot !== undefined) {
+      this.physicalToLogical.delete(physicalSlot);
+      this.writeHiddenMarker(physicalSlot);
+    } else if (!this.physicalToLogical.has(slot)) {
+      this.writeHiddenMarker(slot);
+    }
     return this;
   }
 
