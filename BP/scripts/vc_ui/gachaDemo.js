@@ -478,13 +478,36 @@ export function openGachaDemo(player) {
                 });
                 ui.hideElement(25);
             }
+            else if (state.stage === "promoting1b") {
+                ui.setImageElement(14, {
+                    x: 196,
+                    y: 62,
+                    width: 72,
+                    height: 72,
+                    texturePath: FLASH_TEXTURE,
+                    frameStyle: "none",
+                    disableClick: true,
+                    hideHover: true,
+                });
+                ui.setTextElement(24, {
+                    x: 170,
+                    y: 140,
+                    width: 124,
+                    height: 16,
+                    hideFrame: true,
+                    disableClick: true,
+                    hideHover: true,
+                    labelText: "§6!! 昇格 !!",
+                });
+                ui.hideElement(25);
+            }
             else if (state.stage === "promoting2") {
                 ui.setElement(14, {
                     itemId: trueMeta.shulkerId,
-                    x: 204,
-                    y: 70,
-                    width: 56,
-                    height: 56,
+                    x: 203,
+                    y: 69,
+                    width: 58,
+                    height: 58,
                     frameStyle: "none",
                     hideFrame: true,
                     disableClick: true,
@@ -638,16 +661,38 @@ export function openGachaDemo(player) {
                 hideFrame: true,
                 disableClick: true,
                 hideHover: true,
-                labelText: "§e!? 昇格",
+                labelText: "§e!? 昇格!!",
+            });
+        }
+        else if (state.stage === "promoting1b") {
+            ui.setImageElement(itemSlot, {
+                x: pos.x + 11,
+                y: pos.y + 2,
+                width: 46,
+                height: 46,
+                texturePath: FLASH_TEXTURE,
+                frameStyle: "none",
+                disableClick: true,
+                hideHover: true,
+            });
+            ui.setTextElement(labelSlot, {
+                x: pos.x + 2,
+                y: pos.y + 46,
+                width: 64,
+                height: 14,
+                hideFrame: true,
+                disableClick: true,
+                hideHover: true,
+                labelText: "§6!! 昇格 !!",
             });
         }
         else if (state.stage === "promoting2") {
             ui.setElement(itemSlot, {
                 itemId: trueMeta.shulkerId,
-                x: pos.x + 16,
-                y: pos.y + 7,
-                width: 36,
-                height: 36,
+                x: pos.x + 15,
+                y: pos.y + 6,
+                width: 38,
+                height: 38,
                 frameStyle: "none",
                 hideFrame: true,
                 disableClick: true,
@@ -661,7 +706,7 @@ export function openGachaDemo(player) {
                 hideFrame: true,
                 disableClick: true,
                 hideHover: true,
-                labelText: `${trueMeta.color}${trueMeta.label}!`,
+                labelText: `${trueMeta.color}${trueMeta.label}!!`,
             });
         }
         else if (state.stage === "flashing") {
@@ -719,21 +764,34 @@ export function openGachaDemo(player) {
         const isPromotion = RARITY_ORDER.indexOf(state.trueRarity) > RARITY_ORDER.indexOf(state.shownRarity);
         const trueMeta = RARITY_META[state.trueRarity];
         if (isPromotion) {
+            // 昇格演出: 合計 26 tick (約 1.3 秒) の溜め＋脈動＋サウンド上昇
             state.stage = "promoting1";
             renderPullSlot(state);
-            playSoundSafe(player, "note.chime", 1.45, 0.9);
-            schedule(6, () => {
+            playSoundSafe(player, "note.chime", 1.15, 0.9);
+            schedule(8, () => {
                 if (state.stage !== "promoting1")
+                    return;
+                state.stage = "promoting1b";
+                renderPullSlot(state);
+                playSoundSafe(player, "note.chime", 1.5, 0.95);
+                playSoundSafe(player, "note.pling", 1.4, 0.8);
+            });
+            schedule(16, () => {
+                if (state.stage !== "promoting1b")
                     return;
                 state.stage = "promoting2";
                 renderPullSlot(state);
-                playSoundSafe(player, "random.orb", 1.2, 0.9);
-                schedule(6, () => {
+                playSoundSafe(player, "note.bell", 1.2, 0.95);
+                playSoundSafe(player, "random.orb", 1.35, 0.95);
+                schedule(10, () => {
                     if (state.stage !== "promoting2")
                         return;
                     state.stage = "opened";
                     renderPullSlot(state);
                     playSoundSafe(player, trueMeta.openSound, trueMeta.openPitch, 0.95);
+                    if (isAllOpened()) {
+                        isBatchOpening = false;
+                    }
                     if (mode === "ten") {
                         renderTenFooter();
                     }
@@ -753,6 +811,9 @@ export function openGachaDemo(player) {
             state.stage = "opened";
             renderPullSlot(state);
             playSoundSafe(player, trueMeta.openSound, trueMeta.openPitch, 0.9);
+            if (isAllOpened()) {
+                isBatchOpening = false;
+            }
             if (mode === "ten") {
                 renderTenFooter();
             }
@@ -783,7 +844,7 @@ export function openGachaDemo(player) {
             schedule(orderIdx * 2, () => {
                 triggerOpenSlot(state);
                 if (orderIdx === targets.length - 1) {
-                    schedule(14, () => {
+                    schedule(30, () => {
                         isBatchOpening = false;
                         if (mode === "ten") {
                             renderTenFooter();
