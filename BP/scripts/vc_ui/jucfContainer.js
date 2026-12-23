@@ -211,8 +211,8 @@ export class JucfContainer {
             this.renderZoomControls();
         }
     }
-    writeHiddenMarker(physicalSlot) {
-        const hidden = new ItemStack("minecraft:paper", 1);
+    writeHiddenMarker(physicalSlot, itemId = "minecraft:paper") {
+        const hidden = new ItemStack(itemId, 1);
         hidden.nameTag = JUCF_HIDDEN_MARKER;
         this.container.setItem(physicalSlot, hidden);
     }
@@ -252,7 +252,7 @@ export class JucfContainer {
         this.physicalToLogical.set(newPhysical, logicalSlot);
         this.writeElementToPhysical(logicalSlot, newPhysical, element);
         if (oldPhysical !== undefined) {
-            this.writeHiddenMarker(oldPhysical);
+            this.writeHiddenMarker(oldPhysical, element.itemId ?? "minecraft:paper");
         }
         return true;
     }
@@ -268,6 +268,10 @@ export class JucfContainer {
         }
         const logicalSlot = this.physicalToLogical.get(physicalSlot);
         if (logicalSlot === undefined) {
+            const current = this.container.getItem(physicalSlot);
+            if (current?.nameTag === JUCF_HIDDEN_MARKER) {
+                return;
+            }
             this.writeHiddenMarker(physicalSlot);
             return;
         }
@@ -537,14 +541,15 @@ export class JucfContainer {
             return this;
         }
         const physicalSlot = this.logicalToPhysical.get(slot);
+        const prevItemId = this.elements.get(slot)?.itemId ?? "minecraft:paper";
         this.elements.delete(slot);
         this.logicalToPhysical.delete(slot);
         if (physicalSlot !== undefined) {
             this.physicalToLogical.delete(physicalSlot);
-            this.writeHiddenMarker(physicalSlot);
+            this.writeHiddenMarker(physicalSlot, prevItemId);
         }
         else if (!this.physicalToLogical.has(slot)) {
-            this.writeHiddenMarker(slot);
+            this.writeHiddenMarker(slot, prevItemId);
         }
         return this;
     }

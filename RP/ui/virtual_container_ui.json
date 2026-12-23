@@ -1699,6 +1699,43 @@
         "binding_type": "view",
         "binding_condition": "always",
         "source_property_name": "(('%.3s' * #ps) = ';vc')",
+        "target_property_name": "#ok"
+      },
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#hl",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "always"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #hl - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#pl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #pl)",
+        "target_property_name": "#psl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #psl) = ';vh')",
+        "target_property_name": "#vh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #vh)",
+        "target_property_name": "#nvh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ok and #nvh)",
         "target_property_name": "#visible"
       },
       {
