@@ -227,46 +227,10 @@ export function openMapDemo(player: Player): void {
         hideHover: true,
         labelText: "§fピンを選択",
       });
-      ui.setTextElement(10, {
-        x: 306,
-        y: 66,
-        width: 138,
-        height: 12,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: true,
-        labelText: "§7種別: -",
-      });
-      ui.setTextElement(11, {
-        x: 306,
-        y: 84,
-        width: 138,
-        height: 14,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: true,
-        labelText: "§7左の地図にあるピンを",
-      });
-      ui.setTextElement(12, {
-        x: 306,
-        y: 100,
-        width: 138,
-        height: 14,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: true,
-        labelText: "§7選ぶと詳細を表示します",
-      });
-      ui.setTextElement(13, {
-        x: 306,
-        y: 122,
-        width: 138,
-        height: 14,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: true,
-        labelText: "§7座標: -",
-      });
+      ui.hideElement(10);
+      ui.hideElement(11);
+      ui.hideElement(12);
+      ui.hideElement(13);
       ui.setTextElement(14, {
         x: 298,
         y: 150,
@@ -275,7 +239,7 @@ export function openMapDemo(player: Player): void {
         frameStyle: "dark_dim",
         hideHover: false,
         touchSingleTap: true,
-        labelText: "§8地点を選択してください",
+        labelText: "§8ピンを選択してください",
         hoverText: "§7地点確認",
         lore: ["§7マップ上のピンをクリックしてください"],
         onClick: ({ player: p }) => {
