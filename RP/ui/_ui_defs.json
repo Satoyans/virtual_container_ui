@@ -1,5 +1,6 @@
 {
   "ui_defs": [
-    "ui/virtual_container_ui.json"
+    "ui/virtual_container_ui.json",
+    "ui/vc_bench_ui.json"
   ]
 }

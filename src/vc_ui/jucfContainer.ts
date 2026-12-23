@@ -10,6 +10,7 @@ import {
   DEFAULT_SLOT_HEIGHT,
   DEFAULT_SLOT_WIDTH,
   JUCF_HIDDEN_MARKER,
+  JUCF_PRESET_BENCH_PREFIX,
   JUCF_PRESET_INV_PREFIX,
   JUCF_PRESET_PAN_PREFIX,
   JUCF_PRESET_PREFIX,
@@ -25,7 +26,7 @@ import {
 } from "./layoutCodec";
 
 export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
-export type JucfPreset = "default" | "inv" | "pan" | "skill";
+export type JucfPreset = "default" | "inv" | "pan" | "skill" | "bench";
 
 export interface JucfClickContext {
   player: Player;
@@ -290,29 +291,35 @@ export class JucfContainer {
     const preset: JucfPreset = options.preset ?? (options.showInventory ? "inv" : "default");
     this.preset = preset;
     this.canvasSlotLimit =
-      preset === "skill"
-        ? Math.min(this.size, 24)
-        : (preset === "default" || preset === "inv") && this.size >= 54
-          ? JUCF_CANVAS_SLOTS
-          : this.size;
+      preset === "bench"
+        ? Math.min(this.size, 50)
+        : preset === "skill"
+          ? Math.min(this.size, 24)
+          : (preset === "default" || preset === "inv") && this.size >= 54
+            ? JUCF_CANVAS_SLOTS
+            : this.size;
     this.relocateCursor = Math.max(0, this.canvasSlotLimit - 1);
 
     const prefix =
-      preset === "skill"
-        ? JUCF_PRESET_SKILL_PREFIX
-        : preset === "pan"
-          ? JUCF_PRESET_PAN_PREFIX
-          : preset === "inv"
-            ? JUCF_PRESET_INV_PREFIX
-            : JUCF_PRESET_PREFIX;
+      preset === "bench"
+        ? JUCF_PRESET_BENCH_PREFIX
+        : preset === "skill"
+          ? JUCF_PRESET_SKILL_PREFIX
+          : preset === "pan"
+            ? JUCF_PRESET_PAN_PREFIX
+            : preset === "inv"
+              ? JUCF_PRESET_INV_PREFIX
+              : JUCF_PRESET_PREFIX;
     const title =
-      preset === "skill"
-        ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
-        : preset === "pan"
-          ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
-          : options.titleSuffix
-            ? `${prefix}:${options.titleSuffix}`
-            : prefix;
+      preset === "bench"
+        ? JUCF_PRESET_BENCH_PREFIX
+        : preset === "skill"
+          ? encodeJucfSkillTitle(options.panOrigin ?? "center", options.titleSuffix ?? "スキルツリー")
+          : preset === "pan"
+            ? encodeJucfPanTitle(options.panOrigin ?? "center", options.titleSuffix)
+            : options.titleSuffix
+              ? `${prefix}:${options.titleSuffix}`
+              : prefix;
 
     this.container = world.virtualContainerManager.create({
       size: this.size,

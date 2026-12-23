@@ -1,4 +1,5 @@
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, ItemStack, Player, VirtualContainerOpenError, system, world, } from "@minecraft/server";
+import { openBenchDemo } from "./vc_ui/benchDemo";
 import { JucfContainer, registerJucfContainerEvents } from "./vc_ui/jucfContainer";
 import { openSkillTreeDemo } from "./vc_ui/skillTreeDemo";
 const VC_TITLE_PREFIX = "vc_ui:";
@@ -592,6 +593,36 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: `vc_ui:jucf:skill 画面を開きます（開始位置: ${label}）。`,
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vc:bench",
+        description: "view バインド・レンダラー負荷比較（vc_ui:jucf:bench）を開きます",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+        optionalParameters: [
+            {
+                name: "level",
+                type: CustomCommandParamType.Integer,
+            },
+        ],
+    }, (origin, rawLevel) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        const level = typeof rawLevel === "number" ? Math.max(0, Math.min(3, Math.trunc(rawLevel))) : 0;
+        system.run(() => {
+            if (entity.isValid) {
+                openBenchDemo(entity, level);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: `vc_ui:jucf:bench 画面を開きます（初期レベル: ${level}）。`,
         };
     });
 });

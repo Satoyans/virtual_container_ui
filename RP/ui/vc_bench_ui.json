@@ -1,0 +1,492 @@
+{
+  "namespace": "vc_bench",
+
+  "bench_vc_root@vc_bench.bench_root": {
+    "$jucf_collection_name": "virtual_container_items",
+    "$container_title|default": "<UNDEF>",
+    "layer": 20,
+    "property_bag": {
+      "#ct": "$container_title"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ct = 'vc_ui:jucf:bench')",
+        "target_property_name": "#visible"
+      }
+    ]
+  },
+
+  "bench_heavy_layer": {
+    "$bench_cond|default": "always_when_visible",
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "bindings": [
+      {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#bh",
+        "binding_type": "collection",
+        "binding_collection_name": "$jucf_collection_name",
+        "binding_condition": "$bench_cond"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "('§z' + #bh - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#b1"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(';' + #b1)",
+        "target_property_name": "#b2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(('%.10s' * #b2) - ('%.6s' * #b2))",
+        "target_property_name": "#b3"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(('%.14s' * #b2) - ('%.10s' * #b2))",
+        "target_property_name": "#b4"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(('%.18s' * #b2) - ('%.14s' * #b2))",
+        "target_property_name": "#b5"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(('%.22s' * #b2) - ('%.18s' * #b2))",
+        "target_property_name": "#b6"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "((#b3 * 1.0) + (#b4 * 1.0))",
+        "target_property_name": "#b7"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "((#b5 * 1.0) + (#b6 * 1.0))",
+        "target_property_name": "#b8"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "$bench_cond",
+        "source_property_name": "(#b7 + #b8)",
+        "target_property_name": "#b9"
+      }
+    ],
+    "controls": [
+      {
+        "tint": {
+          "type": "image",
+          "texture": "textures/ui/White",
+          "color": [0.25, 0.65, 1.0],
+          "alpha": 0.05,
+          "size": ["100%", "100%"],
+          "layer": 1
+        }
+      },
+      {
+        "icon@common.item_renderer": {
+          "size": [14, 14],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 2
+        }
+      }
+    ]
+  },
+
+  "bench_heavy_group_10": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      { "r0@vc_bench.bench_heavy_layer": { "offset": [0, 0] } },
+      { "r1@vc_bench.bench_heavy_layer": { "offset": [1, 0] } },
+      { "r2@vc_bench.bench_heavy_layer": { "offset": [2, 0] } },
+      { "r3@vc_bench.bench_heavy_layer": { "offset": [0, 1] } },
+      { "r4@vc_bench.bench_heavy_layer": { "offset": [1, 1] } },
+      { "r5@vc_bench.bench_heavy_layer": { "offset": [2, 1] } },
+      { "r6@vc_bench.bench_heavy_layer": { "offset": [-1, 0] } },
+      { "r7@vc_bench.bench_heavy_layer": { "offset": [-2, 0] } },
+      { "r8@vc_bench.bench_heavy_layer": { "offset": [0, -1] } },
+      { "r9@vc_bench.bench_heavy_layer": { "offset": [-1, -1] } }
+    ]
+  },
+
+  "bench_slot_cell": {
+    "type": "panel",
+    "size": [18, 18],
+    "$item_collection_name": "$jucf_collection_name",
+    "controls": [
+      {
+        "base_bg": {
+          "type": "image",
+          "texture": "textures/ui/cell_image_darkgrey",
+          "size": [18, 18],
+          "layer": 0
+        }
+      },
+      {
+        "base_icon@common.item_renderer": {
+          "size": [14, 14],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "layer": 1
+        }
+      },
+      {
+        "grp1@vc_bench.bench_heavy_group_10": {
+          "layer": 3,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "$jucf_collection_name",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbb')",
+              "target_property_name": "#l1"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbc')",
+              "target_property_name": "#l2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
+              "target_property_name": "#l3"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#l1 or #l2)",
+              "target_property_name": "#l12"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#l12 or #l3)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "grp2@vc_bench.bench_heavy_group_10": {
+          "layer": 4,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "$jucf_collection_name",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbc')",
+              "target_property_name": "#l2"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
+              "target_property_name": "#l3"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#l2 or #l3)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      },
+      {
+        "grp3@vc_bench.bench_heavy_group_10": {
+          "layer": 5,
+          "bindings": [
+            {
+              "binding_name": "#hover_text",
+              "binding_name_override": "#h",
+              "binding_type": "collection",
+              "binding_collection_name": "$jucf_collection_name",
+              "binding_condition": "always"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.4s' * #ps) = ';vbd')",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "bench_root": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "layer": 1,
+    "$jucf_collection_name|default": "virtual_container_items",
+    "$container_size|default": 54,
+    "controls": [
+      {
+        "bench_frame": {
+          "type": "panel",
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "size": [320, 180],
+          "layer": 5,
+          "controls": [
+            {
+              "canvas_bg": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.06, 0.08, 0.12],
+                "alpha": 0.9,
+                "size": ["100%", "100%"],
+                "layer": 0
+              }
+            },
+            {
+              "canvas_border_top": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.45, 0.55, 0.7],
+                "alpha": 0.65,
+                "size": ["100%", 1],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 15
+              }
+            },
+            {
+              "canvas_border_bottom": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.45, 0.55, 0.7],
+                "alpha": 0.65,
+                "size": ["100%", 1],
+                "anchor_from": "bottom_left",
+                "anchor_to": "bottom_left",
+                "layer": 15
+              }
+            },
+            {
+              "canvas_border_left": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.45, 0.55, 0.7],
+                "alpha": 0.65,
+                "size": [1, "100%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 15
+              }
+            },
+            {
+              "canvas_border_right": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.45, 0.55, 0.7],
+                "alpha": 0.65,
+                "size": [1, "100%"],
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "layer": 15
+              }
+            },
+            {
+              "header_bar_bg": {
+                "type": "image",
+                "texture": "textures/ui/White",
+                "color": [0.09, 0.12, 0.18],
+                "alpha": 0.94,
+                "size": [318, 16],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [1, 1],
+                "layer": 18
+              }
+            },
+            {
+              "canvas_title": {
+                "type": "label",
+                "text": "Bench",
+                "color": [0.95, 0.85, 0.55],
+                "font_scale_factor": 0.85,
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [6, 3],
+                "layer": 20,
+                "shadow": true
+              }
+            },
+            {
+              "bench_slots_panel": {
+                "type": "collection_panel",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "offset": [60, 42],
+                "size": [200, 100],
+                "clips_children": false,
+                "layer": 5,
+                "collection_name": "$jucf_collection_name",
+                "controls": [
+                  { "s0@vc_bench.bench_slot_cell": { "collection_index": 0, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 0] } },
+                  { "s1@vc_bench.bench_slot_cell": { "collection_index": 1, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [20, 0] } },
+                  { "s2@vc_bench.bench_slot_cell": { "collection_index": 2, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [40, 0] } },
+                  { "s3@vc_bench.bench_slot_cell": { "collection_index": 3, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [60, 0] } },
+                  { "s4@vc_bench.bench_slot_cell": { "collection_index": 4, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [80, 0] } },
+                  { "s5@vc_bench.bench_slot_cell": { "collection_index": 5, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [100, 0] } },
+                  { "s6@vc_bench.bench_slot_cell": { "collection_index": 6, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [120, 0] } },
+                  { "s7@vc_bench.bench_slot_cell": { "collection_index": 7, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [140, 0] } },
+                  { "s8@vc_bench.bench_slot_cell": { "collection_index": 8, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [160, 0] } },
+                  { "s9@vc_bench.bench_slot_cell": { "collection_index": 9, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [180, 0] } },
+                  { "s10@vc_bench.bench_slot_cell": { "collection_index": 10, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 20] } },
+                  { "s11@vc_bench.bench_slot_cell": { "collection_index": 11, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [20, 20] } },
+                  { "s12@vc_bench.bench_slot_cell": { "collection_index": 12, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [40, 20] } },
+                  { "s13@vc_bench.bench_slot_cell": { "collection_index": 13, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [60, 20] } },
+                  { "s14@vc_bench.bench_slot_cell": { "collection_index": 14, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [80, 20] } },
+                  { "s15@vc_bench.bench_slot_cell": { "collection_index": 15, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [100, 20] } },
+                  { "s16@vc_bench.bench_slot_cell": { "collection_index": 16, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [120, 20] } },
+                  { "s17@vc_bench.bench_slot_cell": { "collection_index": 17, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [140, 20] } },
+                  { "s18@vc_bench.bench_slot_cell": { "collection_index": 18, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [160, 20] } },
+                  { "s19@vc_bench.bench_slot_cell": { "collection_index": 19, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [180, 20] } },
+                  { "s20@vc_bench.bench_slot_cell": { "collection_index": 20, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 40] } },
+                  { "s21@vc_bench.bench_slot_cell": { "collection_index": 21, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [20, 40] } },
+                  { "s22@vc_bench.bench_slot_cell": { "collection_index": 22, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [40, 40] } },
+                  { "s23@vc_bench.bench_slot_cell": { "collection_index": 23, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [60, 40] } },
+                  { "s24@vc_bench.bench_slot_cell": { "collection_index": 24, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [80, 40] } },
+                  { "s25@vc_bench.bench_slot_cell": { "collection_index": 25, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [100, 40] } },
+                  { "s26@vc_bench.bench_slot_cell": { "collection_index": 26, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [120, 40] } },
+                  { "s27@vc_bench.bench_slot_cell": { "collection_index": 27, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [140, 40] } },
+                  { "s28@vc_bench.bench_slot_cell": { "collection_index": 28, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [160, 40] } },
+                  { "s29@vc_bench.bench_slot_cell": { "collection_index": 29, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [180, 40] } },
+                  { "s30@vc_bench.bench_slot_cell": { "collection_index": 30, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 60] } },
+                  { "s31@vc_bench.bench_slot_cell": { "collection_index": 31, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [20, 60] } },
+                  { "s32@vc_bench.bench_slot_cell": { "collection_index": 32, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [40, 60] } },
+                  { "s33@vc_bench.bench_slot_cell": { "collection_index": 33, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [60, 60] } },
+                  { "s34@vc_bench.bench_slot_cell": { "collection_index": 34, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [80, 60] } },
+                  { "s35@vc_bench.bench_slot_cell": { "collection_index": 35, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [100, 60] } },
+                  { "s36@vc_bench.bench_slot_cell": { "collection_index": 36, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [120, 60] } },
+                  { "s37@vc_bench.bench_slot_cell": { "collection_index": 37, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [140, 60] } },
+                  { "s38@vc_bench.bench_slot_cell": { "collection_index": 38, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [160, 60] } },
+                  { "s39@vc_bench.bench_slot_cell": { "collection_index": 39, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [180, 60] } },
+                  { "s40@vc_bench.bench_slot_cell": { "collection_index": 40, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [0, 80] } },
+                  { "s41@vc_bench.bench_slot_cell": { "collection_index": 41, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [20, 80] } },
+                  { "s42@vc_bench.bench_slot_cell": { "collection_index": 42, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [40, 80] } },
+                  { "s43@vc_bench.bench_slot_cell": { "collection_index": 43, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [60, 80] } },
+                  { "s44@vc_bench.bench_slot_cell": { "collection_index": 44, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [80, 80] } },
+                  { "s45@vc_bench.bench_slot_cell": { "collection_index": 45, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [100, 80] } },
+                  { "s46@vc_bench.bench_slot_cell": { "collection_index": 46, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [120, 80] } },
+                  { "s47@vc_bench.bench_slot_cell": { "collection_index": 47, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [140, 80] } },
+                  { "s48@vc_bench.bench_slot_cell": { "collection_index": 48, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [160, 80] } },
+                  { "s49@vc_bench.bench_slot_cell": { "collection_index": 49, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [180, 80] } }
+                ]
+              }
+            },
+            {
+              "bench_hud_slots": {
+                "type": "collection_panel",
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "size": [320, 180],
+                "clips_children": false,
+                "layer": 22,
+                "$button_ref": "vc_ui.jucf_slot_button",
+                "collection_name": "$jucf_collection_name",
+                "controls": [
+                  { "s50@vc_ui.jucf_slot_cell_lite": { "collection_index": 50, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [5, 5] } },
+                  { "s51@vc_ui.jucf_slot_cell_lite": { "collection_index": 51, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [6, 5] } },
+                  { "s52@vc_ui.jucf_slot_cell_lite": { "collection_index": 52, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [7, 5] } },
+                  { "s53@vc_ui.jucf_slot_cell_lite": { "collection_index": 53, "anchor_from": "top_left", "anchor_to": "top_left", "offset": [8, 5] } }
+                ]
+              }
+            },
+            {
+              "bench_hint": {
+                "type": "label",
+                "text": "ヘッダで 0x / 10x(500) / 20x(1000) / 30x(1500) を切替 (always_when_visible)",
+                "color": [0.7, 0.8, 0.92],
+                "font_scale_factor": 0.7,
+                "anchor_from": "bottom_middle",
+                "anchor_to": "bottom_middle",
+                "offset": [0, -8],
+                "layer": 20,
+                "shadow": true
+              }
+            },
+            {
+              "close_button@common.close_button": {
+                "anchor_from": "top_right",
+                "anchor_to": "top_right",
+                "offset": [-2, 1],
+                "layer": 25
+              }
+            }
+          ]
+        }
+      },
+      { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
+      { "gamepad_cursor@common.gamepad_cursor_button": {} }
+    ]
+  }
+}
