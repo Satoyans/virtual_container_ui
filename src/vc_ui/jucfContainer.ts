@@ -201,7 +201,7 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   const nearbyItems = player.dimension.getEntities({
     type: "minecraft:item",
     location: player.location,
-    maxDistance: 4,
+    maxDistance: 8,
   });
   for (const entity of nearbyItems) {
     const itemComp = entity.getComponent("minecraft:item");
@@ -262,6 +262,9 @@ export function registerJucfContainerEvents(): void {
         ui.refreshSlot(logicalSlot);
         ui.syncPhysicalSlotAfterClick(clickedPhysicalSlot);
       });
+      system.runTimeout(() => {
+        purgeJucfItemsFromPlayer(event.player);
+      }, 2);
     }
 
     if (!element.disableClick && element.onClick && event.player.isValid) {

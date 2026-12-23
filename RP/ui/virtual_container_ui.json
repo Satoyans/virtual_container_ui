@@ -1884,9 +1884,16 @@
                                         "contained": false,
                                         "clips_children": false,
                                         "layer": 2,
+                                        "$pan_drag_button|default": "button.menu_secondary_select",
+                                        "variables": [
+                                          {
+                                            "requires": "$touch",
+                                            "$pan_drag_button": "button.menu_select"
+                                          }
+                                        ],
                                         "button_mappings": [
                                           {
-                                            "from_button_id": "button.menu_secondary_select",
+                                            "from_button_id": "$pan_drag_button",
                                             "to_button_id": "button.menu_select",
                                             "mapping_type": "pressed",
                                             "button_up_right_of_first_refusal": true
@@ -2877,9 +2884,16 @@
                                         "contained": false,
                                         "clips_children": false,
                                         "layer": 2,
+                                        "$pan_drag_button|default": "button.menu_secondary_select",
+                                        "variables": [
+                                          {
+                                            "requires": "$touch",
+                                            "$pan_drag_button": "button.menu_select"
+                                          }
+                                        ],
                                         "button_mappings": [
                                           {
-                                            "from_button_id": "button.menu_secondary_select",
+                                            "from_button_id": "$pan_drag_button",
                                             "to_button_id": "button.menu_select",
                                             "mapping_type": "pressed",
                                             "button_up_right_of_first_refusal": true
@@ -4487,20 +4501,64 @@
     ]
   },
   "jucf_slot_button_inner@common.container_slot_button_prototype": {
-    "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
-  },
-  "jucf_pan_slot_button_inner@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+    "$jucf_primary_action|default": "button.container_take_all_place_all",
+    "variables": [
+      {
+        "requires": "$touch",
+        "$jucf_primary_action": "button.drop_one"
+      }
+    ],
     "button_mappings": [
       {
         "from_button_id": "button.menu_select",
-        "to_button_id": "button.container_take_all_place_all",
+        "to_button_id": "$jucf_primary_action",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_ok",
+        "to_button_id": "$jucf_primary_action",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_secondary_select",
+        "to_button_id": "button.container_take_half_place_one",
+        "mapping_type": "pressed"
+      },
+      {
+        "from_button_id": "button.menu_auto_place",
+        "to_button_id": "button.container_auto_place",
+        "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.shape_drawing",
+        "mapping_type": "pressed"
+      },
+      {
+        "to_button_id": "button.container_slot_hovered",
+        "mapping_type": "pressed"
+      }
+    ]
+  },
+  "jucf_pan_slot_button_inner@common.container_slot_button_prototype": {
+    "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
+    "$jucf_primary_action|default": "button.container_take_all_place_all",
+    "variables": [
+      {
+        "requires": "$touch",
+        "$jucf_primary_action": "button.drop_one"
+      }
+    ],
+    "button_mappings": [
+      {
+        "from_button_id": "button.menu_select",
+        "to_button_id": "$jucf_primary_action",
         "mapping_type": "pressed",
         "button_up_right_of_first_refusal": true
       },
       {
         "from_button_id": "button.menu_ok",
-        "to_button_id": "button.container_take_all_place_all",
+        "to_button_id": "$jucf_primary_action",
         "mapping_type": "pressed"
       },
       {
