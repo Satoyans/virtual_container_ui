@@ -5,11 +5,13 @@ import {
   VirtualContainerItemChangeAfterEvent,
 } from "@minecraft/server";
 import { JucfContainer, returnItemToPlayer } from "./jucfContainer";
+import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "./layoutCodec";
 
 const GEM_DYNAMIC_PROP_KEY = "vc_ui:gem_sockets";
 const GEM_LORE_PREFIX = "§5§r";
 const SOCKET_SLOTS = [50, 51, 52, 53] as const;
 const SOCKET_LABELS = ["上", "右", "下", "左"] as const;
+const NON_SOCKET_SLOT_COUNT = 50;
 
 type SocketArray = [string | null, string | null, string | null, string | null];
 
@@ -33,15 +35,14 @@ const GEM_META_MAP = new Map<string, GemMeta>(ALLOWED_GEMS.map((g) => [g.id, g])
 interface EquipPartDef {
   slot: EquipmentSlot;
   label: string;
-  shortLabel: string;
 }
 
 const EQUIP_PARTS: readonly EquipPartDef[] = [
-  { slot: EquipmentSlot.Mainhand, label: "メインハンド", shortLabel: "武器" },
-  { slot: EquipmentSlot.Head, label: "ヘルメット", shortLabel: "頭" },
-  { slot: EquipmentSlot.Chest, label: "チェストプレート", shortLabel: "胴" },
-  { slot: EquipmentSlot.Legs, label: "レギンス", shortLabel: "脚" },
-  { slot: EquipmentSlot.Feet, label: "ブーツ", shortLabel: "足" },
+  { slot: EquipmentSlot.Mainhand, label: "メインハンド" },
+  { slot: EquipmentSlot.Head, label: "ヘルメット" },
+  { slot: EquipmentSlot.Chest, label: "チェストプレート" },
+  { slot: EquipmentSlot.Legs, label: "レギンス" },
+  { slot: EquipmentSlot.Feet, label: "ブーツ" },
 ];
 
 const CHEST_INDEX = 2;
@@ -235,6 +236,19 @@ export function openGemDemo(player: Player): void {
     }
   };
 
+  const fillUnusedSlotsWithMarker = (): void => {
+    syncingRawSlots = true;
+    try {
+      for (let slot = 0; slot < NON_SOCKET_SLOT_COUNT; slot++) {
+        if (!ui.getElement(slot)) {
+          ui.hideElement(slot);
+        }
+      }
+    } finally {
+      syncingRawSlots = false;
+    }
+  };
+
   const loadRawSocketsForSelected = (): void => {
     const item = getEquipment(selectedIndex);
     if (!item || !isSocketableItem(item)) {
@@ -294,7 +308,7 @@ export function openGemDemo(player: Player): void {
         hideHover: false,
         disableClick: !interactive,
         touchSingleTap: interactive ? true : undefined,
-        labelText: size >= 40 ? "§8未装備" : "§8なし",
+        labelText: size >= 34 ? "§8未装備" : "§8なし",
         hoverText: info.hoverText,
         lore: info.lore,
         onClick,
@@ -311,7 +325,7 @@ export function openGemDemo(player: Player): void {
     // 左下パネル: 選択中装備の装着宝石一覧 (Slots 25..29)
     ui.setTextElement(25, {
       x: 10,
-      y: 169,
+      y: 148,
       width: 124,
       height: 12,
       hideFrame: true,
@@ -340,7 +354,7 @@ export function openGemDemo(player: Player): void {
       } else {
         ui.setTextElement(26 + i, {
           x: 10,
-          y: 186 + i * 16,
+          y: 166 + i * 16,
           width: 124,
           height: 12,
           hideFrame: true,
@@ -350,37 +364,6 @@ export function openGemDemo(player: Player): void {
         });
       }
     }
-
-    // 右下パネル: 対応宝石と操作ヒント (Slots 30..35)
-    ui.setTextElement(30, {
-      x: 331,
-      y: 169,
-      width: 124,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: "§d装着できる宝石",
-    });
-    const gemInfoLines = [
-      "§bダイヤ§8(防御+2) §aエメ§8(幸運+1)",
-      "§dアメジスト§8(魔力+3)",
-      "§fクォーツ§8(俊敏+1)",
-      "§eネザースター§8(全能力+2)",
-      "§7下の枠から4スロットへ配置",
-    ];
-    for (let i = 0; i < gemInfoLines.length; i++) {
-      ui.setTextElement(31 + i, {
-        x: 331,
-        y: 185 + i * 14,
-        width: 124,
-        height: 12,
-        hideFrame: true,
-        disableClick: true,
-        hideHover: true,
-        labelText: gemInfoLines[i],
-      });
-    }
   };
 
   const renderCarousel = (): void => {
@@ -388,73 +371,15 @@ export function openGemDemo(player: Player): void {
     const backRightIdx = (selectedIndex + 2) % EQUIP_PARTS.length;
     const sideLeftIdx = (selectedIndex + 4) % EQUIP_PARTS.length;
     const sideRightIdx = (selectedIndex + 1) % EQUIP_PARTS.length;
-    const currentItem = getEquipment(selectedIndex);
-    const currentSockets =
-      currentItem && isSocketableItem(currentItem) ? readSockets(currentItem) : emptySockets();
-    const currentCount = countGems(currentSockets);
 
-    // 奥2枠（クリック不可）
-    renderEquipSlot(15, backLeftIdx, 151, 23, 22, false);
-    renderEquipSlot(16, backRightIdx, 291, 23, 22, false);
-    // 左右隣（クリックで切替）
-    renderEquipSlot(17, sideLeftIdx, 100, 70, 32, true, "§8クリックで選択");
-    renderEquipSlot(18, sideRightIdx, 332, 70, 32, true, "§8クリックで選択");
+    // 奥2枠（クリックで選択可能）
+    renderEquipSlot(15, backLeftIdx, 156, 36, 20, true, "§8クリックで選択");
+    renderEquipSlot(16, backRightIdx, 288, 36, 20, true, "§8クリックで選択");
+    // 左右隣（クリックで選択可能）
+    renderEquipSlot(17, sideLeftIdx, 104, 67, 30, true, "§8クリックで選択");
+    renderEquipSlot(18, sideRightIdx, 330, 67, 30, true, "§8クリックで選択");
     // 中央選択中（大サイズ・表示専用）
-    renderEquipSlot(19, selectedIndex, 210, 70, 44, false);
-
-    // 部位ラベル
-    ui.setTextElement(20, {
-      x: 78,
-      y: 111,
-      width: 76,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: `§7< ${EQUIP_PARTS[sideLeftIdx].shortLabel}`,
-    });
-    ui.setTextElement(21, {
-      x: 310,
-      y: 111,
-      width: 76,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: `§7${EQUIP_PARTS[sideRightIdx].shortLabel} >`,
-    });
-    ui.setTextElement(22, {
-      x: 152,
-      y: 145,
-      width: 160,
-      height: 12,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: currentItem
-        ? `§e${EQUIP_PARTS[selectedIndex].label} §7[${currentCount}/4]`
-        : `§7${EQUIP_PARTS[selectedIndex].label} §8(未装備)`,
-    });
-    ui.setTextElement(23, {
-      x: 130,
-      y: 51,
-      width: 64,
-      height: 10,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: `§8${EQUIP_PARTS[backLeftIdx].shortLabel}`,
-    });
-    ui.setTextElement(24, {
-      x: 270,
-      y: 51,
-      width: 64,
-      height: 10,
-      hideFrame: true,
-      disableClick: true,
-      hideHover: true,
-      labelText: `§8${EQUIP_PARTS[backRightIdx].shortLabel}`,
-    });
+    renderEquipSlot(19, selectedIndex, 214, 64, 36, false);
 
     renderInfoPanels();
   };
@@ -475,13 +400,29 @@ export function openGemDemo(player: Player): void {
     if (syncingRawSlots) {
       return;
     }
-    const socketIdx = SOCKET_SLOTS.indexOf(event.slot as (typeof SOCKET_SLOTS)[number]);
-    if (socketIdx < 0) {
-      return;
-    }
 
     const p = event.player;
     const afterItem = event.itemStack;
+    const socketIdx = SOCKET_SLOTS.indexOf(event.slot as (typeof SOCKET_SLOTS)[number]);
+
+    // 宝石ソケット以外 (0..49) へ通常アイテムが誤流入した場合（Shift+クリック等の安全網）
+    if (socketIdx < 0) {
+      if (
+        afterItem &&
+        afterItem.nameTag !== JUCF_HIDDEN_MARKER &&
+        !hasJucfHeader(afterItem.nameTag)
+      ) {
+        returnItemToPlayer(p, afterItem.clone());
+        syncingRawSlots = true;
+        try {
+          ui.hideElement(event.slot);
+        } finally {
+          syncingRawSlots = false;
+        }
+      }
+      return;
+    }
+
     const currentEquip = getEquipment(selectedIndex);
 
     // 未装備・対象外・装備の入れ替わり検出
@@ -548,9 +489,9 @@ export function openGemDemo(player: Player): void {
   // --- 背景・オーブ・台座 (Slots 0..11: 最背面) ---
   ui.setImageElement(0, {
     x: 4,
-    y: 2,
+    y: 24,
     width: 457,
-    height: 158,
+    height: 114,
     texturePath: "textures/vc_ui/gem_arcane_bg",
     frameStyle: "none",
     disableClick: true,
@@ -558,40 +499,30 @@ export function openGemDemo(player: Player): void {
   });
   ui.setImageElement(1, {
     x: 4,
-    y: 164,
+    y: 142,
     width: 136,
     height: 96,
-    texturePath: "textures/ui/cell_image_darkgrey",
-    frameStyle: "none",
-    disableClick: true,
-    hideHover: true,
-  });
-  ui.setImageElement(2, {
-    x: 325,
-    y: 164,
-    width: 136,
-    height: 96,
-    texturePath: "textures/ui/cell_image_darkgrey",
+    texturePath: "textures/vc_ui/gem_info_panel_bg",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
   });
   // 奥2オーブ
   ui.setImageElement(3, {
-    x: 147,
-    y: 19,
-    width: 30,
-    height: 30,
+    x: 152,
+    y: 32,
+    width: 28,
+    height: 28,
     texturePath: "textures/vc_ui/gem_orb_back",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
   });
   ui.setImageElement(4, {
-    x: 287,
-    y: 19,
-    width: 30,
-    height: 30,
+    x: 284,
+    y: 32,
+    width: 28,
+    height: 28,
     texturePath: "textures/vc_ui/gem_orb_back",
     frameStyle: "none",
     disableClick: true,
@@ -599,20 +530,20 @@ export function openGemDemo(player: Player): void {
   });
   // 左右隣オーブ
   ui.setImageElement(5, {
-    x: 94,
-    y: 64,
-    width: 44,
-    height: 44,
+    x: 99,
+    y: 62,
+    width: 40,
+    height: 40,
     texturePath: "textures/vc_ui/gem_orb_side",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
   });
   ui.setImageElement(6, {
-    x: 326,
-    y: 64,
-    width: 44,
-    height: 44,
+    x: 325,
+    y: 62,
+    width: 40,
+    height: 40,
     texturePath: "textures/vc_ui/gem_orb_side",
     frameStyle: "none",
     disableClick: true,
@@ -620,10 +551,10 @@ export function openGemDemo(player: Player): void {
   });
   // 中央オーブ
   ui.setImageElement(7, {
-    x: 204,
-    y: 64,
-    width: 56,
-    height: 56,
+    x: 209,
+    y: 59,
+    width: 46,
+    height: 46,
     texturePath: "textures/vc_ui/gem_orb_center",
     frameStyle: "none",
     disableClick: true,
@@ -631,10 +562,10 @@ export function openGemDemo(player: Player): void {
   });
   // 素の宝石スロット背後の魔法台座（Slots 8..11、各24x24で18x18スロットを包む）
   const ringPositions: ReadonlyArray<{ x: number; y: number }> = [
-    { x: 220, y: 42 },
-    { x: 260, y: 80 },
-    { x: 220, y: 118 },
-    { x: 180, y: 80 },
+    { x: 220, y: 36 },
+    { x: 255, y: 70 },
+    { x: 220, y: 104 },
+    { x: 185, y: 70 },
   ];
   for (let i = 0; i < 4; i++) {
     ui.setImageElement(8 + i, {
@@ -652,9 +583,9 @@ export function openGemDemo(player: Player): void {
   // --- ヘッダー・閉じるボタン (Slots 12..13) ---
   ui.setTextElement(12, {
     x: 12,
-    y: 6,
-    width: 140,
-    height: 14,
+    y: 28,
+    width: 130,
+    height: 12,
     hideFrame: true,
     disableClick: true,
     hideHover: true,
@@ -662,7 +593,7 @@ export function openGemDemo(player: Player): void {
   });
   ui.setTextElement(13, {
     x: 439,
-    y: 6,
+    y: 28,
     width: 16,
     height: 16,
     hideFrame: false,
@@ -675,9 +606,10 @@ export function openGemDemo(player: Player): void {
     },
   });
 
-  // 初期データ読込・描画
+  // 初期データ読込・描画・未使用スロット(0..49)をマーカーで埋めてShift+クリック移動先を50..53へ誘導
   loadRawSocketsForSelected();
   renderCarousel();
+  fillUnusedSlotsWithMarker();
 
   ui.open(player);
 }

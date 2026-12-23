@@ -1765,7 +1765,7 @@
                       "anchor_to": "top_left",
                       "offset": [
                         223,
-                        45
+                        39
                       ],
                       "size": [
                         18,
@@ -1779,8 +1779,8 @@
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
                       "offset": [
-                        263,
-                        83
+                        258,
+                        73
                       ],
                       "size": [
                         18,
@@ -1795,7 +1795,7 @@
                       "anchor_to": "top_left",
                       "offset": [
                         223,
-                        121
+                        107
                       ],
                       "size": [
                         18,
@@ -1809,8 +1809,8 @@
                       "anchor_from": "top_left",
                       "anchor_to": "top_left",
                       "offset": [
-                        183,
-                        83
+                        188,
+                        73
                       ],
                       "size": [
                         18,
@@ -1824,11 +1824,11 @@
             {
               "jucf2_player_inventory_wrapper": {
                 "type": "panel",
-                "anchor_from": "bottom_middle",
-                "anchor_to": "bottom_middle",
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
                 "offset": [
                   0,
-                  -2
+                  142
                 ],
                 "size": [
                   176,
