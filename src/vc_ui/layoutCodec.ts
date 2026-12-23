@@ -35,6 +35,7 @@ export interface JucfSlotLayout {
   frameStyle?: JucfFrameStyle;
   hideFrame?: boolean;
   hideHover?: boolean;
+  disableClick?: boolean;
   subImages?: JucfSubImage[];
 }
 
@@ -43,6 +44,7 @@ export interface DecodedJucfHeader {
   frameStyle: JucfFrameStyle;
   hideFrame: boolean;
   hideHover: boolean;
+  disableClick: boolean;
   width: number;
   height: number;
   offsetX: number;
@@ -202,7 +204,7 @@ export function encodeJucfSkillTitle(
  * [0..1]   "vc"     (2B: 有効マーカー)
  * [2]      mode     (1B: "i" アイテム / "t" テキスト / "h" 透明判定 / "p" 単体画像)
  * [3]      style    (1B: "d" 標準枠 / "n" 枠なし / "g" 金枠 / "a" 緑枠 / "x" 暗枠+くすみ)
- * [4]      flags    (1B: "h" ホバーあり / "n" ホバー非表示)
+ * [4]      flags    (1B: "h" クリック可+ホバーあり / "n" クリック可+ホバー非表示 / "k" クリック不可+ホバーあり / "x" クリック不可+ホバー非表示)
  * [5..8]   sizeX    (4B: 幅)
  * [9..12]  sizeY    (4B: 高さ)
  * [13..16] offX     (4B: X座標・セル補正済)
@@ -227,17 +229,24 @@ export function encodeJucfItemName(
   const frameStyle: JucfFrameStyle =
     layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
   const hideHover = layout.hideHover ?? mode === "image";
+  const disableClick = layout.disableClick ?? false;
 
   const modeChar = MODE_TO_CHAR[mode];
   const styleChar = STYLE_TO_CHAR[frameStyle];
-  const hoverChar = hideHover ? "n" : "h";
+  const flagChar = disableClick
+    ? hideHover
+      ? "x"
+      : "k"
+    : hideHover
+      ? "n"
+      : "h";
   const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
   const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
   const payload = mode === "image" ? displayName : `§r${displayName}`;
 
   return (
     `${JUCF_HEADER_MARKER}` +
-    `${modeChar}${styleChar}${hoverChar}` +
+    `${modeChar}${styleChar}${flagChar}` +
     `${formatSize4(width)}` +
     `${formatSize4(height)}` +
     `${formatSigned4(offX)}` +
@@ -281,8 +290,8 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
 
   const mode = CHAR_TO_MODE[stripped[2]];
   const frameStyle = CHAR_TO_STYLE[stripped[3]];
-  const hoverChar = stripped[4];
-  if (!mode || !frameStyle || (hoverChar !== "h" && hoverChar !== "n")) {
+  const flagChar = stripped[4];
+  if (!mode || !frameStyle || (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")) {
     return undefined;
   }
 
@@ -308,7 +317,8 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
     mode,
     frameStyle,
     hideFrame: frameStyle === "none",
-    hideHover: hoverChar === "n",
+    hideHover: flagChar === "n" || flagChar === "x",
+    disableClick: flagChar === "k" || flagChar === "x",
     width,
     height,
     offsetX,

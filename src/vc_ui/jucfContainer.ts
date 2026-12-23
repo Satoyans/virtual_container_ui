@@ -67,6 +67,7 @@ export interface JucfElementOptions {
   frameStyle?: JucfFrameStyle;
   hideFrame?: boolean;
   hideHover?: boolean;
+  disableClick?: boolean;
   subImages?: JucfSubImage[];
   fixed?: boolean;
   name: string;
@@ -137,6 +138,7 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
       frameStyle: element.frameStyle,
       hideFrame: element.hideFrame ?? false,
       hideHover: element.hideHover ?? false,
+      disableClick: element.disableClick ?? false,
       subImages: element.subImages,
     },
     slot
@@ -230,7 +232,7 @@ export function registerJucfContainerEvents(): void {
       });
     }
 
-    if (element.onClick && event.player.isValid) {
+    if (!element.disableClick && element.onClick && event.player.isValid) {
       element.onClick({
         player: event.player,
         slot: event.slot,

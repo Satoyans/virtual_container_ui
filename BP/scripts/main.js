@@ -76,8 +76,7 @@ function openJucfDemo(player, showInventory = false) {
         y: 10,
         width: 18,
         height: 18,
-        name: "§b左上テスト (10, 10)",
-        lore: ["§7標準枠 18x18 / y=0非表示検証用"],
+        name: "ダイヤモンド",
         onClick: ({ player: p }) => {
             p.sendMessage("§b[jucf] 左上ダイヤ (10, 10) をクリック");
         },
@@ -88,8 +87,7 @@ function openJucfDemo(player, showInventory = false) {
         y: 10,
         width: 18,
         height: 18,
-        name: "§a右上テスト (288, 10)",
-        lore: ["§7標準枠 18x18"],
+        name: "エメラルド",
         onClick: ({ player: p }) => {
             p.sendMessage("§a[jucf] 右上エメラルド (288, 10) をクリック");
         },
@@ -131,8 +129,7 @@ function openJucfDemo(player, showInventory = false) {
         width: 18,
         height: 18,
         hideFrame: true,
-        name: "§d枠非表示テスト",
-        lore: ["§7hideFrame: true"],
+        name: "アメジストの欠片",
         onClick: ({ player: p }) => {
             p.sendMessage("§d[jucf] 枠非表示アメジスト (222, 104) をクリック");
         },
@@ -143,8 +140,7 @@ function openJucfDemo(player, showInventory = false) {
         y: 136,
         width: 18,
         height: 18,
-        name: "§fレアリティ / アイテム種別確認",
-        lore: ["§7ヘッダ除去のテスト用"],
+        name: "鉄の剣",
         onClick: ({ player: p }) => {
             p.sendMessage("§f[jucf] 鉄の剣 (150, 136) をクリック");
         },
@@ -168,10 +164,10 @@ function openJucfDemo(player, showInventory = false) {
         width: 128,
         height: 14,
         hideFrame: true,
-        name: "§b枠なしテキスト表示",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§b[jucf] 枠なしテキスト表示 (94, 34) をクリック");
-        },
+        disableClick: true,
+        hideHover: false,
+        name: "§bクリック不可テキスト",
+        lore: ["§7disableClick: true / hideHover: false", "§7クリック無効・ホバー表示あり"],
     });
     ui.setTextElement(8, {
         x: 236,
@@ -179,10 +175,9 @@ function openJucfDemo(player, showInventory = false) {
         width: 72,
         height: 12,
         hideFrame: true,
+        disableClick: true,
+        hideHover: true,
         name: "§8↓透明ボタン",
-        onClick: ({ player: p }) => {
-            p.sendMessage("§7[jucf] 案内ラベル (236, 36) をクリック");
-        },
     });
     ui.setHitboxElement(9, {
         x: 242,
@@ -222,8 +217,7 @@ function openJucfDemo(player, showInventory = false) {
         width: 18,
         height: 18,
         frameStyle: "green",
-        name: "§9Slot 27 (54マス確認)",
-        lore: ["§74行目先頭スロット"],
+        name: "ラピスラズリ",
         onClick: ({ player: p }) => {
             p.sendMessage("§9[jucf] Slot 27 (ラピスラズリ) をクリック");
         },
@@ -235,8 +229,7 @@ function openJucfDemo(player, showInventory = false) {
         width: 18,
         height: 18,
         frameStyle: "gold",
-        name: "§cSlot 36 (54マス確認)",
-        lore: ["§75行目先頭スロット"],
+        name: "レッドストーンダスト",
         onClick: ({ player: p }) => {
             p.sendMessage("§c[jucf] Slot 36 (レッドストーン) をクリック");
         },
@@ -248,8 +241,7 @@ function openJucfDemo(player, showInventory = false) {
         width: 18,
         height: 18,
         frameStyle: "green",
-        name: "§3Slot 45 (54マス確認)",
-        lore: ["§76行目先頭スロット"],
+        name: "エンダーパール",
         onClick: ({ player: p }) => {
             p.sendMessage("§3[jucf] Slot 45 (エンダーパール) をクリック");
         },
@@ -261,8 +253,7 @@ function openJucfDemo(player, showInventory = false) {
         width: 18,
         height: 18,
         frameStyle: "gold",
-        name: "§6Slot 50 (末尾確認)",
-        lore: ["§7キャンバス領域の最終スロット"],
+        name: "ネザライトインゴット",
         onClick: ({ player: p }) => {
             p.sendMessage("§6[jucf] Slot 50 (ネザライト) をクリック");
         },

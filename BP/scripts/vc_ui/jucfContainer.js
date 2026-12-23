@@ -54,6 +54,7 @@ function buildItemStack(slot, element) {
         frameStyle: element.frameStyle,
         hideFrame: element.hideFrame ?? false,
         hideHover: element.hideHover ?? false,
+        disableClick: element.disableClick ?? false,
         subImages: element.subImages,
     }, slot);
     if (element.lore && element.lore.length > 0) {
@@ -132,7 +133,7 @@ export function registerJucfContainerEvents() {
                 ui.refreshSlot(event.slot);
             });
         }
-        if (element.onClick && event.player.isValid) {
+        if (!element.disableClick && element.onClick && event.player.isValid) {
             element.onClick({
                 player: event.player,
                 slot: event.slot,

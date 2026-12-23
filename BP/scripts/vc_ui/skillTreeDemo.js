@@ -332,6 +332,7 @@ export function openSkillTreeDemo(player, panOrigin = "center") {
                 width: 36,
                 height: 14,
                 frameStyle: "none",
+                disableClick: true,
                 hideHover: true,
                 name: label.text,
             });

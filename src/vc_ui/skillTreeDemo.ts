@@ -393,6 +393,7 @@ export function openSkillTreeDemo(player: Player, panOrigin: JucfPanOrigin = "ce
         width: 36,
         height: 14,
         frameStyle: "none",
+        disableClick: true,
         hideHover: true,
         name: label.text,
       });

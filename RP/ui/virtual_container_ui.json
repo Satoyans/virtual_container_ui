@@ -2203,11 +2203,11 @@
     ]
   },
 
-  "jucf_slot_button@common.container_slot_button_prototype": {
+  "jucf_slot_button_inner@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel"
   },
 
-  "jucf_pan_slot_button@common.container_slot_button_prototype": {
+  "jucf_pan_slot_button_inner@common.container_slot_button_prototype": {
     "$highlight_control": "vc_ui.jucf_highlight_slot_panel",
     "button_mappings": [
       {
@@ -2230,6 +2230,163 @@
         "mapping_type": "pressed"
       }
     ]
+  },
+
+  "jucf_hover_only_panel": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "controls": [
+      {
+        "hover_text@vc_ui.jucf_hover_text": {}
+      }
+    ]
+  },
+
+  "jucf_hover_only_button": {
+    "type": "button",
+    "size": ["100%", "100%"],
+    "layer": 1,
+    "focus_enabled": false,
+    "sound_volume": 0.0,
+    "consume_event": false,
+    "default_control": "default",
+    "hover_control": "hover",
+    "pressed_control": "hover",
+    "button_mappings": [],
+    "controls": [
+      {
+        "default": {
+          "type": "panel",
+          "size": ["100%", "100%"]
+        }
+      },
+      {
+        "hover@vc_ui.jucf_hover_only_panel": {}
+      }
+    ]
+  },
+
+  "jucf_slot_button_wrapper": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "$inner_slot_button|default": "vc_ui.jucf_slot_button_inner",
+    "controls": [
+      {
+        "h_cache@vc_ui.jucf_hover_preserver": {}
+      },
+      {
+        "click_btn_wrap": {
+          "type": "panel",
+          "size": ["100%", "100%"],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_control_name": "h_cache",
+              "resolve_sibling_scope": true,
+              "source_property_name": "#preserved_h",
+              "target_property_name": "#h"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.6s' * #ps) - ('%.5s' * #ps))",
+              "target_property_name": "#fl"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#fl = 'h')",
+              "target_property_name": "#ch"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#fl = 'n')",
+              "target_property_name": "#cn"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#ch or #cn)",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "slot_btn@$inner_slot_button": {
+                "size": ["100%", "100%"]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "hover_only_btn_wrap": {
+          "type": "panel",
+          "size": ["100%", "100%"],
+          "bindings": [
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_control_name": "h_cache",
+              "resolve_sibling_scope": true,
+              "source_property_name": "#preserved_h",
+              "target_property_name": "#h"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+              "target_property_name": "#p"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(';' + #p)",
+              "target_property_name": "#ps"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(('%.6s' * #ps) - ('%.5s' * #ps))",
+              "target_property_name": "#fl"
+            },
+            {
+              "binding_type": "view",
+              "binding_condition": "always",
+              "source_property_name": "(#fl = 'k')",
+              "target_property_name": "#visible"
+            }
+          ],
+          "controls": [
+            {
+              "hover_btn@vc_ui.jucf_hover_only_button": {}
+            }
+          ]
+        }
+      }
+    ]
+  },
+
+  "jucf_slot_button@vc_ui.jucf_slot_button_wrapper": {
+    "$inner_slot_button": "vc_ui.jucf_slot_button_inner"
+  },
+
+  "jucf_pan_slot_button@vc_ui.jucf_slot_button_wrapper": {
+    "$inner_slot_button": "vc_ui.jucf_pan_slot_button_inner"
   },
 
   "jucf_highlight_slot_panel": {
@@ -2293,6 +2450,18 @@
         "binding_type": "view",
         "binding_condition": "always",
         "source_property_name": "(#fl = 'h')",
+        "target_property_name": "#fh1"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fl = 'k')",
+        "target_property_name": "#fh2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#fh1 or #fh2)",
         "target_property_name": "#fh"
       },
       {
