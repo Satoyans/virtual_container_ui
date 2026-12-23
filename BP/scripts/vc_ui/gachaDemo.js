@@ -483,7 +483,7 @@ export function openGachaDemo(player) {
                     hideFrame: true,
                     disableClick: true,
                     hideHover: true,
-                    labelText: "§e!? 昇格!!",
+                    labelText: "§e?!",
                 });
                 ui.hideElement(25);
             }
@@ -507,7 +507,7 @@ export function openGachaDemo(player) {
                     hideFrame: true,
                     disableClick: true,
                     hideHover: true,
-                    labelText: "§6!! 昇格 !!",
+                    labelText: "§6!!",
                 });
                 ui.hideElement(25);
             }
@@ -527,7 +527,6 @@ export function openGachaDemo(player) {
                     disableClick: true,
                     hideHover: true,
                 });
-                const isPromoted = state.shownRarity !== state.trueRarity;
                 ui.setTextElement(24, {
                     x: 170,
                     y: 140,
@@ -536,9 +535,7 @@ export function openGachaDemo(player) {
                     hideFrame: true,
                     disableClick: true,
                     hideHover: true,
-                    labelText: isPromoted
-                        ? `${trueMeta.color}${trueMeta.label} へ昇格!`
-                        : `${trueMeta.color}${trueMeta.label}!!`,
+                    labelText: `${trueMeta.color}${trueMeta.label}!!`,
                 });
                 ui.hideElement(25);
             }
@@ -680,7 +677,7 @@ export function openGachaDemo(player) {
                 hideFrame: true,
                 disableClick: true,
                 hideHover: true,
-                labelText: "§e!? 昇格!!",
+                labelText: "§e?!",
             });
         }
         else if (state.stage === "promoting1b") {
@@ -703,7 +700,7 @@ export function openGachaDemo(player) {
                 hideFrame: true,
                 disableClick: true,
                 hideHover: true,
-                labelText: "§6!! 昇格 !!",
+                labelText: "§6!!",
             });
         }
         else if (state.stage === "promoting2") {
