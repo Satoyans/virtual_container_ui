@@ -57,7 +57,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:jucf",
-			description: "アイテム名座標指定（旧 vc_ui:legacy）のデモ画面を開きます",
+			description: "旧カスタム UI のデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 			optionalParameters: [
@@ -85,7 +85,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: `vc_ui:legacy${showInventory ? ":inv" : ""} デモ画面を開きます。`,
+				message: "旧カスタム UI のデモ画面を開きます。",
 			};
 		},
 	);
@@ -93,7 +93,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:pan",
-			description: "2D パン移動（vc_ui:custom:pan）のデモ画面を開きます",
+			description: "2D パン移動のデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 			optionalParameters: [
@@ -128,7 +128,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: `vc_ui:custom:pan デモ画面を開きます（開始位置: ${label}）。`,
+				message: `2D パン移動のデモ画面を開きます（開始位置: ${label}）。`,
 			};
 		},
 	);
@@ -136,7 +136,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:skill",
-			description: "スキルツリー風プリセット（vc_ui:custom:skill）を開きます",
+			description: "スキルツリー風のデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 			optionalParameters: [
@@ -171,7 +171,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: `vc_ui:custom:skill 画面を開きます（開始位置: ${label}）。`,
+				message: `スキルツリー風のデモ画面を開きます（開始位置: ${label}）。`,
 			};
 		},
 	);
@@ -179,7 +179,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:custom",
-			description: "自前描画の透明キャンバス UI（vc_ui:custom / 465x262）を開きます",
+			description: "透明キャンバスのカスタム UI デモを開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 		},
@@ -200,7 +200,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: "vc_ui:custom 画面を開きます。",
+				message: "カスタム UI デモを開きます。",
 			};
 		},
 	);
@@ -208,7 +208,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:map",
-			description: "マッププリセット（vc_ui:custom:map）を開きます",
+			description: "ワールドマップのデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 		},
@@ -229,7 +229,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: "vc_ui:custom:map 画面を開きます。",
+				message: "ワールドマップのデモ画面を開きます。",
 			};
 		},
 	);
@@ -237,7 +237,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:gem",
-			description: "装備への宝石埋め込み UI（vc_ui:custom:gem）を開きます",
+			description: "装備への宝石埋め込みデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 		},
@@ -258,7 +258,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: "vc_ui:custom:gem 画面を開きます。",
+				message: "宝石埋め込みデモ画面を開きます。",
 			};
 		},
 	);
@@ -266,7 +266,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:gacha",
-			description: "色付きシュルカー演出付きガチャ UI（vc_ui:custom:gacha）を開きます",
+			description: "色付きシュルカー演出付きのガチャデモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 		},
@@ -287,7 +287,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: "vc_ui:custom:gacha 画面を開きます。",
+				message: "ガチャデモ画面を開きます。",
 			};
 		},
 	);
@@ -295,7 +295,7 @@ system.beforeEvents.startup.subscribe((event) => {
 	event.customCommandRegistry.registerCommand(
 		{
 			name: "vc:demo",
-			description: "README.md のデモを開きます。",
+			description: "機能紹介デモ画面を開きます",
 			permissionLevel: CommandPermissionLevel.Any,
 			cheatsRequired: false,
 			optionalParameters: [
@@ -322,7 +322,7 @@ system.beforeEvents.startup.subscribe((event) => {
 
 			return {
 				status: CustomCommandStatus.Success,
-				message: "vc:demoを送信しました。",
+				message: "デモ画面を開きます。",
 			};
 		},
 	);

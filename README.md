@@ -55,67 +55,52 @@ npm run deploy
 `src/vc_ui/index.ts` から `JucfContainer` を読み込むだけでカスタム UI を作成できます。
 
 ```ts
-import { Player } from "@minecraft/server";
+import { CommandPermissionLevel, CustomCommandStatus, Player, system } from "@minecraft/server";
 import { JucfContainer } from "./vc_ui/index";
 
-export function openSimpleMenu(player: Player): void {
-  const ui = new JucfContainer({
-    preset: "custom",
-    // showInventory: true, // 下部にプレイヤーインベントリを表示したい場合に指定
-  });
+function openSimpleMenu(player: Player): void {
+  const ui = new JucfContainer({ preset: "custom" });
 
-  // スロット番号が大きいほど前面に描画されます（背景 -> 装飾 -> 文字/ボタン/アイテム）
-  ui.setBackground(0, {
-    x: 80,
-    y: 40,
-    width: 305,
-    height: 170,
-    texturePath: "textures/ui/dialog_background_opaque",
-  })
-    .setLabel(1, {
-      x: 96,
-      y: 52,
-      width: 273,
-      height: 14,
-      labelText: "§eサンプルメニュー",
-    })
-    .setButton(2, {
-      x: 112,
-      y: 86,
-      width: 112,
-      height: 24,
-      labelText: "§aアクション",
-      onClick: ({ player: p }) => {
-        p.sendMessage("§aボタンがクリックされました");
-      },
-    })
-    .setElement(3, {
-      itemId: "minecraft:diamond",
-      x: 248,
-      y: 82,
-      width: 32,
-      height: 32,
-      frameStyle: "gold",
-      hoverText: "§bダイヤモンド",
-      lore: ["§7クリックで詳細ログを出力"],
-      onClick: ({ player: p }) => {
-        p.sendMessage("§bダイヤモンドをクリックしました");
-      },
-    })
-    .setButton(4, {
-      x: 356,
-      y: 48,
-      width: 18,
-      height: 18,
-      labelText: "§c×",
-      hoverText: "§c閉じる",
-      onClick: ({ player: p, ui: target }) => {
-        target.close(p);
-      },
-    })
-    .open(player);
+  ui.setButton(0, {
+    x: 176,
+    y: 118,
+    width: 112,
+    height: 26,
+    labelText: "§aクリック！",
+    onClick: ({ player: p, ui: target }) => {
+      p.sendMessage("§aボタンがクリックされました");
+      target.close(p);
+    },
+  }).open(player);
 }
+
+system.beforeEvents.startup.subscribe((event) => {
+  event.customCommandRegistry.registerCommand(
+    {
+      name: "vc:hello",
+      description: "シンプルなカスタム UI を開きます",
+      permissionLevel: CommandPermissionLevel.Any,
+      cheatsRequired: false,
+    },
+    (origin) => {
+      const entity = origin.sourceEntity;
+      if (!(entity instanceof Player)) {
+        return { status: CustomCommandStatus.Failure };
+      }
+
+      system.run(() => {
+        if (entity.isValid) {
+          openSimpleMenu(entity);
+        }
+      });
+
+      return { status: CustomCommandStatus.Success };
+    },
+  );
+});
 ```
+
+背景・枠色・サイズ切替やアニメーションを含む応用例は [src/demos/showcaseDemo.ts](src/demos/showcaseDemo.ts)（`/vc:demo`）を参照してください。
 
 ## 主要 API（`JucfContainer`）
 
