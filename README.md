@@ -1,6 +1,6 @@
 # Virtual Container UI (`virtual_container_ui`)
 
-<img width="1913" height="1008" alt="sample_gacha" src="https://github.com/user-attachments/assets/4c0cde1e-22b0-4887-aeb2-9f5bb8d0bcd5" />
+<img width="550" height="290" alt="sample_gacha" src="https://github.com/user-attachments/assets/01ecee63-e75a-4d9e-b399-7c3878538313" />
 
 Minecraft Bedrock Edition **1.26.70** の `VirtualContainer` と JSON UI を組み合わせ、**画面を閉じずにリアルタイム更新できる自由配置 UI** を構築するためのライブラリ兼サンプルです。
 
