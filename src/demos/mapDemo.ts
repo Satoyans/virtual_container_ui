@@ -324,7 +324,7 @@ export function openMapDemo(player: Player): void {
       lore: ["§7クリックで画面を閉じて移動"],
       onClick: ({ player: p, ui: target }) => {
         p.sendMessage(
-          `§a[map] ${wp.name} へテレポートしました §7(X=${coord.x}, Z=${coord.z})`
+          `§a[map] ${wp.name} へテレポートします §7(X=${coord.x}, Z=${coord.z})`
         );
         target.close(p);
       },
