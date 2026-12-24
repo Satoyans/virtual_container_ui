@@ -259,6 +259,7 @@ export class JucfContainer {
     lastTouchSlot = new Map();
     zoomConfig;
     zoomIndex = 0;
+    clearUnusedSlotsOnOpen;
     rawSlotChangeHandler;
     closeHandler;
     /**
@@ -269,6 +270,7 @@ export class JucfContainer {
         this.preset = preset;
         this.zoomConfig = resolveZoomConfig(options.zoom, preset);
         this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
+        this.clearUnusedSlotsOnOpen = options.clearUnusedSlotsOnOpen ?? true;
         this.rawSlotChangeHandler = options.onRawSlotChange;
         this.closeHandler = options.onClose;
         const requestedSize = options.size ??
@@ -328,6 +330,16 @@ export class JucfContainer {
         const hidden = new ItemStack(itemId, 1);
         hidden.nameTag = JUCF_HIDDEN_MARKER;
         this.container.setItem(physicalSlot, hidden);
+    }
+    clearUnusedCanvasPhysicalSlots() {
+        if (!this.container.title.startsWith("vc_ui:")) {
+            return;
+        }
+        for (let p = 0; p < this.canvasSlotLimit; p++) {
+            if (!this.physicalToLogical.has(p) && this.container.getItem(p) === undefined) {
+                this.writeHiddenMarker(p);
+            }
+        }
     }
     writeElementToPhysical(logicalSlot, physicalSlot, element) {
         this.container.setItem(physicalSlot, buildItemStack(physicalSlot, this.buildScaledElement(logicalSlot, element)));
@@ -816,6 +828,9 @@ export class JucfContainer {
     /** プレイヤーにこのコンテナ画面を開く（未登録時はグローバルイベントを自動登録する）。 */
     open(player) {
         registerJucfContainerEvents();
+        if (this.clearUnusedSlotsOnOpen) {
+            this.clearUnusedCanvasPhysicalSlots();
+        }
         activeContainers.set(this.container, this);
         try {
             this.container.open(player);

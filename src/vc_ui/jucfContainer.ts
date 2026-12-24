@@ -224,6 +224,11 @@ export interface JucfContainerOptions {
   panOrigin?: JucfPanOrigin;
   /** ズーム機能の有効化および設定。 */
   zoom?: boolean | JucfZoomOptions;
+  /**
+   * `true`（既定）の場合、`open()` 時に未使用の物理キャンバススロットへ `"vh"` マーカーを自動補完する。
+   * 再オープン時に退避先スロット（53, 52 等）へ前回の姿が残るのを防ぐために使用する。
+   */
+  clearUnusedSlotsOnOpen?: boolean;
   /** 管理外スロット（素のアイテムスロット等）が変化した際のコールバック。 */
   onRawSlotChange?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
   /** プレイヤーがコンテナを閉じた際のコールバック。 */
@@ -485,6 +490,7 @@ export class JucfContainer {
   private readonly lastTouchSlot = new Map<string, number>();
   private readonly zoomConfig?: ResolvedZoomConfig;
   private zoomIndex = 0;
+  private readonly clearUnusedSlotsOnOpen: boolean;
   private rawSlotChangeHandler?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
   private closeHandler?: (player: Player, ui: JucfContainer) => void;
 
@@ -496,6 +502,7 @@ export class JucfContainer {
     this.preset = preset;
     this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
+    this.clearUnusedSlotsOnOpen = options.clearUnusedSlotsOnOpen ?? true;
     this.rawSlotChangeHandler = options.onRawSlotChange;
     this.closeHandler = options.onClose;
 
@@ -564,6 +571,17 @@ export class JucfContainer {
     const hidden = new ItemStack(itemId, 1);
     hidden.nameTag = JUCF_HIDDEN_MARKER;
     this.container.setItem(physicalSlot, hidden);
+  }
+
+  private clearUnusedCanvasPhysicalSlots(): void {
+    if (!this.container.title.startsWith("vc_ui:")) {
+      return;
+    }
+    for (let p = 0; p < this.canvasSlotLimit; p++) {
+      if (!this.physicalToLogical.has(p) && this.container.getItem(p) === undefined) {
+        this.writeHiddenMarker(p);
+      }
+    }
   }
 
   private writeElementToPhysical(
@@ -1109,6 +1127,9 @@ export class JucfContainer {
   /** プレイヤーにこのコンテナ画面を開く（未登録時はグローバルイベントを自動登録する）。 */
   public open(player: Player): void {
     registerJucfContainerEvents();
+    if (this.clearUnusedSlotsOnOpen) {
+      this.clearUnusedCanvasPhysicalSlots();
+    }
     activeContainers.set(this.container, this);
     try {
       this.container.open(player);

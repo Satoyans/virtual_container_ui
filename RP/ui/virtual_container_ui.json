@@ -4937,6 +4937,9 @@
     ],
     "controls": [
       {
+        "hover_cache@vc_ui.custom_hover_cache": {}
+      },
+      {
         "hover_text@vc_ui.custom_hover_text": {}
       }
     ]
@@ -4977,6 +4980,9 @@
     ],
     "controls": [
       {
+        "hover_cache@vc_ui.custom_hover_cache": {}
+      },
+      {
         "highlight": {
           "type": "image",
           "texture": "textures/ui/White",
@@ -4998,11 +5004,18 @@
       }
     ]
   },
-  "custom_hover_text": {
-    "type": "custom",
-    "renderer": "hover_text_renderer",
-    "layer": 60,
-    "allow_clipping": false,
+  "custom_hover_cache": {
+    "type": "panel",
+    "size": [
+      1,
+      1
+    ],
+    "visible": false,
+    "property_bag": {
+      "#preserved_h": "",
+      "#ps": ";",
+      "#hvis": false
+    },
     "bindings": [
       {
         "binding_name": "#hover_text",
@@ -5012,9 +5025,46 @@
         "binding_condition": "always"
       },
       {
+        "binding_name": "#hover_text",
+        "binding_name_override": "#preserved_h",
+        "binding_type": "collection",
+        "binding_collection_name": "$custom_collection_name",
+        "binding_condition": "visibility_changed"
+      },
+      {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "source_property_name": "(#h = '')",
+        "target_property_name": "#he"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #he)",
+        "target_property_name": "#ne"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#h = #preserved_h)",
+        "target_property_name": "#eq"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #eq)",
+        "target_property_name": "#diff"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ne and #diff)",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #preserved_h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
         "target_property_name": "#p"
       },
       {
@@ -5028,6 +5078,30 @@
         "binding_condition": "always",
         "source_property_name": "(('%.3s' * #ps) = ';vc')",
         "target_property_name": "#ok"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#pl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #pl)",
+        "target_property_name": "#psl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #psl) = ';vh')",
+        "target_property_name": "#vh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #vh)",
+        "target_property_name": "#nvh"
       },
       {
         "binding_type": "view",
@@ -5056,8 +5130,38 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#ok and #fh)",
+        "source_property_name": "(#ok and #nvh)",
+        "target_property_name": "#ok2"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ok2 and #fh)",
+        "target_property_name": "#hvis"
+      }
+    ]
+  },
+  "custom_hover_text": {
+    "type": "custom",
+    "renderer": "hover_text_renderer",
+    "layer": 60,
+    "allow_clipping": false,
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_control_name": "hover_cache",
+        "resolve_sibling_scope": true,
+        "source_property_name": "#hvis",
         "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_control_name": "hover_cache",
+        "resolve_sibling_scope": true,
+        "source_property_name": "#ps",
+        "target_property_name": "#ps"
       },
       {
         "binding_type": "view",
@@ -5125,6 +5229,9 @@
         "source_property_name": "(#a1 - #f2s)",
         "target_property_name": "#hover_text"
       }
-    ]
+    ],
+    "property_bag": {
+      "#ps": ";"
+    }
   }
 }
