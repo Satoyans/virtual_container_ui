@@ -7,7 +7,7 @@
  *
  * @example
  * ```ts
- * import { JucfContainer } from "./vc_ui/index";
+ * import { JucfContainer } from "./VCUI/index";
  *
  * const ui = new JucfContainer({ preset: "custom" });
  * ui.setBackground(0, { x: 16, y: 24, width: 200, height: 120, texturePath: "textures/ui/dialog_background_opaque" })
@@ -215,7 +215,7 @@ export interface JucfContainerOptions {
   titleSuffix?: string;
   /**
    * `true` でプレイヤーインベントリを同時表示する。
-   * `preset: "custom"`（または省略時）は `vc_ui:custom:inv` タイトルが自動で選ばれる。
+   * `preset: "custom"`（または省略時）は `VCUI:custom:inv` タイトルが自動で選ばれる。
    */
   showInventory?: boolean;
   /** 使用する JSON UI プリセット。省略時は `"custom"`。 */
@@ -574,7 +574,7 @@ export class JucfContainer {
   }
 
   private clearUnusedCanvasPhysicalSlots(): void {
-    if (!this.container.title.startsWith("vc_ui:")) {
+    if (!this.container.title.startsWith("VCUI:")) {
       return;
     }
     for (let p = 0; p < this.canvasSlotLimit; p++) {
@@ -1143,9 +1143,9 @@ export class JucfContainer {
           : error instanceof Error
             ? error.message
             : String(error);
-      console.warn(`[vc_ui] JucfContainer の表示に失敗しました: ${reason}`);
+      console.warn(`[VCUI] JucfContainer の表示に失敗しました: ${reason}`);
       if (player.isValid) {
-        player.sendMessage(`§c[vc_ui] コンテナを開けませんでした: ${reason}`);
+        player.sendMessage(`§c[VCUI] コンテナを開けませんでした: ${reason}`);
       }
     }
   }

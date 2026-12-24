@@ -4,10 +4,10 @@ import {
   Player,
   VirtualContainerItemChangeAfterEvent,
 } from "@minecraft/server";
-import { JucfContainer, returnItemToPlayer } from "../vc_ui/index";
-import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "../vc_ui/index";
+import { JucfContainer, returnItemToPlayer } from "../VCUI/index";
+import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "../VCUI/index";
 
-const GEM_DYNAMIC_PROP_KEY = "vc_ui:gem_sockets";
+const GEM_DYNAMIC_PROP_KEY = "VCUI:gem_sockets";
 const GEM_LORE_PREFIX = "§5§r";
 const SOCKET_SLOTS = [50, 51, 52, 53] as const;
 const SOCKET_LABELS = ["上", "右", "下", "左"] as const;
@@ -492,7 +492,7 @@ export function openGemDemo(player: Player): void {
     y: 24,
     width: 457,
     height: 114,
-    texturePath: "textures/vc_ui/gem_arcane_bg",
+    texturePath: "textures/VCUI/gem_arcane_bg",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -502,7 +502,7 @@ export function openGemDemo(player: Player): void {
     y: 142,
     width: 136,
     height: 96,
-    texturePath: "textures/vc_ui/gem_info_panel_bg",
+    texturePath: "textures/VCUI/gem_info_panel_bg",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -513,7 +513,7 @@ export function openGemDemo(player: Player): void {
     y: 32,
     width: 28,
     height: 28,
-    texturePath: "textures/vc_ui/gem_orb_back",
+    texturePath: "textures/VCUI/gem_orb_back",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -523,7 +523,7 @@ export function openGemDemo(player: Player): void {
     y: 32,
     width: 28,
     height: 28,
-    texturePath: "textures/vc_ui/gem_orb_back",
+    texturePath: "textures/VCUI/gem_orb_back",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -534,7 +534,7 @@ export function openGemDemo(player: Player): void {
     y: 62,
     width: 40,
     height: 40,
-    texturePath: "textures/vc_ui/gem_orb_side",
+    texturePath: "textures/VCUI/gem_orb_side",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -544,7 +544,7 @@ export function openGemDemo(player: Player): void {
     y: 62,
     width: 40,
     height: 40,
-    texturePath: "textures/vc_ui/gem_orb_side",
+    texturePath: "textures/VCUI/gem_orb_side",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -555,7 +555,7 @@ export function openGemDemo(player: Player): void {
     y: 59,
     width: 46,
     height: 46,
-    texturePath: "textures/vc_ui/gem_orb_center",
+    texturePath: "textures/VCUI/gem_orb_center",
     frameStyle: "none",
     disableClick: true,
     hideHover: true,
@@ -573,7 +573,7 @@ export function openGemDemo(player: Player): void {
       y: ringPositions[i].y,
       width: 24,
       height: 24,
-      texturePath: "textures/vc_ui/gem_socket_ring",
+      texturePath: "textures/VCUI/gem_socket_ring",
       frameStyle: "none",
       disableClick: true,
       hideHover: true,

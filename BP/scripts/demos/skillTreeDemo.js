@@ -1,4 +1,4 @@
-import { JucfContainer } from "../vc_ui/index";
+import { JucfContainer } from "../VCUI/index";
 const INITIAL_SP = 12;
 const NODE_SIZE = 22;
 const CENTER_X = 320;

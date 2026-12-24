@@ -1,4 +1,4 @@
-import { JucfContainer } from "../vc_ui/index";
+import { JucfContainer } from "../VCUI/index";
 /**
  * マップ画像に対応するワールド座標範囲（仮値）。
  * 実際のワールド範囲へ差し替えることで現在地マーカーの対応位置を調整できます。
@@ -20,21 +20,21 @@ const CATEGORY_META = {
     town: {
         label: "拠点",
         color: "§6",
-        texture: "textures/vc_ui/map_pin_town",
+        texture: "textures/VCUI/map_pin_town",
     },
     port: {
         label: "海・水辺",
         color: "§b",
-        texture: "textures/vc_ui/map_pin_port",
+        texture: "textures/VCUI/map_pin_port",
     },
     landmark: {
         label: "施設・自然",
         color: "§c",
-        texture: "textures/vc_ui/map_pin_landmark",
+        texture: "textures/VCUI/map_pin_landmark",
     },
 };
-const SELECTED_PIN_TEXTURE = "textures/vc_ui/map_pin_selected";
-const PLAYER_MARKER_TEXTURE = "textures/vc_ui/map_pin_player";
+const SELECTED_PIN_TEXTURE = "textures/VCUI/map_pin_selected";
+const PLAYER_MARKER_TEXTURE = "textures/VCUI/map_pin_player";
 export const MAP_WAYPOINTS = [
     {
         id: "port_town",
@@ -318,7 +318,7 @@ export function openMapDemo(player) {
         y: MAP_IMG_Y,
         width: MAP_IMG_W,
         height: MAP_IMG_H,
-        texturePath: "textures/vc_ui/world_map",
+        texturePath: "textures/VCUI/world_map",
         frameStyle: "none",
         disableClick: true,
         hideHover: true,

@@ -2,11 +2,11 @@
  * @file main.ts
  * @description
  * サンプルアドオンのエントリポイント。
- * カスタムコマンド（`/vc:open`, `/vc:jucf`, `/vc:pan`, `/vc:skill`, `/vc:custom`, `/vc:map`, `/vc:gem`, `/vc:gacha`, `/vc:demo`）
- * およびテスト用イベント（コンパス使用・`vc_ui:test` ログ出力）を登録する。
+ * カスタムコマンド（`/vcui:open`, `/vcui:jucf`, `/vcui:pan`, `/vcui:skill`, `/vcui:custom`, `/vcui:map`, `/vcui:gem`, `/vcui:gacha`, `/vcui:demo`）
+ * およびテスト用イベント（コンパス使用・`VCUI:test` ログ出力）を登録する。
  */
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system, world } from "@minecraft/server";
-import { registerJucfContainerEvents } from "./vc_ui/index";
+import { registerJucfContainerEvents } from "./VCUI/index";
 import { DEFAULT_CONTAINER_SIZE, VC_TITLE_PREFIX, clampContainerSize, openCustomDemo, openJucfDemo, openJucfPanDemo, openSampleVirtualContainer } from "./demos/basicDemos";
 import { openSkillTreeDemo } from "./demos/skillTreeDemo";
 import { openMapDemo } from "./demos/mapDemo";
@@ -16,7 +16,7 @@ import { openShowcaseDemo } from "./demos/showcaseDemo";
 registerJucfContainerEvents();
 system.beforeEvents.startup.subscribe((event) => {
     event.customCommandRegistry.registerCommand({
-        name: "vc:open",
+        name: "vcui:open",
         description: "バーチャルコンテナのテスト画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -46,7 +46,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:jucf",
+        name: "vcui:jucf",
         description: "旧カスタム UI のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -76,7 +76,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:pan",
+        name: "vcui:pan",
         description: "2D パン移動のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -112,7 +112,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:skill",
+        name: "vcui:skill",
         description: "スキルツリー風のデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -148,7 +148,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:custom",
+        name: "vcui:custom",
         description: "透明キャンバスのカスタム UI デモを開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -171,7 +171,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:map",
+        name: "vcui:map",
         description: "ワールドマップのデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -194,7 +194,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:gem",
+        name: "vcui:gem",
         description: "装備への宝石埋め込みデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -217,7 +217,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:gacha",
+        name: "vcui:gacha",
         description: "色付きシュルカー演出付きのガチャデモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -240,7 +240,7 @@ system.beforeEvents.startup.subscribe((event) => {
         };
     });
     event.customCommandRegistry.registerCommand({
-        name: "vc:demo",
+        name: "vcui:demo",
         description: "機能紹介デモ画面を開きます",
         permissionLevel: CommandPermissionLevel.Any,
         cheatsRequired: false,
@@ -281,7 +281,7 @@ world.afterEvents.virtualContainerItemChange.subscribe((event) => {
     }
     const beforeId = event.beforeItemStack?.typeId ?? "empty";
     const afterId = event.itemStack?.typeId ?? "empty";
-    const message = `[vc_ui] slot ${event.slot}: ${beforeId} -> ${afterId}`;
+    const message = `[VCUI] slot ${event.slot}: ${beforeId} -> ${afterId}`;
     console.warn(message);
     if (event.player.isValid) {
         event.player.sendMessage(`§a${message}`);
@@ -292,7 +292,7 @@ world.afterEvents.virtualContainerClose.subscribe((event) => {
         return;
     }
     const filledCount = event.items.filter((item) => item !== undefined).length;
-    const message = `[vc_ui] closed (${event.reason}) / items: ${filledCount}/${event.items.length}`;
+    const message = `[VCUI] closed (${event.reason}) / items: ${filledCount}/${event.items.length}`;
     console.warn(message);
     if (event.player.isValid) {
         event.player.sendMessage(`§7${message}`);

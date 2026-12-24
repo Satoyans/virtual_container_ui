@@ -1,5 +1,5 @@
 import { EnchantmentTypes, ItemStack, system } from "@minecraft/server";
-import { JucfContainer } from "../vc_ui/index";
+import { JucfContainer } from "../VCUI/index";
 const PROMOTION_SHAKE_STEPS = [
     [-2, 0],
     [2, -1],
@@ -33,7 +33,7 @@ const RARITY_META = {
         label: "N",
         color: "§7",
         shulkerId: "minecraft:light_gray_shulker_box",
-        cardTex: "textures/vc_ui/gacha_card_n",
+        cardTex: "textures/VCUI/gacha_card_n",
         frameStyle: "dark_dim",
         openSound: "random.pop",
         openPitch: 1.0,
@@ -43,7 +43,7 @@ const RARITY_META = {
         label: "R",
         color: "§b",
         shulkerId: "minecraft:light_blue_shulker_box",
-        cardTex: "textures/vc_ui/gacha_card_r",
+        cardTex: "textures/VCUI/gacha_card_r",
         frameStyle: "default",
         openSound: "note.chime",
         openPitch: 1.2,
@@ -53,7 +53,7 @@ const RARITY_META = {
         label: "SR",
         color: "§d",
         shulkerId: "minecraft:purple_shulker_box",
-        cardTex: "textures/vc_ui/gacha_card_sr",
+        cardTex: "textures/VCUI/gacha_card_sr",
         frameStyle: "green",
         openSound: "random.orb",
         openPitch: 1.1,
@@ -63,18 +63,18 @@ const RARITY_META = {
         label: "SSR",
         color: "§6",
         shulkerId: "minecraft:yellow_shulker_box",
-        cardTex: "textures/vc_ui/gacha_card_ssr",
+        cardTex: "textures/VCUI/gacha_card_ssr",
         frameStyle: "gold",
         openSound: "random.levelup",
         openPitch: 1.0,
     },
 };
-const FLASH_TEXTURE = "textures/vc_ui/gacha_flash";
-const BTN_GOLD = "textures/vc_ui/gacha_btn_gold";
-const BTN_BLUE = "textures/vc_ui/gacha_btn_blue";
-const BTN_EMERALD = "textures/vc_ui/gacha_btn_emerald";
-const BTN_DARK = "textures/vc_ui/gacha_btn_dark";
-const BTN_CLOSE = "textures/vc_ui/gacha_btn_close";
+const FLASH_TEXTURE = "textures/VCUI/gacha_flash";
+const BTN_GOLD = "textures/VCUI/gacha_btn_gold";
+const BTN_BLUE = "textures/VCUI/gacha_btn_blue";
+const BTN_EMERALD = "textures/VCUI/gacha_btn_emerald";
+const BTN_DARK = "textures/VCUI/gacha_btn_dark";
+const BTN_CLOSE = "textures/VCUI/gacha_btn_close";
 const GACHA_POOLS = {
     weapon: {
         SSR: [
@@ -978,7 +978,7 @@ export function openGachaDemo(player) {
             y: 52,
             width: 298,
             height: 136,
-            texturePath: "textures/vc_ui/gem_info_panel_bg",
+            texturePath: "textures/VCUI/gem_info_panel_bg",
             frameStyle: "none",
             disableClick: true,
             hideHover: true,
@@ -1093,7 +1093,7 @@ export function openGachaDemo(player) {
         y: 24,
         width: 457,
         height: 214,
-        texturePath: "textures/vc_ui/gacha_stage_bg",
+        texturePath: "textures/VCUI/gacha_stage_bg",
         frameStyle: "none",
         disableClick: true,
         hideHover: true,

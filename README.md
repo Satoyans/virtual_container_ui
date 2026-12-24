@@ -42,21 +42,21 @@ npm run deploy
 
 | コマンド | タイトル接頭辞 | 内容 |
 | --- | --- | --- |
-| `/vc:demo [no ui]` | `vc_ui:custom` | 背景・枠色・サイズ切替・アニメーション・素のコンテナ比較（`noUI`）デモ |
-| `/vc:custom` | `vc_ui:custom` | 透明キャンバス（`465×262`）の描画デモ |
-| `/vc:map` | `vc_ui:custom:map` | ワールドマップ |
-| `/vc:gem` | `vc_ui:custom:gem` | ジュエリー装着 |
-| `/vc:gacha` | `vc_ui:custom:gacha` | 武器／素材ガチャ |
-| `/vc:skill [x] [y]` | `vc_ui:custom:skill` | 2D パン＋ズーム対応スキルツリー風デモ |
-| `/vc:pan [x] [y]` | `vc_ui:custom:pan` | 2D パン移動（`640×360`）の試作デモ |
+| `/vcui:demo [no ui]` | `VCUI:custom` | 背景・枠色・サイズ切替・アニメーション・素のコンテナ比較（`noUI`）デモ |
+| `/vcui:custom` | `VCUI:custom` | 透明キャンバス（`465×262`）の描画デモ |
+| `/vcui:map` | `VCUI:custom:map` | ワールドマップ |
+| `/vcui:gem` | `VCUI:custom:gem` | ジュエリー装着 |
+| `/vcui:gacha` | `VCUI:custom:gacha` | 武器／素材ガチャ |
+| `/vcui:skill [x] [y]` | `VCUI:custom:skill` | 2D パン＋ズーム対応スキルツリー風デモ |
+| `/vcui:pan [x] [y]` | `VCUI:custom:pan` | 2D パン移動（`640×360`）の試作デモ |
 
 ## クイックスタート
 
-`src/vc_ui/index.ts` から `JucfContainer` を読み込むだけでカスタム UI を作成できます。
+`src/VCUI/index.ts` から `JucfContainer` を読み込むだけでカスタム UI を作成できます。
 
 ```ts
 import { CommandPermissionLevel, CustomCommandStatus, Player, system } from "@minecraft/server";
-import { JucfContainer } from "./vc_ui/index";
+import { JucfContainer } from "./VCUI/index";
 
 function openSimpleMenu(player: Player): void {
   const ui = new JucfContainer({ preset: "custom" });
@@ -77,7 +77,7 @@ function openSimpleMenu(player: Player): void {
 system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
-      name: "vc:hello",
+      name: "vcui:hello",
       description: "シンプルなカスタム UI を開きます",
       permissionLevel: CommandPermissionLevel.Any,
       cheatsRequired: false,
@@ -100,7 +100,7 @@ system.beforeEvents.startup.subscribe((event) => {
 });
 ```
 
-背景・枠色・サイズ切替やアニメーションを含む応用例は [src/demos/showcaseDemo.ts](src/demos/showcaseDemo.ts)（`/vc:demo`）を参照してください。
+背景・枠色・サイズ切替やアニメーションを含む応用例は [src/demos/showcaseDemo.ts](src/demos/showcaseDemo.ts)（`/vcui:demo`）を参照してください。
 
 ## 主要 API（`JucfContainer`）
 
@@ -120,7 +120,7 @@ system.beforeEvents.startup.subscribe((event) => {
 | `setRawItem(slot, item)` / `getRawItem(slot)` | 素のアイテムスロットを直接読み書き |
 | `open(player)` / `close(player?)` / `isOpen()` / `getViewers()` | 画面の開閉と閲覧状態取得 |
 
-詳細な型定義・オプション説明は [src/vc_ui/jucfContainer.ts](src/vc_ui/jucfContainer.ts) および [src/vc_ui/layoutCodec.ts](src/vc_ui/layoutCodec.ts) の JSDoc コメントを参照してください。
+詳細な型定義・オプション説明は [src/VCUI/jucfContainer.ts](src/VCUI/jucfContainer.ts) および [src/VCUI/layoutCodec.ts](src/VCUI/layoutCodec.ts) の JSDoc コメントを参照してください。
 
 ## 設計メモ・運用上の注意点
 
@@ -134,12 +134,12 @@ system.beforeEvents.startup.subscribe((event) => {
 ```text
 .
 ├── BP/                         # Behavior Pack（manifest.json / コンパイル済み scripts/）
-├── RP/                         # Resource Pack（manifest.json / ui/ / textures/vc_ui/）
+├── RP/                         # Resource Pack（manifest.json / ui/ / textures/VCUI/）
 ├── scripts/
 │   └── deploy.mjs              # 開発用パック配置スクリプト
 ├── src/
 │   ├── main.ts                 # サンプルコマンド登録エントリ
-│   ├── vc_ui/                  # コアライブラリ（公開利用時はここを参照）
+│   ├── VCUI/                   # コアライブラリ（公開利用時はここを参照）
 │   │   ├── index.ts            # 集約エクスポート
 │   │   ├── jucfContainer.ts    # JucfContainer クラス・イベント管理
 │   │   └── layoutCodec.ts      # 63B ヘッダ v3 エンコーダ / デコーダ

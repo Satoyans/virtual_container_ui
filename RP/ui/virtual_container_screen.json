@@ -17,7 +17,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "source_property_name": "(('%.12s' * #ts) = ';VCUI:custom')",
         "target_property_name": "#ec"
       },
       {
@@ -66,7 +66,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "source_property_name": "(('%.12s' * #ts) = ';VCUI:custom')",
         "target_property_name": "#ec"
       },
       {
@@ -101,7 +101,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.13s' * #ts) = ';vc_ui:custom')",
+        "source_property_name": "(('%.12s' * #ts) = ';VCUI:custom')",
         "target_property_name": "#ec"
       },
       {
@@ -125,11 +125,11 @@
         "array_name": "controls",
         "operation": "insert_front",
         "value": [
-          { "vc_ui_overlay@vc_ui.debug_banner_bound": { "ignored": true } },
-          { "vc_ui_legacy_root@vc_ui.legacy_vc_root": { "ignored": true } },
-          { "vc_ui_custom_pan_root@vc_ui.custom_pan_vc_root": {} },
-          { "vc_ui_custom_skill_root@vc_ui.custom_skill_vc_root": {} },
-          { "vc_ui_custom_root@vc_ui.custom_vc_root": {} }
+          { "VCUI_overlay@VCUI.debug_banner_bound": { "ignored": true } },
+          { "VCUI_legacy_root@VCUI.legacy_vc_root": { "ignored": true } },
+          { "VCUI_custom_pan_root@VCUI.custom_pan_vc_root": {} },
+          { "VCUI_custom_skill_root@VCUI.custom_skill_vc_root": {} },
+          { "VCUI_custom_root@VCUI.custom_vc_root": {} }
         ]
       },
       {

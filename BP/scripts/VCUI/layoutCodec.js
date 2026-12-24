@@ -12,23 +12,23 @@ export const JUCF_HEADER_MARKER = "vc";
 /** 固定長ヘッダ部のバイト長（UTF-8 ASCII 63B）。 */
 export const JUCF_HEADER_BYTES = 63;
 /** 旧標準プリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
-export const JUCF_PRESET_PREFIX = "vc_ui:legacy";
+export const JUCF_PRESET_PREFIX = "VCUI:legacy";
 /** 旧インベントリ付きプリセット用タイトル接頭辞（現在は JSON UI 側で `ignored: true`）。 */
-export const JUCF_PRESET_INV_PREFIX = "vc_ui:legacy:inv";
+export const JUCF_PRESET_INV_PREFIX = "VCUI:legacy:inv";
 /** 2D パン移動デモ用タイトル接頭辞。 */
-export const JUCF_PRESET_PAN_PREFIX = "vc_ui:custom:pan";
+export const JUCF_PRESET_PAN_PREFIX = "VCUI:custom:pan";
 /** スキルツリー用タイトル接頭辞。 */
-export const JUCF_PRESET_SKILL_PREFIX = "vc_ui:custom:skill";
+export const JUCF_PRESET_SKILL_PREFIX = "VCUI:custom:skill";
 /** 自前描画透明キャンバス（`465×262`）の標準プリセット用タイトル接頭辞。 */
-export const JUCF_PRESET_CUSTOM_PREFIX = "vc_ui:custom";
+export const JUCF_PRESET_CUSTOM_PREFIX = "VCUI:custom";
 /** `custom` 透明キャンバス + プレイヤーインベントリ表示用タイトル接頭辞。 */
-export const JUCF_PRESET_CUSTOM_INV_PREFIX = "vc_ui:custom:inv";
+export const JUCF_PRESET_CUSTOM_INV_PREFIX = "VCUI:custom:inv";
 /** マッププリセット用タイトル接頭辞（`custom` 互換）。 */
-export const JUCF_PRESET_MAP_PREFIX = "vc_ui:custom:map";
+export const JUCF_PRESET_MAP_PREFIX = "VCUI:custom:map";
 /** 宝石ソケットプリセット用タイトル接頭辞（`custom` 互換・インベントリ＆素スロット 50..53 表示）。 */
-export const JUCF_PRESET_GEM_PREFIX = "vc_ui:custom:gem";
+export const JUCF_PRESET_GEM_PREFIX = "VCUI:custom:gem";
 /** ガチャプリセット用タイトル接頭辞（`custom` 互換）。 */
-export const JUCF_PRESET_GACHA_PREFIX = "vc_ui:custom:gacha";
+export const JUCF_PRESET_GACHA_PREFIX = "VCUI:custom:gacha";
 /** 非表示スロットを示すマーカー文字列（JSON UI の空文字保持対策として非空値を使う）。 */
 export const JUCF_HIDDEN_MARKER = "vh";
 /** `custom` 透明キャンバスの基準幅（px）。 */

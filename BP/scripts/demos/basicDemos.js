@@ -1,12 +1,12 @@
 /**
  * @file basicDemos.ts
  * @description
- * 基本プリセット（`vc_ui:test`・旧 `vc_ui:legacy`・`vc_ui:custom`・`vc_ui:custom:pan`）の
+ * 基本プリセット（`VCUI:test`・旧 `VCUI:legacy`・`VCUI:custom`・`VCUI:custom:pan`）の
  * サンプル画面実装。
  */
 import { ItemStack, VirtualContainerOpenError, world, } from "@minecraft/server";
-import { JucfContainer } from "../vc_ui/index";
-export const VC_TITLE_PREFIX = "vc_ui:";
+import { JucfContainer } from "../VCUI/index";
+export const VC_TITLE_PREFIX = "VCUI:";
 export const DEFAULT_CONTAINER_SIZE = 27;
 const MIN_CONTAINER_SIZE = 1;
 const MAX_CONTAINER_SIZE = 54;
@@ -52,9 +52,9 @@ export function openSampleVirtualContainer(player, requestedSize = DEFAULT_CONTA
             : error instanceof Error
                 ? error.message
                 : String(error);
-        console.warn(`[vc_ui] VirtualContainer の表示に失敗しました: ${reason}`);
+        console.warn(`[VCUI] VirtualContainer の表示に失敗しました: ${reason}`);
         if (player.isValid) {
-            player.sendMessage(`§c[vc_ui] コンテナを開けませんでした: ${reason}`);
+            player.sendMessage(`§c[VCUI] コンテナを開けませんでした: ${reason}`);
         }
     }
 }
@@ -429,7 +429,7 @@ export function openCustomDemo(player) {
         },
         {
             label: "ブルー",
-            texturePath: "textures/vc_ui/l_bl",
+            texturePath: "textures/VCUI/l_bl",
             frameStyle: "none",
             headerTex: "textures/ui/cell_image_darkgrey",
         },

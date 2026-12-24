@@ -2,10 +2,10 @@
  * @file index.ts
  * @description
  * `virtual_container_ui` コアライブラリの公開エントリポイント。
- * 利用側の Script からは `"./vc_ui/index"`（別ディレクトリからは `"../vc_ui/index"`）を import する。
+ * 利用側の Script からは `"./VCUI/index"`（別ディレクトリからは `"../VCUI/index"`）を import する。
  *
  * @remarks
- * Bedrock の Script API（ESM）ではディレクトリ省略形 import（`"./vc_ui"`）が解決されないため、
+ * Bedrock の Script API（ESM）ではディレクトリ省略形 import（`"./VCUI"`）が解決されないため、
  * 必ず `/index` まで明示すること。
  */
 export { JUCF_CANVAS_SLOTS, JUCF_DEFAULT_VIEWPORT_HEIGHT, JUCF_DEFAULT_VIEWPORT_WIDTH, JUCF_DEFAULT_ZOOM_STEPS, JUCF_HUD_SLOT_START, JUCF_ZOOM_IN_SLOT, JUCF_ZOOM_LABEL_SLOT, JUCF_ZOOM_OUT_SLOT, JucfContainer, registerJucfContainerEvents, returnItemToPlayer, } from "./jucfContainer";

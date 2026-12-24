@@ -2,14 +2,14 @@
  * @file showcaseDemo.ts
  * @description
  * 背景・枠色・ブロック・サイズ切替、モード A/B トグル、毎 tick の移動／ゲージ伸縮、
- * および `noUI` 比較（素の `VirtualContainer` との違い確認）を備えた `/vc:demo` 用ショーケースデモ。
+ * および `noUI` 比較（素の `VirtualContainer` との違い確認）を備えた `/vcui:demo` 用ショーケースデモ。
  */
 
 import { Player, system, world } from "@minecraft/server";
-import { JucfContainer } from "../vc_ui/index";
+import { JucfContainer } from "../VCUI/index";
 
 /**
- * クイックスタートをベースにした機能紹介デモ画面（`/vc:demo`）を開く。
+ * クイックスタートをベースにした機能紹介デモ画面（`/vcui:demo`）を開く。
  *
  * @param player 表示対象のプレイヤー。
  * @param noUI `true` の場合はタイトル先頭へ `§r` を付けて JSON UI 判定から外し、素のコンテナで比較表示する。
@@ -44,7 +44,7 @@ export function openShowcaseDemo(player: Player, noUI = false): void {
 		{ label: "標準", texturePath: "textures/ui/dialog_background_opaque" },
 		{ label: "ダーク", texturePath: "textures/ui/cell_image_darkgrey" },
 		{ label: "黒曜石", texturePath: "textures/blocks/obsidian" },
-		{ label: "ブルー", texturePath: "textures/vc_ui/l_bl" },
+		{ label: "ブルー", texturePath: "textures/VCUI/l_bl" },
 		{ label: "透明", texturePath: "" },
 	];
 	const diamondFrames: ReadonlyArray<{
