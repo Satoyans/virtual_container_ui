@@ -42,6 +42,7 @@ npm run deploy
 
 | コマンド | タイトル接頭辞 | 内容 |
 | --- | --- | --- |
+| `/vc:demo [no ui]` | `vc_ui:custom` | 背景・枠色・サイズ切替・アニメーション・素のコンテナ比較（`noUI`）デモ |
 | `/vc:custom` | `vc_ui:custom` | 透明キャンバス（`465×262`）の描画デモ |
 | `/vc:map` | `vc_ui:custom:map` | ワールドマップ |
 | `/vc:gem` | `vc_ui:custom:gem` | ジュエリー装着 |
@@ -162,7 +163,8 @@ export function openSimpleMenu(player: Player): void {
 │       ├── skillTreeDemo.ts    # skill
 │       ├── mapDemo.ts          # map
 │       ├── gemDemo.ts          # gem
-│       └── gachaDemo.ts        # gacha
+│       ├── gachaDemo.ts        # gacha
+│       └── showcaseDemo.ts     # demo
 ├── docs/                       # 設計・検証ログ（トピック別）
 ├── package.json
 ├── tsconfig.json

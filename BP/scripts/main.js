@@ -2,7 +2,7 @@
  * @file main.ts
  * @description
  * サンプルアドオンのエントリポイント。
- * カスタムコマンド（`/vc:open`, `/vc:jucf`, `/vc:pan`, `/vc:skill`, `/vc:custom`, `/vc:map`, `/vc:gem`, `/vc:gacha`）
+ * カスタムコマンド（`/vc:open`, `/vc:jucf`, `/vc:pan`, `/vc:skill`, `/vc:custom`, `/vc:map`, `/vc:gem`, `/vc:gacha`, `/vc:demo`）
  * およびテスト用イベント（コンパス使用・`vc_ui:test` ログ出力）を登録する。
  */
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system, world } from "@minecraft/server";
@@ -12,6 +12,7 @@ import { openSkillTreeDemo } from "./demos/skillTreeDemo";
 import { openMapDemo } from "./demos/mapDemo";
 import { openGemDemo } from "./demos/gemDemo";
 import { openGachaDemo } from "./demos/gachaDemo";
+import { openShowcaseDemo } from "./demos/showcaseDemo";
 registerJucfContainerEvents();
 system.beforeEvents.startup.subscribe((event) => {
     event.customCommandRegistry.registerCommand({
@@ -236,6 +237,35 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: "vc_ui:custom:gacha 画面を開きます。",
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vc:demo",
+        description: "README.md のデモを開きます。",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+        optionalParameters: [
+            {
+                name: "no ui",
+                type: CustomCommandParamType.Boolean,
+            },
+        ],
+    }, (origin, noUI) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        system.run(() => {
+            if (entity.isValid) {
+                openShowcaseDemo(entity, noUI === true);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: "vc:demoを送信しました。",
         };
     });
 });
