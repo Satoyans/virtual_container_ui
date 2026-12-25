@@ -13,6 +13,7 @@ import { openMapDemo } from "./demos/mapDemo";
 import { openGemDemo } from "./demos/gemDemo";
 import { openGachaDemo } from "./demos/gachaDemo";
 import { openShowcaseDemo } from "./demos/showcaseDemo";
+import { openSpellbookDemo } from "./demos/spellbookDemo";
 registerJucfContainerEvents();
 system.beforeEvents.startup.subscribe((event) => {
     event.customCommandRegistry.registerCommand({
@@ -266,6 +267,29 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: "デモ画面を開きます。",
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vcui:spellbook",
+        description: "Ars Nouveau 風のスペルブック UI を開きます",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+    }, (origin) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        system.run(() => {
+            if (entity.isValid) {
+                openSpellbookDemo(entity);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: "スペルブック UI を開きます。",
         };
     });
 });
