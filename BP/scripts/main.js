@@ -14,7 +14,9 @@ import { openGemDemo } from "./demos/gemDemo";
 import { openGachaDemo } from "./demos/gachaDemo";
 import { openShowcaseDemo } from "./demos/showcaseDemo";
 import { openSpellbookDemo } from "./demos/spellbookDemo";
+import { openQuestBoardDemo, registerQuestBoardEvents } from "./demos/questBoardDemo";
 registerJucfContainerEvents();
+registerQuestBoardEvents();
 system.beforeEvents.startup.subscribe((event) => {
     event.customCommandRegistry.registerCommand({
         name: "vcui:open",
@@ -290,6 +292,29 @@ system.beforeEvents.startup.subscribe((event) => {
         return {
             status: CustomCommandStatus.Success,
             message: "スペルブック UI を開きます。",
+        };
+    });
+    event.customCommandRegistry.registerCommand({
+        name: "vcui:quest",
+        description: "RPG ギルド風のクエストボード UI を開きます",
+        permissionLevel: CommandPermissionLevel.Any,
+        cheatsRequired: false,
+    }, (origin) => {
+        const entity = origin.sourceEntity;
+        if (!(entity instanceof Player)) {
+            return {
+                status: CustomCommandStatus.Failure,
+                message: "このコマンドはプレイヤーのみ実行できます。",
+            };
+        }
+        system.run(() => {
+            if (entity.isValid) {
+                openQuestBoardDemo(entity);
+            }
+        });
+        return {
+            status: CustomCommandStatus.Success,
+            message: "クエストボードを開きます。",
         };
     });
 });
