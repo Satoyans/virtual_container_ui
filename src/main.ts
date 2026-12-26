@@ -16,6 +16,7 @@ import { openGachaDemo } from "./demos/gachaDemo";
 import { openShowcaseDemo } from "./demos/showcaseDemo";
 import { openSpellbookDemo } from "./demos/spellbookDemo";
 import { openQuestBoardDemo, registerQuestBoardEvents } from "./demos/questBoardDemo";
+import { openLoadingDemo } from "./demos/loadingDemo";
 
 registerJucfContainerEvents();
 registerQuestBoardEvents();
@@ -384,6 +385,44 @@ system.beforeEvents.startup.subscribe((event) => {
 			return {
 				status: CustomCommandStatus.Success,
 				message: "クエストボードを開きます。",
+			};
+		},
+	);
+
+	event.customCommandRegistry.registerCommand(
+		{
+			name: "vcui:loading",
+			description: "村人とゾンビのローディング画面を表示します",
+			permissionLevel: CommandPermissionLevel.Any,
+			cheatsRequired: false,
+			optionalParameters: [
+				{
+					name: "seconds",
+					type: CustomCommandParamType.Integer,
+				},
+			],
+		},
+		(origin, seconds?: number) => {
+			const entity = origin.sourceEntity;
+			if (!(entity instanceof Player)) {
+				return {
+					status: CustomCommandStatus.Failure,
+					message: "このコマンドはプレイヤーのみ実行できます。",
+				};
+			}
+
+			system.run(() => {
+				if (entity.isValid) {
+					openLoadingDemo(entity, seconds);
+				}
+			});
+
+			return {
+				status: CustomCommandStatus.Success,
+				message:
+					typeof seconds === "number" && seconds > 0
+						? `ローディング画面を開きます（${seconds} 秒後に自動終了）。`
+						: "ローディング画面を開きます。",
 			};
 		},
 	);
