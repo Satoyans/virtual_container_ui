@@ -597,7 +597,7 @@ export function openQuestBoardDemo(player: Player): void {
       const row = Math.floor(i / 2);
       const cardX = 42 + col * 110;
       const cardY = 58 + row * 52;
-      const shortTitle = quest.title.length > 6 ? `${quest.title.slice(0, 6)}…` : quest.title;
+      const shortTitle = quest.title.length > 8 ? `${quest.title.slice(0, 8)}…` : quest.title;
 
       // カード本体（背景＋クリック領域）
       ui.setElement(cardSlot, {
@@ -639,13 +639,13 @@ export function openQuestBoardDemo(player: Player): void {
 
       // カード右側にタイトル＆状態テキストを独立配置（アイコンと重ならない）
       ui.setLabel(textSlot, {
-        x: cardX + 24,
-        y: cardY + 8,
-        width: 76,
-        height: 34,
+        x: cardX + 23,
+        y: cardY + 6,
+        width: 78,
+        height: 38,
         hideFrame: true,
         hideHover: true,
-        labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §0${shortTitle}\n${statusBadge}`,
+        labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}]\n§0${shortTitle}\n${statusBadge}`,
       });
     }
 
@@ -713,12 +713,12 @@ export function openQuestBoardDemo(player: Player): void {
       lore: [`§7依頼主: §f${quest.client}`, `§7獲得ポイント: §e+${quest.guildPoints} pt`],
     });
 
-    // 依頼主＆説明
+    // 依頼主＆説明（3行まで表示できるよう高さを確保）
     ui.setLabel(SLOT_DETAIL_DESC, {
-      x: 278,
-      y: 88,
-      width: 138,
-      height: 22,
+      x: 276,
+      y: 86,
+      width: 142,
+      height: 32,
       hideFrame: true,
       labelText: `§8依頼主: ${quest.client}\n§0${quest.description}`,
       hoverText: "§e依頼内容",
@@ -727,12 +727,12 @@ export function openQuestBoardDemo(player: Player): void {
 
     // 達成条件
     ui.setLabel(SLOT_DETAIL_COND, {
-      x: 278,
-      y: 112,
-      width: 138,
+      x: 276,
+      y: 119,
+      width: 142,
       height: 14,
       hideFrame: true,
-      labelText: `§4条件: §0${quest.conditionText}`,
+      labelText: `§4目標: §0${quest.conditionText}`,
       hoverText: "§e達成条件",
       lore: [`§f${quest.conditionText}`],
     });
@@ -740,9 +740,9 @@ export function openQuestBoardDemo(player: Player): void {
     // 進捗バー（背景 + 伸縮本体 + テキスト）
     ui.setBackground(SLOT_BAR_BG, {
       x: 280,
-      y: 130,
+      y: 135,
       width: 136,
-      height: 10,
+      height: 9,
       texturePath: TEX_BAR_BG,
     });
 
@@ -751,9 +751,9 @@ export function openQuestBoardDemo(player: Player): void {
     if (fillW > 0) {
       ui.setBackground(SLOT_BAR_FILL, {
         x: 282,
-        y: 132,
+        y: 137,
         width: fillW,
-        height: 6,
+        height: 5,
         texturePath: ratio >= 1 ? TEX_BAR_GREEN : TEX_BAR_BLUE,
       });
     } else {
@@ -763,12 +763,12 @@ export function openQuestBoardDemo(player: Player): void {
     const pct = Math.round(ratio * 100);
     ui.setLabel(SLOT_BAR_TEXT, {
       x: 280,
-      y: 141,
+      y: 144,
       width: 136,
-      height: 12,
+      height: 11,
       hideFrame: true,
       hideHover: true,
-      labelText: `§8進捗: §0${entry.progress} / ${quest.targetCount} (${pct}%)`,
+      labelText: `§8進捗: §0${entry.progress} / ${quest.targetCount} (${pct}％)`,
     });
 
     // 報酬アイテム枠（最大 2 枠）
@@ -783,7 +783,7 @@ export function openQuestBoardDemo(player: Player): void {
         itemId: reward.itemId,
         amount: reward.amount,
         x: 318 + i * 36,
-        y: 158,
+        y: 159,
         width: 22,
         height: 22,
         showItem: true,
