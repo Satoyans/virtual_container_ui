@@ -112,6 +112,11 @@ export interface JucfSlotLayout {
   hideHover?: boolean;
   /** `true` でクリック判定を無効化。 */
   disableClick?: boolean;
+  /**
+   * `true` の場合、`nameTag` には 63B ヘッダ（大文字フラグ）とテクスチャパスのみを入れ、
+   * `labelText` と `hoverText` を `lore` 側から切り分けて表示する。
+   */
+  useLoreText?: boolean;
   /** 付属サブ画像（最大 2 件）。 */
   subImages?: JucfSubImage[];
 }
@@ -136,6 +141,8 @@ export interface DecodedJucfHeader {
   hideHover: boolean;
   /** クリック無効フラグ。 */
   disableClick: boolean;
+  /** `lore` テキストモードフラグ。 */
+  useLoreText: boolean;
   /** 要素幅（px）。 */
   width: number;
   /** 要素高さ（px）。 */
@@ -196,9 +203,9 @@ export function formatSize4(value: number): string {
   return String(clamped).padStart(4, " ");
 }
 
-/** 数値を `0..255` の範囲で右詰め 3 桁文字列に整形する。 */
+/** 数値を `0..999` の範囲で右詰め 3 桁文字列に整形する。 */
 export function formatUint3(value: number): string {
-  const clamped = clampInt(value, 0, 255);
+  const clamped = clampInt(value, 0, 999);
   return String(clamped).padStart(3, " ");
 }
 
@@ -351,6 +358,128 @@ export function encodeJucfSkillTitle(
 }
 
 /**
+ * `ItemStack.setLore` の 1 行 50 文字上限に収まるよう、改行および文字数で安全に分割する。
+ */
+function splitLoreLines(text: string, maxChars = 50): string[] {
+  const out: string[] = [];
+  for (const rawLine of text.split("\n")) {
+    if (rawLine.length <= maxChars) {
+      out.push(rawLine);
+      continue;
+    }
+    let idx = 0;
+    while (idx < rawLine.length) {
+      let end = Math.min(rawLine.length, idx + maxChars);
+      // 末尾が "§" 単体で切れるのを防ぐ
+      if (end < rawLine.length && rawLine[end - 1] === "§") {
+        end -= 1;
+      }
+      out.push(rawLine.slice(idx, end));
+      idx = end;
+    }
+  }
+  return out;
+}
+
+/**
+ * `nameTag` と `lore` のペアを生成する。
+ * `layout.useLoreText` が `true` の場合は、`nameTag` へ 63B ヘッダ（大文字フラグ）と
+ * テクスチャパスのみを入れ、`labelText` と `hoverText` を `lore` 配列へ分離して格納する。
+ */
+export function encodeJucfItemPayload(
+  displayName: string,
+  layout: JucfSlotLayout,
+  slotIndex = 0,
+  extraLore?: string[]
+): { nameTag: string; lore: string[] } {
+  if (!layout.useLoreText) {
+    return {
+      nameTag: encodeJucfItemName(displayName, layout, slotIndex),
+      lore: extraLore ? [...extraLore] : [],
+    };
+  }
+
+  const width = layout.width ?? DEFAULT_SLOT_WIDTH;
+  const height = layout.height ?? DEFAULT_SLOT_HEIGHT;
+  const gridCol = slotIndex % 9;
+  const gridRow = Math.floor(slotIndex / 9);
+  const offX = layout.x - gridCol;
+  const offY = layout.y - gridRow;
+
+  const customTexturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
+  const rawLabel = layout.labelText ?? (layout.mode === "text" ? displayName : "");
+  const rawHover =
+    layout.hoverText !== undefined
+      ? layout.hoverText
+      : layout.mode === "image"
+        ? ""
+        : displayName;
+
+  const frameStyle: JucfFrameStyle =
+    layout.frameStyle ?? (layout.hideFrame ? "none" : "default");
+  const resolvedTexturePath =
+    customTexturePath ||
+    (frameStyle === "dark_dim"
+      ? DARK_CELL_TEXTURE
+      : frameStyle === "none"
+        ? ""
+        : DEFAULT_CELL_TEXTURE);
+
+  const showItem = layout.showItem ?? (layout.mode ? layout.mode === "item" : true);
+  const showImage = resolvedTexturePath.length > 0;
+  const showText = rawLabel.length > 0;
+
+  const maskBits = (showItem ? 1 : 0) + (showImage ? 2 : 0) + (showText ? 4 : 0);
+  const maskChar = MASK_CHARS[maskBits];
+
+  const hideHover = layout.hideHover ?? (layout.mode === "image" && layout.hoverText === undefined);
+  const disableClick = layout.disableClick ?? false;
+
+  const styleChar = STYLE_TO_CHAR[frameStyle];
+  // lore テキストモードでは大文字フラグ（H/N/K/X）を使用
+  const flagChar = disableClick
+    ? hideHover
+      ? "X"
+      : "K"
+    : hideHover
+      ? "N"
+      : "H";
+
+  const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
+  const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
+
+  const field1 = resolvedTexturePath;
+  const labelLines = rawLabel.length > 0 ? splitLoreLines(`§r${rawLabel}`, 50) : [];
+  const hoverHeadLines =
+    !hideHover && rawHover.length > 0 ? splitLoreLines(`§r${rawHover}`, 50) : [];
+  const extraLines =
+    !hideHover && extraLore && extraLore.length > 0
+      ? extraLore.flatMap((line) => splitLoreLines(line, 50))
+      : [];
+
+  const allLore = [...labelLines, ...hoverHeadLines, ...extraLines].slice(0, 20);
+  const usedLabelLineCount = Math.min(labelLines.length, allLore.length);
+  const labelJoined = allLore.slice(0, usedLabelLineCount).join("\n");
+
+  const len1 = utf8ByteLength(field1);
+  const len2 = utf8ByteLength(labelJoined);
+
+  const nameTag =
+    `${JUCF_HEADER_MARKER}` +
+    `${maskChar}${styleChar}${flagChar}` +
+    `${formatSize4(width)}` +
+    `${formatSize4(height)}` +
+    `${formatSigned4(offX)}` +
+    `${formatSigned4(offY)}` +
+    `${sub1}${sub2}` +
+    `${formatUint3(len1)}` +
+    `${formatUint3(len2)}` +
+    `${field1}`;
+
+  return { nameTag, lore: allLore };
+}
+
+/**
  * 63 バイト固定長 ASCII ヘッダ v3 + 可変長 3 フィールド（UTF-8 バイト長指定）を生成する。
  *
  * ```
@@ -493,10 +622,12 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
   const maskIndex = MASK_CHARS.indexOf(stripped[2] as (typeof MASK_CHARS)[number]);
   const frameStyle = CHAR_TO_STYLE[stripped[3]];
   const flagChar = stripped[4];
+  const flagLower = flagChar.toLowerCase();
+  const useLoreText = flagChar !== flagLower;
   if (
     maskIndex < 0 ||
     !frameStyle ||
-    (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")
+    (flagLower !== "h" && flagLower !== "n" && flagLower !== "k" && flagLower !== "x")
   ) {
     return undefined;
   }
@@ -541,8 +672,9 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
     showText,
     frameStyle,
     hideFrame: frameStyle === "none",
-    hideHover: flagChar === "n" || flagChar === "x",
-    disableClick: flagChar === "k" || flagChar === "x",
+    hideHover: flagLower === "n" || flagLower === "x",
+    disableClick: flagLower === "k" || flagLower === "x",
+    useLoreText,
     width,
     height,
     offsetX,

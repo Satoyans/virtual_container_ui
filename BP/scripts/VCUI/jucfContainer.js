@@ -24,7 +24,7 @@
  * ```
  */
 import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { CUSTOM_CANVAS_HEIGHT, CUSTOM_CANVAS_WIDTH, DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_CUSTOM_INV_PREFIX, JUCF_PRESET_CUSTOM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemName, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+import { CUSTOM_CANVAS_HEIGHT, CUSTOM_CANVAS_WIDTH, DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_CUSTOM_INV_PREFIX, JUCF_PRESET_CUSTOM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemPayload, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
 /** 通常プリセットでキャンバス領域に割り当てるスロット数。 */
 export const JUCF_CANVAS_SLOTS = 51;
 /** ヘッダ固定 HUD スロットの開始番号。 */
@@ -97,7 +97,7 @@ function buildItemStack(slot, element) {
     }
     const frameStyle = element.frameStyle ??
         (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
-    item.nameTag = encodeJucfItemName(element.name ?? "", {
+    const payload = encodeJucfItemPayload(element.name ?? "", {
         x: element.x,
         y: element.y,
         width: element.width ?? DEFAULT_SLOT_WIDTH,
@@ -111,10 +111,12 @@ function buildItemStack(slot, element) {
         hideFrame: element.hideFrame ?? false,
         hideHover: element.hideHover,
         disableClick: element.disableClick ?? false,
+        useLoreText: element.useLoreText ?? false,
         subImages: element.subImages,
-    }, slot);
-    if (element.lore && element.lore.length > 0) {
-        item.setLore(element.lore);
+    }, slot, element.lore);
+    item.nameTag = payload.nameTag;
+    if (payload.lore.length > 0) {
+        item.setLore(payload.lore);
     }
     return item;
 }

@@ -54,6 +54,7 @@ import {
   JucfPanOrigin,
   JucfSubImage,
   encodeJucfItemName,
+  encodeJucfItemPayload,
   encodeJucfPanTitle,
   encodeJucfSkillTitle,
   hasJucfHeader,
@@ -164,6 +165,11 @@ export interface JucfElementOptions {
   hideHover?: boolean;
   /** `true` でクリック判定を無効化。 */
   disableClick?: boolean;
+  /**
+   * `true` の場合、`nameTag` にフラグ（63B ヘッダ）とテクスチャパスのみを入れ、
+   * `labelText` と `hoverText` を `lore` から切り分けて表示する。
+   */
+  useLoreText?: boolean;
   /**
    * タッチ操作（`InputMode.Touch`）時の挙動制御。
    * - `true`: 1 タップ目で即座に `onClick` を実行（閉じる・確定ボタン等向け）
@@ -303,7 +309,7 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
   const frameStyle =
     element.frameStyle ??
     (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
-  item.nameTag = encodeJucfItemName(
+  const payload = encodeJucfItemPayload(
     element.name ?? "",
     {
       x: element.x,
@@ -319,12 +325,15 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
       hideFrame: element.hideFrame ?? false,
       hideHover: element.hideHover,
       disableClick: element.disableClick ?? false,
+      useLoreText: element.useLoreText ?? false,
       subImages: element.subImages,
     },
-    slot
+    slot,
+    element.lore
   );
-  if (element.lore && element.lore.length > 0) {
-    item.setLore(element.lore);
+  item.nameTag = payload.nameTag;
+  if (payload.lore.length > 0) {
+    item.setLore(payload.lore);
   }
   return item;
 }

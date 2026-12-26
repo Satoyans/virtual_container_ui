@@ -63,6 +63,7 @@ export {
   PAN_VIEWPORT_WIDTH,
   decodeJucfHeader,
   encodeJucfItemName,
+  encodeJucfItemPayload,
   encodeJucfPanTitle,
   encodeJucfSkillTitle,
   formatSigned4,

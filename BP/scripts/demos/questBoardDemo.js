@@ -52,6 +52,8 @@ const SLOT_REWARD_START = 26; // 26..27
 const SLOT_ACTION_MAIN = 28;
 const SLOT_ACTION_ABANDON = 29;
 const SLOT_ACTION_DEBUG = 30;
+const SLOT_CLOSE_BTN = 31;
+const SLOT_CARD_TEXT_START = 32; // 32..37 (カード右側テキスト専用)
 const CATEGORY_TABS = [
     { id: "all", label: "すべて" },
     { id: "hunt", label: "討伐" },
@@ -444,9 +446,9 @@ export function openQuestBoardDemo(player) {
         const completedCount = Object.values(data.quests).filter((e) => e.clearCount > 0).length;
         const rankLabel = getGuildRankLabel(data.guildPoints);
         ui.setElement(SLOT_GUILD_BADGE, {
-            x: 276,
+            x: 256,
             y: 28,
-            width: 150,
+            width: 148,
             height: 17,
             showItem: false,
             texturePath: TEX_BADGE_GUILD,
@@ -458,6 +460,24 @@ export function openQuestBoardDemo(player) {
                 `§7累計ギルドポイント: §e${data.guildPoints} pt`,
                 `§7クリア済み依頼数: §a${completedCount} / ${QUEST_LIST.length}`,
             ],
+        });
+        // 右上：閉じる（×）ボタン
+        ui.setElement(SLOT_CLOSE_BTN, {
+            x: 408,
+            y: 28,
+            width: 18,
+            height: 17,
+            showItem: false,
+            texturePath: TEX_BTN_ABANDON,
+            hideFrame: true,
+            labelText: "§f§l×",
+            hoverText: "§c閉じる",
+            lore: ["§7クリックでクエストボードを閉じます"],
+            touchSingleTap: true,
+            onClick: ({ player: p, ui: target }) => {
+                playSoundSafe(p, "random.click", 0.9, 0.5);
+                target.close(p);
+            },
         });
     };
     // --- 左側：依頼書カード一覧＆ページ送り ---
@@ -471,10 +491,12 @@ export function openQuestBoardDemo(player) {
         for (let i = 0; i < CARDS_PER_PAGE; i++) {
             const cardSlot = SLOT_CARD_START + i;
             const iconSlot = SLOT_CARD_ICON_START + i;
+            const textSlot = SLOT_CARD_TEXT_START + i;
             const quest = filtered[startIdx + i];
             if (!quest) {
                 ui.hideElement(cardSlot);
                 ui.hideElement(iconSlot);
+                ui.hideElement(textSlot);
                 continue;
             }
             const entry = getEntry(data, quest.id);
@@ -504,7 +526,8 @@ export function openQuestBoardDemo(player) {
             const row = Math.floor(i / 2);
             const cardX = 42 + col * 110;
             const cardY = 58 + row * 52;
-            const shortTitle = quest.title.length > 7 ? `${quest.title.slice(0, 7)}…` : quest.title;
+            const shortTitle = quest.title.length > 6 ? `${quest.title.slice(0, 6)}…` : quest.title;
+            // カード本体（背景＋クリック領域）
             ui.setElement(cardSlot, {
                 x: cardX,
                 y: cardY,
@@ -513,7 +536,6 @@ export function openQuestBoardDemo(player) {
                 showItem: false,
                 texturePath: cardTex,
                 hideFrame: true,
-                labelText: `    ${RANK_COLOR[quest.rank]}[${quest.rank}] §0${shortTitle}\n    ${statusBadge}`,
                 hoverText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §f${quest.title}`,
                 lore: [
                     `§7依頼主: §f${quest.client}`,
@@ -529,17 +551,27 @@ export function openQuestBoardDemo(player) {
                     renderDetailPanel();
                 },
             });
-            // カード左端に象徴アイテムアイコンを重ねて表示
+            // カード左端に象徴アイテムアイコンを配置（テキスト領域と独立配置）
             ui.setElement(iconSlot, {
                 itemId: quest.iconItemId,
-                x: cardX + 7,
-                y: cardY + 15,
+                x: cardX + 6,
+                y: cardY + 16,
                 width: 16,
                 height: 16,
                 showItem: true,
                 hideFrame: true,
                 hideHover: true,
                 disableClick: true,
+            });
+            // カード右側にタイトル＆状態テキストを独立配置（アイコンと重ならない）
+            ui.setLabel(textSlot, {
+                x: cardX + 24,
+                y: cardY + 8,
+                width: 76,
+                height: 34,
+                hideFrame: true,
+                hideHover: true,
+                labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §0${shortTitle}\n${statusBadge}`,
             });
         }
         // ページ送りボタン
@@ -593,35 +625,38 @@ export function openQuestBoardDemo(player) {
         const quest = QUEST_MAP.get(selectedQuestId) ?? QUEST_LIST[0];
         const entry = getEntry(data, quest.id);
         const isReady = entry.status === "active" && entry.progress >= quest.targetCount;
-        // タイトル＆ランク
+        // タイトル＆ランク（lore テキストモード検証）
         ui.setLabel(SLOT_DETAIL_TITLE, {
             x: 278,
             y: 62,
             width: 136,
             height: 18,
             hideFrame: true,
+            useLoreText: true,
             labelText: `${RANK_COLOR[quest.rank]}§l[${quest.rank}] §0${quest.title}`,
             hoverText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §f${quest.title}`,
             lore: [`§7依頼主: §f${quest.client}`, `§7獲得ポイント: §e+${quest.guildPoints} pt`],
         });
-        // 依頼主＆説明
+        // 依頼主＆説明（lore テキストモード検証）
         ui.setLabel(SLOT_DETAIL_DESC, {
             x: 278,
             y: 88,
             width: 138,
             height: 22,
             hideFrame: true,
+            useLoreText: true,
             labelText: `§8依頼主: ${quest.client}\n§0${quest.description}`,
             hoverText: "§e依頼内容",
             lore: [`§f${quest.description}`],
         });
-        // 達成条件
+        // 達成条件（lore テキストモード検証）
         ui.setLabel(SLOT_DETAIL_COND, {
             x: 278,
             y: 112,
             width: 138,
             height: 14,
             hideFrame: true,
+            useLoreText: true,
             labelText: `§4条件: §0${quest.conditionText}`,
             hoverText: "§e達成条件",
             lore: [`§f${quest.conditionText}`],
