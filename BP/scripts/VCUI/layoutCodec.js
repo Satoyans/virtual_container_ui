@@ -230,25 +230,24 @@ export function encodeJucfSkillTitle(origin = "center", displayTitle = "スキ�
     return `${JUCF_PRESET_SKILL_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 /**
- * `ItemStack.setLore` の 1 行 50 文字上限に収まるよう、改行および文字数で安全に分割する。
+ * `ItemStack.setLore` の 1 要素 50 文字上限に収まるよう分割する。
+ * 50 文字以内であれば `\n` を含んだまま 1 要素にまとめ、要素間に Bedrock の
+ * デフォルト装飾（`§5§o` 等）が自動挿入されてバイト長がズレるのを防ぐ。
  */
 function splitLoreLines(text, maxChars = 50) {
+    if (text.length <= maxChars) {
+        return [text];
+    }
     const out = [];
-    for (const rawLine of text.split("\n")) {
-        if (rawLine.length <= maxChars) {
-            out.push(rawLine);
-            continue;
+    let idx = 0;
+    while (idx < text.length) {
+        let end = Math.min(text.length, idx + maxChars);
+        // 末尾が "§" 単体で切れるのを防ぐ
+        if (end < text.length && text[end - 1] === "§") {
+            end -= 1;
         }
-        let idx = 0;
-        while (idx < rawLine.length) {
-            let end = Math.min(rawLine.length, idx + maxChars);
-            // 末尾が "§" 単体で切れるのを防ぐ
-            if (end < rawLine.length && rawLine[end - 1] === "§") {
-                end -= 1;
-            }
-            out.push(rawLine.slice(idx, end));
-            idx = end;
-        }
+        out.push(text.slice(idx, end));
+        idx = end;
     }
     return out;
 }

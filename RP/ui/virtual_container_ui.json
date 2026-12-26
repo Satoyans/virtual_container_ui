@@ -4815,7 +4815,7 @@
             {
               "binding_type": "view",
               "binding_condition": "always_when_visible",
-              "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
+              "source_property_name": "('§z' + (#bd - #f1s) - '§z§r\n§r§5§o' - '§z§r\n§5§o' - '§z§r\n§r§o§5' - '§z§r\n§o§5' - '§z§r\n' - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
               "target_property_name": "#a1c"
             },
             {
@@ -5116,7 +5116,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
+        "source_property_name": "('§z' + (#bd - #f1s) - '§z§r\n§r§5§o' - '§z§r\n§5§o' - '§z§r\n§r§o§5' - '§z§r\n§o§5' - '§z§r\n' - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
         "target_property_name": "#a1c"
       },
       {
@@ -5140,7 +5140,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "('§z' + #hr - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
+        "source_property_name": "('§z' + #hr - '§z§r\n§r§5§o' - '§z§r\n§5§o' - '§z§r\n§r§o§5' - '§z§r\n§o§5' - '§z§r\n' - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
         "target_property_name": "#hover_text"
       }
     ]
