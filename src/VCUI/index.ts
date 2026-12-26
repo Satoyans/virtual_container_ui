@@ -35,6 +35,7 @@ export type {
   JucfPanOrigin,
   JucfPreset,
   JucfSubImage,
+  JucfTextAlign,
   JucfZoomOptions,
 } from "./jucfContainer";
 
@@ -66,6 +67,7 @@ export {
   encodeJucfItemPayload,
   encodeJucfPanTitle,
   encodeJucfSkillTitle,
+  estimateMinecraftTextWidth,
   formatSigned4,
   formatSize4,
   formatUint3,

@@ -24,7 +24,7 @@
  * ```
  */
 import { InputMode, ItemStack, VirtualContainerOpenError, system, world, } from "@minecraft/server";
-import { CUSTOM_CANVAS_HEIGHT, CUSTOM_CANVAS_WIDTH, DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_CUSTOM_INV_PREFIX, JUCF_PRESET_CUSTOM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemPayload, encodeJucfPanTitle, encodeJucfSkillTitle, hasJucfHeader, } from "./layoutCodec";
+import { CUSTOM_CANVAS_HEIGHT, CUSTOM_CANVAS_WIDTH, DEFAULT_SLOT_HEIGHT, DEFAULT_SLOT_WIDTH, JUCF_HIDDEN_MARKER, JUCF_PRESET_CUSTOM_INV_PREFIX, JUCF_PRESET_CUSTOM_PREFIX, JUCF_PRESET_GACHA_PREFIX, JUCF_PRESET_GEM_PREFIX, JUCF_PRESET_INV_PREFIX, JUCF_PRESET_MAP_PREFIX, JUCF_PRESET_PAN_PREFIX, JUCF_PRESET_PREFIX, JUCF_PRESET_SKILL_PREFIX, encodeJucfItemPayload, encodeJucfPanTitle, encodeJucfSkillTitle, estimateMinecraftTextWidth, hasJucfHeader, } from "./layoutCodec";
 /** 通常プリセットでキャンバス領域に割り当てるスロット数。 */
 export const JUCF_CANVAS_SLOTS = 51;
 /** ヘッダ固定 HUD スロットの開始番号。 */
@@ -98,10 +98,29 @@ function buildItemStack(slot, element) {
     const frameStyle = element.frameStyle ??
         (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
     const inheritedLore = element.lore ?? (element.itemStack ? item.getLore() : undefined);
+    let resolvedX = element.x;
+    let resolvedWidth = element.width ?? DEFAULT_SLOT_WIDTH;
+    const resolvedLabel = element.labelText ?? (element.mode === "text" ? element.name ?? "" : "");
+    const isPlainTextOnly = (frameStyle === "none" || element.hideFrame === true) &&
+        !element.texturePath &&
+        element.showItem !== true;
+    if (isPlainTextOnly &&
+        resolvedLabel.length > 0 &&
+        (element.textAlign === "left" || element.textAlign === "right")) {
+        const layoutWidth = estimateMinecraftTextWidth(resolvedLabel);
+        const safeWidth = Math.max(12, Math.ceil(layoutWidth * 1.15) + 10);
+        if (element.textAlign === "left") {
+            resolvedX = Math.round(element.x + layoutWidth / 2 - safeWidth / 2);
+        }
+        else {
+            resolvedX = Math.round(element.x + resolvedWidth - layoutWidth / 2 - safeWidth / 2);
+        }
+        resolvedWidth = safeWidth;
+    }
     const payload = encodeJucfItemPayload(element.name ?? "", {
-        x: element.x,
+        x: resolvedX,
         y: element.y,
-        width: element.width ?? DEFAULT_SLOT_WIDTH,
+        width: resolvedWidth,
         height: element.height ?? DEFAULT_SLOT_HEIGHT,
         mode: element.mode ?? (element.showItem === undefined ? "item" : undefined),
         showItem: element.showItem,

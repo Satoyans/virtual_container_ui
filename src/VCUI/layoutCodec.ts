@@ -350,6 +350,78 @@ export function encodeJucfSkillTitle(
   return `${JUCF_PRESET_SKILL_PREFIX}${formatSigned4(offX)}${formatSigned4(offY)}${displayTitle}`;
 }
 
+/** 要素のテキスト水平揃え指定（ラベル枠なし要素で座標自動補正に使用）。 */
+export type JucfTextAlign = "left" | "center" | "right";
+
+/**
+ * Minecraft Bedrock JSON UI の中央揃えレイアウト計算幅（px）を推定する。
+ *
+ * Smooth Japanese Font では実描画幅（全角 約 7px）より広いレイアウト幅（全角 約 9.6px）で
+ * 描画開始 X 座標（`boxCenter - layoutWidth / 2`）および折り返し位置が計算されるため、
+ * `textAlign: "left"` の左端合わせにはこのレイアウト幅を用いる。
+ */
+export function estimateMinecraftTextWidth(text: string): number {
+  if (!text) {
+    return 0;
+  }
+  let maxLineWidth = 0;
+  let lineWidth = 0;
+  let bold = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch === "§" && i + 1 < text.length) {
+      const code = text[i + 1].toLowerCase();
+      if (code === "l") {
+        bold = true;
+      } else if (code === "r" || /^[0-9a-g]$/.test(code)) {
+        bold = false;
+      }
+      i += 1;
+      continue;
+    }
+    if (ch === "\n") {
+      if (lineWidth > maxLineWidth) {
+        maxLineWidth = lineWidth;
+      }
+      lineWidth = 0;
+      bold = false;
+      continue;
+    }
+
+    const codePoint = ch.charCodeAt(0);
+    let charWidth: number;
+    if (codePoint <= 0x7f) {
+      if (" ilI!.,:;'|".includes(ch)) {
+        charWidth = 2.4;
+      } else if ("()/-".includes(ch)) {
+        charWidth = 3.0;
+      } else if (ch >= "0" && ch <= "9") {
+        // Bedrock の半角数字は 0..9 等幅
+        charWidth = 3.8;
+      } else if ("[]".includes(ch)) {
+        charWidth = 4.2;
+      } else if (ch >= "A" && ch <= "Z") {
+        charWidth = 4.4;
+      } else {
+        charWidth = 3.8;
+      }
+    } else {
+      // 全角文字：Bedrock JSON UI の中央揃え・改行計算におけるレイアウト幅（実測補正値）
+      charWidth = 9.8;
+    }
+    if (bold) {
+      charWidth += 1.4;
+    }
+    lineWidth += charWidth;
+  }
+
+  if (lineWidth > maxLineWidth) {
+    maxLineWidth = lineWidth;
+  }
+  return maxLineWidth;
+}
+
 /**
  * `ItemStack.setLore` の 1 要素 50 文字上限に収まるよう分割する。
  * 50 文字以内であれば `\n` を含んだまま 1 要素にまとめ、要素間に Bedrock の

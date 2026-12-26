@@ -53,14 +53,16 @@ import {
   JucfFrameStyle,
   JucfPanOrigin,
   JucfSubImage,
+  JucfTextAlign,
   encodeJucfItemName,
   encodeJucfItemPayload,
   encodeJucfPanTitle,
   encodeJucfSkillTitle,
+  estimateMinecraftTextWidth,
   hasJucfHeader,
 } from "./layoutCodec";
 
-export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage };
+export type { JucfDisplayMode, JucfFrameStyle, JucfPanOrigin, JucfSubImage, JucfTextAlign };
 
 /**
  * 利用する JSON UI プリセット種別。
@@ -155,6 +157,12 @@ export interface JucfElementOptions {
   texturePath?: string;
   /** 要素上に重ねて描画するラベル文字列。 */
   labelText?: string;
+  /**
+   * ラベルの水平揃え指定（既定 `"center"`）。
+   * `"left"` / `"right"` 指定時、枠・背景なしのテキスト要素であれば推定文字幅から
+   * 描画用 `x` / `width` を自動逆算して指定位置へ揃える。
+   */
+  textAlign?: JucfTextAlign;
   /** ホバー時にツールチップとして表示するタイトル文字列。 */
   hoverText?: string;
   /** 枠のビジュアルスタイル。 */
@@ -305,12 +313,36 @@ function buildItemStack(slot: number, element: JucfElementOptions): ItemStack {
     element.frameStyle ??
     (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
   const inheritedLore = element.lore ?? (element.itemStack ? item.getLore() : undefined);
+
+  let resolvedX = element.x;
+  let resolvedWidth = element.width ?? DEFAULT_SLOT_WIDTH;
+  const resolvedLabel = element.labelText ?? (element.mode === "text" ? element.name ?? "" : "");
+  const isPlainTextOnly =
+    (frameStyle === "none" || element.hideFrame === true) &&
+    !element.texturePath &&
+    element.showItem !== true;
+
+  if (
+    isPlainTextOnly &&
+    resolvedLabel.length > 0 &&
+    (element.textAlign === "left" || element.textAlign === "right")
+  ) {
+    const layoutWidth = estimateMinecraftTextWidth(resolvedLabel);
+    const safeWidth = Math.max(12, Math.ceil(layoutWidth * 1.15) + 10);
+    if (element.textAlign === "left") {
+      resolvedX = Math.round(element.x + layoutWidth / 2 - safeWidth / 2);
+    } else {
+      resolvedX = Math.round(element.x + resolvedWidth - layoutWidth / 2 - safeWidth / 2);
+    }
+    resolvedWidth = safeWidth;
+  }
+
   const payload = encodeJucfItemPayload(
     element.name ?? "",
     {
-      x: element.x,
+      x: resolvedX,
       y: element.y,
-      width: element.width ?? DEFAULT_SLOT_WIDTH,
+      width: resolvedWidth,
       height: element.height ?? DEFAULT_SLOT_HEIGHT,
       mode: element.mode ?? (element.showItem === undefined ? "item" : undefined),
       showItem: element.showItem,

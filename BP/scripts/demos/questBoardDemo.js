@@ -556,14 +556,15 @@ export function openQuestBoardDemo(player) {
                     renderDetailPanel();
                 },
             });
-            // カード左上角（アイテムの上あたり）にクエストランクを配置
+            // カード左上角（アイテムの上あたり）にクエストランクを左詰めで配置
             ui.setLabel(rankSlot, {
-                x: cardX + 4,
+                x: cardX + 7,
                 y: cardY + 5,
                 width: 20,
                 height: 11,
                 hideFrame: true,
                 hideHover: true,
+                textAlign: "left",
                 labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}]`,
             });
             // カード左端に象徴アイテムアイコンを配置（テキスト領域と独立配置）
@@ -640,28 +641,30 @@ export function openQuestBoardDemo(player) {
         const quest = QUEST_MAP.get(selectedQuestId) ?? QUEST_LIST[0];
         const entry = getEntry(data, quest.id);
         const isReady = entry.status === "active" && entry.progress >= quest.targetCount;
-        // タイトル＆ランク（上仕切り線の上・左寄り）
+        // タイトル＆ランク（上仕切り線の上・左詰め x=280）
         ui.setLabel(SLOT_DETAIL_TITLE, {
-            x: 274,
+            x: 280,
             y: 60,
-            width: 126,
+            width: 120,
             height: 13,
             hideFrame: true,
+            textAlign: "left",
             labelText: `${RANK_COLOR[quest.rank]}§l[${quest.rank}] §0${quest.title}`,
             hoverText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §f${quest.title}`,
             lore: [`§7依頼主: §f${quest.client}`, `§7獲得ポイント: §e+${quest.guildPoints} pt`],
         });
-        // 依頼主（タイトル下・上仕切り線のすぐ上・左寄り）
+        // 依頼主（タイトル下・上仕切り線のすぐ上・左詰め x=280）
         ui.setLabel(SLOT_DETAIL_CLIENT, {
-            x: 268,
+            x: 280,
             y: 73,
-            width: 100,
+            width: 136,
             height: 12,
             hideFrame: true,
             hideHover: true,
+            textAlign: "left",
             labelText: `§8依頼主: ${quest.client}`,
         });
-        // 依頼説明（上仕切り線のすぐ下）
+        // 依頼説明（上仕切り線のすぐ下・複数行折り返しのため中央揃え）
         ui.setLabel(SLOT_DETAIL_DESC, {
             x: 276,
             y: 89,
@@ -672,37 +675,40 @@ export function openQuestBoardDemo(player) {
             hoverText: "§e依頼内容",
             lore: [`§f${quest.description}`],
         });
-        // 達成条件見出し（「目標:」を左詰めで固定配置）
+        // 達成条件見出し（「目標:」を左詰め x=280 で配置）
         ui.setLabel(SLOT_DETAIL_COND_HEAD, {
-            x: 276,
+            x: 280,
             y: 113,
-            width: 32,
+            width: 136,
             height: 11,
             hideFrame: true,
             hideHover: true,
+            textAlign: "left",
             labelText: "§4目標:",
         });
-        // 達成条件本文（見出しのすぐ下の行へ配置）
+        // 達成条件本文（左詰め x=280 で配置）
         ui.setLabel(SLOT_DETAIL_COND, {
-            x: 270,
+            x: 280,
             y: 124,
-            width: 156,
+            width: 136,
             height: 12,
             hideFrame: true,
+            textAlign: "left",
             labelText: `§0${quest.conditionText}`,
             hoverText: "§e目標",
             lore: [`§f${quest.conditionText}`],
         });
         const ratio = Math.max(0, Math.min(1, entry.progress / Math.max(1, quest.targetCount)));
         const pct = Math.round(ratio * 100);
-        // 進捗テキスト（プログレスバーの上・左寄り）
+        // 進捗テキスト（プログレスバーの上・左詰め x=280）
         ui.setLabel(SLOT_BAR_TEXT, {
-            x: 268,
+            x: 280,
             y: 137,
-            width: 96,
+            width: 136,
             height: 11,
             hideFrame: true,
             hideHover: true,
+            textAlign: "left",
             labelText: `§8進捗: §0${entry.progress} / ${quest.targetCount} (${pct}％)`,
         });
         // 進捗バー（背景 + 伸縮本体）
