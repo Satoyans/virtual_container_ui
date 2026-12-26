@@ -253,17 +253,14 @@ function splitLoreLines(text, maxChars = 50) {
     return out;
 }
 /**
- * `nameTag` と `lore` のペアを生成する。
- * `layout.useLoreText` が `true` の場合は、`nameTag` へ 63B ヘッダ（大文字フラグ）と
- * テクスチャパスのみを入れ、`labelText` と `hoverText` を `lore` 配列へ分離して格納する。
+ * `nameTag`（63B ヘッダ + テクスチャパス）と `lore`（ラベルテキスト + ホバーテキスト + 追加 lore）を生成する。
+ *
+ * - `item.nameTag`: `63B 固定長ヘッダ + field1(texturePath)` のみ（255 文字制限を回避）
+ * - `item.setLore`: 前半に `labelText`（`len2` バイト・最大 999B）、後半に `hoverText` と `extraLore` を格納
+ * - JSON UI 側で `#hover_text`（`nameTag + "\n" + lore`）から `lore` 部分を切り出し、
+ *   ラベル表示（`text_label`）とホバーツールチップ（`custom_hover_text`）へ差し替える。
  */
 export function encodeJucfItemPayload(displayName, layout, slotIndex = 0, extraLore) {
-    if (!layout.useLoreText) {
-        return {
-            nameTag: encodeJucfItemName(displayName, layout, slotIndex),
-            lore: extraLore ? [...extraLore] : [],
-        };
-    }
     const width = layout.width ?? DEFAULT_SLOT_WIDTH;
     const height = layout.height ?? DEFAULT_SLOT_HEIGHT;
     const gridCol = slotIndex % 9;
@@ -292,14 +289,13 @@ export function encodeJucfItemPayload(displayName, layout, slotIndex = 0, extraL
     const hideHover = layout.hideHover ?? (layout.mode === "image" && layout.hoverText === undefined);
     const disableClick = layout.disableClick ?? false;
     const styleChar = STYLE_TO_CHAR[frameStyle];
-    // lore テキストモードでは大文字フラグ（H/N/K/X）を使用
     const flagChar = disableClick
         ? hideHover
-            ? "X"
-            : "K"
+            ? "x"
+            : "k"
         : hideHover
-            ? "N"
-            : "H";
+            ? "n"
+            : "h";
     const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
     const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
     const field1 = resolvedTexturePath;
@@ -444,11 +440,9 @@ export function decodeJucfHeader(text) {
     const maskIndex = MASK_CHARS.indexOf(stripped[2]);
     const frameStyle = CHAR_TO_STYLE[stripped[3]];
     const flagChar = stripped[4];
-    const flagLower = flagChar.toLowerCase();
-    const useLoreText = flagChar !== flagLower;
     if (maskIndex < 0 ||
         !frameStyle ||
-        (flagLower !== "h" && flagLower !== "n" && flagLower !== "k" && flagLower !== "x")) {
+        (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")) {
         return undefined;
     }
     const width = Number(stripped.slice(5, 9).trim());
@@ -487,9 +481,8 @@ export function decodeJucfHeader(text) {
         showText,
         frameStyle,
         hideFrame: frameStyle === "none",
-        hideHover: flagLower === "n" || flagLower === "x",
-        disableClick: flagLower === "k" || flagLower === "x",
-        useLoreText,
+        hideHover: flagChar === "n" || flagChar === "x",
+        disableClick: flagChar === "k" || flagChar === "x",
         width,
         height,
         offsetX,

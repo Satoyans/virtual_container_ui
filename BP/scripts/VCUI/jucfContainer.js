@@ -97,6 +97,7 @@ function buildItemStack(slot, element) {
     }
     const frameStyle = element.frameStyle ??
         (element.hideFrame ? "none" : element.texturePath ? "none" : undefined);
+    const inheritedLore = element.lore ?? (element.itemStack ? item.getLore() : undefined);
     const payload = encodeJucfItemPayload(element.name ?? "", {
         x: element.x,
         y: element.y,
@@ -111,12 +112,14 @@ function buildItemStack(slot, element) {
         hideFrame: element.hideFrame ?? false,
         hideHover: element.hideHover,
         disableClick: element.disableClick ?? false,
-        useLoreText: element.useLoreText ?? false,
         subImages: element.subImages,
-    }, slot, element.lore);
+    }, slot, inheritedLore);
     item.nameTag = payload.nameTag;
     if (payload.lore.length > 0) {
         item.setLore(payload.lore);
+    }
+    else if (element.itemStack) {
+        item.setLore([]);
     }
     return item;
 }

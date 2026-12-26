@@ -4378,36 +4378,12 @@
         "binding_type": "view",
         "binding_condition": "always_when_visible",
         "source_property_name": "(#fl = 'h')",
-        "target_property_name": "#fh1"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#fl = 'H')",
-        "target_property_name": "#fh2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#fh1 or #fh2)",
         "target_property_name": "#fh"
       },
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
         "source_property_name": "(#fl = 'n')",
-        "target_property_name": "#fn1"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#fl = 'N')",
-        "target_property_name": "#fn2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#fn1 or #fn2)",
         "target_property_name": "#fn"
       },
       {
@@ -4420,18 +4396,6 @@
         "binding_type": "view",
         "binding_condition": "always_when_visible",
         "source_property_name": "(#fl = 'k')",
-        "target_property_name": "#vk1"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#fl = 'K')",
-        "target_property_name": "#vk2"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always_when_visible",
-        "source_property_name": "(#vk1 or #vk2)",
         "target_property_name": "#vk"
       },
       {
@@ -4851,7 +4815,7 @@
             {
               "binding_type": "view",
               "binding_condition": "always_when_visible",
-              "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n§r§f§o' - '§z\n§r§o' - '§z\n§r' - '§z\n§5' - '§z\n§o' - '§z\n' - '§z')",
+              "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
               "target_property_name": "#a1c"
             },
             {
@@ -5092,31 +5056,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#fl = 'H')",
-        "target_property_name": "#fh3"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#fl = 'K')",
-        "target_property_name": "#fh4"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
         "source_property_name": "(#fh1 or #fh2)",
-        "target_property_name": "#fh_lo"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#fh3 or #fh4)",
-        "target_property_name": "#fh_hi"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(#fh_lo or #fh_hi)",
         "target_property_name": "#fh"
       },
       {
@@ -5176,7 +5116,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n§r§f§o' - '§z\n§r§o' - '§z\n§r' - '§z\n§5' - '§z\n§o' - '§z\n' - '§z')",
+        "source_property_name": "('§z' + (#bd - #f1s) - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
         "target_property_name": "#a1c"
       },
       {
@@ -5200,7 +5140,7 @@
       {
         "binding_type": "view",
         "binding_condition": "always_when_visible",
-        "source_property_name": "('§z' + #hr - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n§r§f§o' - '§z\n§r§o' - '§z\n§r' - '§z\n§5' - '§z\n§o' - '§z\n' - '§z')",
+        "source_property_name": "('§z' + #hr - '§z\n§r§5§o' - '§z\n§5§o' - '§z\n§r§o§5' - '§z\n§o§5' - '§z\n' - '§z')",
         "target_property_name": "#hover_text"
       }
     ]

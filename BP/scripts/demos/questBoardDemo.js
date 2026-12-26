@@ -625,38 +625,35 @@ export function openQuestBoardDemo(player) {
         const quest = QUEST_MAP.get(selectedQuestId) ?? QUEST_LIST[0];
         const entry = getEntry(data, quest.id);
         const isReady = entry.status === "active" && entry.progress >= quest.targetCount;
-        // タイトル＆ランク（lore テキストモード検証）
+        // タイトル＆ランク
         ui.setLabel(SLOT_DETAIL_TITLE, {
             x: 278,
             y: 62,
             width: 136,
             height: 18,
             hideFrame: true,
-            useLoreText: true,
             labelText: `${RANK_COLOR[quest.rank]}§l[${quest.rank}] §0${quest.title}`,
             hoverText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §f${quest.title}`,
             lore: [`§7依頼主: §f${quest.client}`, `§7獲得ポイント: §e+${quest.guildPoints} pt`],
         });
-        // 依頼主＆説明（lore テキストモード検証）
+        // 依頼主＆説明
         ui.setLabel(SLOT_DETAIL_DESC, {
             x: 278,
             y: 88,
             width: 138,
             height: 22,
             hideFrame: true,
-            useLoreText: true,
             labelText: `§8依頼主: ${quest.client}\n§0${quest.description}`,
             hoverText: "§e依頼内容",
             lore: [`§f${quest.description}`],
         });
-        // 達成条件（lore テキストモード検証）
+        // 達成条件
         ui.setLabel(SLOT_DETAIL_COND, {
             x: 278,
             y: 112,
             width: 138,
             height: 14,
             hideFrame: true,
-            useLoreText: true,
             labelText: `§4条件: §0${quest.conditionText}`,
             hoverText: "§e達成条件",
             lore: [`§f${quest.conditionText}`],

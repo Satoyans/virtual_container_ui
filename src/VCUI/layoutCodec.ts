@@ -112,11 +112,6 @@ export interface JucfSlotLayout {
   hideHover?: boolean;
   /** `true` でクリック判定を無効化。 */
   disableClick?: boolean;
-  /**
-   * `true` の場合、`nameTag` には 63B ヘッダ（大文字フラグ）とテクスチャパスのみを入れ、
-   * `labelText` と `hoverText` を `lore` 側から切り分けて表示する。
-   */
-  useLoreText?: boolean;
   /** 付属サブ画像（最大 2 件）。 */
   subImages?: JucfSubImage[];
 }
@@ -141,8 +136,6 @@ export interface DecodedJucfHeader {
   hideHover: boolean;
   /** クリック無効フラグ。 */
   disableClick: boolean;
-  /** `lore` テキストモードフラグ。 */
-  useLoreText: boolean;
   /** 要素幅（px）。 */
   width: number;
   /** 要素高さ（px）。 */
@@ -382,9 +375,12 @@ function splitLoreLines(text: string, maxChars = 50): string[] {
 }
 
 /**
- * `nameTag` と `lore` のペアを生成する。
- * `layout.useLoreText` が `true` の場合は、`nameTag` へ 63B ヘッダ（大文字フラグ）と
- * テクスチャパスのみを入れ、`labelText` と `hoverText` を `lore` 配列へ分離して格納する。
+ * `nameTag`（63B ヘッダ + テクスチャパス）と `lore`（ラベルテキスト + ホバーテキスト + 追加 lore）を生成する。
+ *
+ * - `item.nameTag`: `63B 固定長ヘッダ + field1(texturePath)` のみ（255 文字制限を回避）
+ * - `item.setLore`: 前半に `labelText`（`len2` バイト・最大 999B）、後半に `hoverText` と `extraLore` を格納
+ * - JSON UI 側で `#hover_text`（`nameTag + "\n" + lore`）から `lore` 部分を切り出し、
+ *   ラベル表示（`text_label`）とホバーツールチップ（`custom_hover_text`）へ差し替える。
  */
 export function encodeJucfItemPayload(
   displayName: string,
@@ -392,13 +388,6 @@ export function encodeJucfItemPayload(
   slotIndex = 0,
   extraLore?: string[]
 ): { nameTag: string; lore: string[] } {
-  if (!layout.useLoreText) {
-    return {
-      nameTag: encodeJucfItemName(displayName, layout, slotIndex),
-      lore: extraLore ? [...extraLore] : [],
-    };
-  }
-
   const width = layout.width ?? DEFAULT_SLOT_WIDTH;
   const height = layout.height ?? DEFAULT_SLOT_HEIGHT;
   const gridCol = slotIndex % 9;
@@ -436,14 +425,13 @@ export function encodeJucfItemPayload(
   const disableClick = layout.disableClick ?? false;
 
   const styleChar = STYLE_TO_CHAR[frameStyle];
-  // lore テキストモードでは大文字フラグ（H/N/K/X）を使用
   const flagChar = disableClick
     ? hideHover
-      ? "X"
-      : "K"
+      ? "x"
+      : "k"
     : hideHover
-      ? "N"
-      : "H";
+      ? "n"
+      : "h";
 
   const sub1 = encodeSubImage(layout.subImages?.[0], gridCol, gridRow);
   const sub2 = encodeSubImage(layout.subImages?.[1], gridCol, gridRow);
@@ -622,12 +610,10 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
   const maskIndex = MASK_CHARS.indexOf(stripped[2] as (typeof MASK_CHARS)[number]);
   const frameStyle = CHAR_TO_STYLE[stripped[3]];
   const flagChar = stripped[4];
-  const flagLower = flagChar.toLowerCase();
-  const useLoreText = flagChar !== flagLower;
   if (
     maskIndex < 0 ||
     !frameStyle ||
-    (flagLower !== "h" && flagLower !== "n" && flagLower !== "k" && flagLower !== "x")
+    (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")
   ) {
     return undefined;
   }
@@ -672,9 +658,8 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
     showText,
     frameStyle,
     hideFrame: frameStyle === "none",
-    hideHover: flagLower === "n" || flagLower === "x",
-    disableClick: flagLower === "k" || flagLower === "x",
-    useLoreText,
+    hideHover: flagChar === "n" || flagChar === "x",
+    disableClick: flagChar === "k" || flagChar === "x",
     width,
     height,
     offsetX,
