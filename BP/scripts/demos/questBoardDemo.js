@@ -526,7 +526,7 @@ export function openQuestBoardDemo(player) {
             const row = Math.floor(i / 2);
             const cardX = 42 + col * 110;
             const cardY = 58 + row * 52;
-            const shortTitle = quest.title.length > 8 ? `${quest.title.slice(0, 8)}…` : quest.title;
+            const shortTitle = quest.title.length > 8 ? `${quest.title.slice(0, 7)}…` : quest.title;
             // カード本体（背景＋クリック領域）
             ui.setElement(cardSlot, {
                 x: cardX,
@@ -563,11 +563,11 @@ export function openQuestBoardDemo(player) {
                 hideHover: true,
                 disableClick: true,
             });
-            // カード右側にタイトル＆状態テキストを独立配置（アイコンと重ならない）
+            // カード右側にタイトル＆状態テキストを独立配置（中心 cardX+61 を維持しつつ折り返し幅を拡張）
             ui.setLabel(textSlot, {
-                x: cardX + 23,
+                x: cardX + 13,
                 y: cardY + 6,
-                width: 78,
+                width: 96,
                 height: 38,
                 hideFrame: true,
                 hideHover: true,
@@ -647,11 +647,11 @@ export function openQuestBoardDemo(player) {
             hoverText: "§e依頼内容",
             lore: [`§f${quest.description}`],
         });
-        // 達成条件
+        // 達成条件（中心 347 を維持しつつ折り返し幅を拡張）
         ui.setLabel(SLOT_DETAIL_COND, {
-            x: 276,
+            x: 268,
             y: 119,
-            width: 142,
+            width: 158,
             height: 14,
             hideFrame: true,
             labelText: `§4目標: §0${quest.conditionText}`,
