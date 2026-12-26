@@ -59,6 +59,9 @@ const SLOT_ACTION_ABANDON = 29;
 const SLOT_ACTION_DEBUG = 30;
 const SLOT_CLOSE_BTN = 31;
 const SLOT_CARD_TEXT_START = 32; // 32..37 (カード右側テキスト専用)
+const SLOT_CARD_RANK_START = 38; // 38..43 (カード左上ランク表示)
+const SLOT_DETAIL_CLIENT = 44; // 詳細：依頼主表示
+const SLOT_DETAIL_COND_HEAD = 45; // 詳細：「目標:」左詰め見出し
 
 type QuestCategory = "all" | "hunt" | "gather" | "explore";
 type QuestRank = "E" | "D" | "C" | "B" | "A" | "S";
@@ -564,12 +567,14 @@ export function openQuestBoardDemo(player: Player): void {
       const cardSlot = SLOT_CARD_START + i;
       const iconSlot = SLOT_CARD_ICON_START + i;
       const textSlot = SLOT_CARD_TEXT_START + i;
+      const rankSlot = SLOT_CARD_RANK_START + i;
       const quest = filtered[startIdx + i];
 
       if (!quest) {
         ui.hideElement(cardSlot);
         ui.hideElement(iconSlot);
         ui.hideElement(textSlot);
+        ui.hideElement(rankSlot);
         continue;
       }
 
@@ -597,7 +602,7 @@ export function openQuestBoardDemo(player: Player): void {
       const row = Math.floor(i / 2);
       const cardX = 42 + col * 110;
       const cardY = 58 + row * 52;
-      const shortTitle = quest.title.length > 8 ? `${quest.title.slice(0, 7)}…` : quest.title;
+      const shortTitle = quest.title.length > 10 ? `${quest.title.slice(0, 9)}…` : quest.title;
 
       // カード本体（背景＋クリック領域）
       ui.setElement(cardSlot, {
@@ -624,11 +629,22 @@ export function openQuestBoardDemo(player: Player): void {
         },
       });
 
+      // カード左上角（アイテムの上あたり）にクエストランクを配置
+      ui.setLabel(rankSlot, {
+        x: cardX + 4,
+        y: cardY + 5,
+        width: 20,
+        height: 11,
+        hideFrame: true,
+        hideHover: true,
+        labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}]`,
+      });
+
       // カード左端に象徴アイテムアイコンを配置（テキスト領域と独立配置）
       ui.setElement(iconSlot, {
         itemId: quest.iconItemId,
         x: cardX + 6,
-        y: cardY + 16,
+        y: cardY + 18,
         width: 16,
         height: 16,
         showItem: true,
@@ -637,15 +653,15 @@ export function openQuestBoardDemo(player: Player): void {
         disableClick: true,
       });
 
-      // カード右側にタイトル＆状態テキストを独立配置（中心 cardX+61 を維持しつつ折り返し幅を拡張）
+      // カード右側にタイトル＆状態テキストを配置（+6px 右・+4px 下へ微調整）
       ui.setLabel(textSlot, {
-        x: cardX + 13,
-        y: cardY + 6,
-        width: 96,
-        height: 38,
+        x: cardX + 8,
+        y: cardY + 17,
+        width: 120,
+        height: 30,
         hideFrame: true,
         hideHover: true,
-        labelText: `${RANK_COLOR[quest.rank]}[${quest.rank}]\n§0${shortTitle}\n${statusBadge}`,
+        labelText: `§0${shortTitle}\n${statusBadge}`,
       });
     }
 
@@ -701,57 +717,92 @@ export function openQuestBoardDemo(player: Player): void {
     const entry = getEntry(data, quest.id);
     const isReady = entry.status === "active" && entry.progress >= quest.targetCount;
 
-    // タイトル＆ランク
+    // タイトル＆ランク（上仕切り線の上・左寄り）
     ui.setLabel(SLOT_DETAIL_TITLE, {
-      x: 278,
-      y: 62,
-      width: 136,
-      height: 18,
+      x: 274,
+      y: 60,
+      width: 126,
+      height: 13,
       hideFrame: true,
       labelText: `${RANK_COLOR[quest.rank]}§l[${quest.rank}] §0${quest.title}`,
       hoverText: `${RANK_COLOR[quest.rank]}[${quest.rank}] §f${quest.title}`,
       lore: [`§7依頼主: §f${quest.client}`, `§7獲得ポイント: §e+${quest.guildPoints} pt`],
     });
 
-    // 依頼主＆説明（3行まで表示できるよう高さを確保）
+    // 依頼主（タイトル下・上仕切り線のすぐ上・左寄り）
+    ui.setLabel(SLOT_DETAIL_CLIENT, {
+      x: 268,
+      y: 73,
+      width: 100,
+      height: 12,
+      hideFrame: true,
+      hideHover: true,
+      labelText: `§8依頼主: ${quest.client}`,
+    });
+
+    // 依頼説明（上仕切り線のすぐ下）
     ui.setLabel(SLOT_DETAIL_DESC, {
       x: 276,
-      y: 86,
-      width: 142,
-      height: 32,
+      y: 89,
+      width: 144,
+      height: 23,
       hideFrame: true,
-      labelText: `§8依頼主: ${quest.client}\n§0${quest.description}`,
+      labelText: `§0${quest.description}`,
       hoverText: "§e依頼内容",
       lore: [`§f${quest.description}`],
     });
 
-    // 達成条件（中心 347 を維持しつつ折り返し幅を拡張）
-    ui.setLabel(SLOT_DETAIL_COND, {
-      x: 268,
-      y: 119,
-      width: 158,
-      height: 14,
+    // 達成条件見出し（「目標:」を左詰めで固定配置）
+    ui.setLabel(SLOT_DETAIL_COND_HEAD, {
+      x: 276,
+      y: 113,
+      width: 32,
+      height: 11,
       hideFrame: true,
-      labelText: `§4目標: §0${quest.conditionText}`,
-      hoverText: "§e達成条件",
+      hideHover: true,
+      labelText: "§4目標:",
+    });
+
+    // 達成条件本文（見出しのすぐ下の行へ配置）
+    ui.setLabel(SLOT_DETAIL_COND, {
+      x: 270,
+      y: 124,
+      width: 156,
+      height: 12,
+      hideFrame: true,
+      labelText: `§0${quest.conditionText}`,
+      hoverText: "§e目標",
       lore: [`§f${quest.conditionText}`],
     });
 
-    // 進捗バー（背景 + 伸縮本体 + テキスト）
+    const ratio = Math.max(0, Math.min(1, entry.progress / Math.max(1, quest.targetCount)));
+    const pct = Math.round(ratio * 100);
+
+    // 進捗テキスト（プログレスバーの上・左寄り）
+    ui.setLabel(SLOT_BAR_TEXT, {
+      x: 268,
+      y: 137,
+      width: 96,
+      height: 11,
+      hideFrame: true,
+      hideHover: true,
+      labelText: `§8進捗: §0${entry.progress} / ${quest.targetCount} (${pct}％)`,
+    });
+
+    // 進捗バー（背景 + 伸縮本体）
     ui.setBackground(SLOT_BAR_BG, {
       x: 280,
-      y: 135,
+      y: 149,
       width: 136,
       height: 9,
       texturePath: TEX_BAR_BG,
     });
 
-    const ratio = Math.max(0, Math.min(1, entry.progress / Math.max(1, quest.targetCount)));
     const fillW = Math.round(132 * ratio);
     if (fillW > 0) {
       ui.setBackground(SLOT_BAR_FILL, {
         x: 282,
-        y: 137,
+        y: 151,
         width: fillW,
         height: 5,
         texturePath: ratio >= 1 ? TEX_BAR_GREEN : TEX_BAR_BLUE,
@@ -760,18 +811,7 @@ export function openQuestBoardDemo(player: Player): void {
       ui.hideElement(SLOT_BAR_FILL);
     }
 
-    const pct = Math.round(ratio * 100);
-    ui.setLabel(SLOT_BAR_TEXT, {
-      x: 280,
-      y: 144,
-      width: 136,
-      height: 11,
-      hideFrame: true,
-      hideHover: true,
-      labelText: `§8進捗: §0${entry.progress} / ${quest.targetCount} (${pct}％)`,
-    });
-
-    // 報酬アイテム枠（最大 2 枠）
+    // 報酬アイテム枠（下仕切り線の下・報酬ボックス内に左詰めで配置）
     for (let i = 0; i < 2; i++) {
       const slot = SLOT_REWARD_START + i;
       const reward = quest.rewards[i];
@@ -782,10 +822,10 @@ export function openQuestBoardDemo(player: Player): void {
       ui.setElement(slot, {
         itemId: reward.itemId,
         amount: reward.amount,
-        x: 318 + i * 36,
-        y: 159,
-        width: 22,
-        height: 22,
+        x: 284 + i * 23,
+        y: 167,
+        width: 19,
+        height: 19,
         showItem: true,
         texturePath: TEX_REWARD_SLOT,
         hideFrame: true,
@@ -800,9 +840,9 @@ export function openQuestBoardDemo(player: Player): void {
       const isRetry = entry.status === "completed";
       ui.setElement(SLOT_ACTION_MAIN, {
         x: 280,
-        y: 185,
+        y: 192,
         width: 136,
-        height: 18,
+        height: 17,
         showItem: false,
         texturePath: TEX_BTN_ACCEPT,
         hideFrame: true,
@@ -827,9 +867,9 @@ export function openQuestBoardDemo(player: Player): void {
     if (isReady) {
       ui.setElement(SLOT_ACTION_MAIN, {
         x: 280,
-        y: 185,
+        y: 192,
         width: 136,
-        height: 18,
+        height: 17,
         showItem: false,
         texturePath: TEX_BTN_CLAIM,
         hideFrame: true,
@@ -877,9 +917,9 @@ export function openQuestBoardDemo(player: Player): void {
 
     ui.setElement(SLOT_ACTION_MAIN, {
       x: 280,
-      y: 185,
+      y: 192,
       width: 136,
-      height: 18,
+      height: 17,
       showItem: false,
       texturePath: TEX_BTN_DELIVER,
       hideFrame: true,
@@ -924,9 +964,9 @@ export function openQuestBoardDemo(player: Player): void {
     // サブボタン左：破棄
     ui.setElement(SLOT_ACTION_ABANDON, {
       x: 280,
-      y: 206,
+      y: 211,
       width: 65,
-      height: 16,
+      height: 14,
       showItem: false,
       texturePath: TEX_BTN_ABANDON,
       hideFrame: true,
@@ -947,9 +987,9 @@ export function openQuestBoardDemo(player: Player): void {
     // サブボタン右：デモ用進捗 +1
     ui.setElement(SLOT_ACTION_DEBUG, {
       x: 351,
-      y: 206,
+      y: 211,
       width: 65,
-      height: 16,
+      height: 14,
       showItem: false,
       texturePath: TEX_BTN_DEBUG,
       hideFrame: true,

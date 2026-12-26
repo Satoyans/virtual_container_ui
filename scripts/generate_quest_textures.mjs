@@ -208,9 +208,13 @@ function generateBoardBg() {
   c.fillRect(246, 38, 152, 174, PAPER_SHADE);
   c.fillRect(248, 40, 148, 170, PAPER_BASE);
 
-  // 詳細羊皮紙の装飾ライン（タイトル下・報酬エリア上）
-  c.fillRect(256, 66, 132, 1, PAPER_EDGE);
-  c.fillRect(256, 136, 132, 1, PAPER_EDGE);
+  // 詳細羊皮紙の装飾ライン（タイトル＋依頼主の下・進捗バーの下）
+  c.fillRect(254, 68, 136, 1, PAPER_EDGE);
+  c.fillRect(254, 142, 136, 1, PAPER_EDGE);
+
+  // 詳細羊皮紙の報酬エリア枠ボックス (x: 254..390, y: 146..171 -> キャンバス x: 280..416, y: 164..189)
+  c.fillRect(254, 146, 136, 25, hex("#ab7e58"));
+  c.fillRect(255, 147, 134, 23, hex("#d8bd96"));
 
   // 詳細羊皮紙の右上：赤い蝋封ワンポイント
   c.fillRect(382, 43, 9, 9, WAX_DARK);
