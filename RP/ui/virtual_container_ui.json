@@ -1167,7 +1167,8 @@
                       "offset": [
                         0,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1178,7 +1179,8 @@
                       "offset": [
                         1,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1189,7 +1191,8 @@
                       "offset": [
                         2,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1200,7 +1203,8 @@
                       "offset": [
                         3,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1211,7 +1215,8 @@
                       "offset": [
                         4,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1222,7 +1227,8 @@
                       "offset": [
                         5,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1233,7 +1239,8 @@
                       "offset": [
                         6,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1244,7 +1251,8 @@
                       "offset": [
                         7,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1255,7 +1263,8 @@
                       "offset": [
                         8,
                         0
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row0"
                     }
                   },
                   {
@@ -1266,7 +1275,8 @@
                       "offset": [
                         0,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1277,7 +1287,8 @@
                       "offset": [
                         1,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1288,7 +1299,8 @@
                       "offset": [
                         2,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1299,7 +1311,8 @@
                       "offset": [
                         3,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1310,7 +1323,8 @@
                       "offset": [
                         4,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1321,7 +1335,8 @@
                       "offset": [
                         5,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1332,7 +1347,8 @@
                       "offset": [
                         6,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1343,7 +1359,8 @@
                       "offset": [
                         7,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1354,7 +1371,8 @@
                       "offset": [
                         8,
                         1
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row1"
                     }
                   },
                   {
@@ -1365,7 +1383,8 @@
                       "offset": [
                         0,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1376,7 +1395,8 @@
                       "offset": [
                         1,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1387,7 +1407,8 @@
                       "offset": [
                         2,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1398,7 +1419,8 @@
                       "offset": [
                         3,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1409,7 +1431,8 @@
                       "offset": [
                         4,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1420,7 +1443,8 @@
                       "offset": [
                         5,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1431,7 +1455,8 @@
                       "offset": [
                         6,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1442,7 +1467,8 @@
                       "offset": [
                         7,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1453,7 +1479,8 @@
                       "offset": [
                         8,
                         2
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row2"
                     }
                   },
                   {
@@ -1464,7 +1491,8 @@
                       "offset": [
                         0,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1475,7 +1503,8 @@
                       "offset": [
                         1,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1486,7 +1515,8 @@
                       "offset": [
                         2,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1497,7 +1527,8 @@
                       "offset": [
                         3,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1508,7 +1539,8 @@
                       "offset": [
                         4,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1519,7 +1551,8 @@
                       "offset": [
                         5,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1530,7 +1563,8 @@
                       "offset": [
                         6,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1541,7 +1575,8 @@
                       "offset": [
                         7,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1552,7 +1587,8 @@
                       "offset": [
                         8,
                         3
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row3"
                     }
                   },
                   {
@@ -1563,7 +1599,8 @@
                       "offset": [
                         0,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1574,7 +1611,8 @@
                       "offset": [
                         1,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1585,7 +1623,8 @@
                       "offset": [
                         2,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1596,7 +1635,8 @@
                       "offset": [
                         3,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1607,7 +1647,8 @@
                       "offset": [
                         4,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1618,7 +1659,8 @@
                       "offset": [
                         5,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1629,7 +1671,8 @@
                       "offset": [
                         6,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1640,7 +1683,8 @@
                       "offset": [
                         7,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1651,7 +1695,8 @@
                       "offset": [
                         8,
                         4
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_row4"
                     }
                   },
                   {
@@ -1662,7 +1707,8 @@
                       "offset": [
                         0,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_45_49"
                     }
                   },
                   {
@@ -1673,7 +1719,8 @@
                       "offset": [
                         1,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_45_49"
                     }
                   },
                   {
@@ -1684,7 +1731,8 @@
                       "offset": [
                         2,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_45_49"
                     }
                   },
                   {
@@ -1695,7 +1743,8 @@
                       "offset": [
                         3,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_45_49"
                     }
                   },
                   {
@@ -1706,7 +1755,8 @@
                       "offset": [
                         4,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_45_49"
                     }
                   },
                   {
@@ -1717,7 +1767,8 @@
                       "offset": [
                         5,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_50_53"
                     }
                   },
                   {
@@ -1728,7 +1779,8 @@
                       "offset": [
                         6,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_50_53"
                     }
                   },
                   {
@@ -1739,7 +1791,8 @@
                       "offset": [
                         7,
                         5
-                      ]
+                      ],
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_50_53"
                     }
                   },
                   {
@@ -1750,102 +1803,8 @@
                       "offset": [
                         8,
                         5
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "custom_gem_sockets_panel": {
-                "type": "collection_panel",
-                "anchor_from": "top_left",
-                "anchor_to": "top_left",
-                "size": [
-                  465,
-                  262
-                ],
-                "clips_children": false,
-                "layer": 8,
-                "collection_name": "$custom_collection_name",
-                "$item_collection_name": "$custom_collection_name",
-                "$container_title|default": "<UNDEF>",
-                "property_bag": {
-                  "#ct": "$container_title"
-                },
-                "bindings": [
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always",
-                    "source_property_name": "(';' + #ct)",
-                    "target_property_name": "#ts"
-                  },
-                  {
-                    "binding_type": "view",
-                    "binding_condition": "always",
-                    "source_property_name": "(('%.16s' * #ts) = ';VCUI:custom:gem')",
-                    "target_property_name": "#visible"
-                  }
-                ],
-                "controls": [
-                  {
-                    "gem_top@common.container_item": {
-                      "collection_index": 50,
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "offset": [
-                        223,
-                        39
                       ],
-                      "size": [
-                        18,
-                        18
-                      ]
-                    }
-                  },
-                  {
-                    "gem_right@common.container_item": {
-                      "collection_index": 51,
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "offset": [
-                        258,
-                        73
-                      ],
-                      "size": [
-                        18,
-                        18
-                      ]
-                    }
-                  },
-                  {
-                    "gem_bottom@common.container_item": {
-                      "collection_index": 52,
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "offset": [
-                        223,
-                        107
-                      ],
-                      "size": [
-                        18,
-                        18
-                      ]
-                    }
-                  },
-                  {
-                    "gem_left@common.container_item": {
-                      "collection_index": 53,
-                      "anchor_from": "top_left",
-                      "anchor_to": "top_left",
-                      "offset": [
-                        188,
-                        73
-                      ],
-                      "size": [
-                        18,
-                        18
-                      ]
+                      "$vcui_raw_slot_enabled": "$vcui_raw_slot_50_53"
                     }
                   }
                 ]
@@ -3704,7 +3663,8 @@
       "#ps": ";",
       "#ok": false,
       "#mvis": false,
-      "#empty_now": true
+      "#empty_now": true,
+      "#rvis": false
     },
     "bindings": [
       {
@@ -3786,6 +3746,42 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
+        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
+        "target_property_name": "#pl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(';' + #pl)",
+        "target_property_name": "#psl"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #psl) = ';vc')",
+        "target_property_name": "#is_vc_now"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #is_vc_now)",
+        "target_property_name": "#not_vc_now"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(('%.3s' * #psl) = ';vh')",
+        "target_property_name": "#vh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(not #vh)",
+        "target_property_name": "#nvh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
         "source_property_name": "(#h = #preserved_h)",
         "target_property_name": "#eq_h"
       },
@@ -3810,7 +3806,13 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(#live and #diff)",
+        "source_property_name": "(#live and #is_vc_now)",
+        "target_property_name": "#live_vc"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#live_vc and #diff)",
         "target_property_name": "#visible"
       },
       {
@@ -3834,32 +3836,44 @@
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "('§z' + #h - '§z§r§f§o' - '§z§r§e§o' - '§z§r§b§o' - '§z§r§d§o' - '§z§r§o§f' - '§z§r§o§e' - '§z§r§o§b' - '§z§r§o§d' - '§z§r§o' - '§z§f§o' - '§z§e§o' - '§z§b§o' - '§z§d§o' - '§z§o§f' - '§z§o§e' - '§z§o§b' - '§z§o§d' - '§z§f' - '§z§e' - '§z§b' - '§z§d' - '§z§o' - '§z§r' - '§z')",
-        "target_property_name": "#pl"
+        "source_property_name": "(('%.6s' * #ps) - ('%.5s' * #ps))",
+        "target_property_name": "#fl"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(';' + #pl)",
-        "target_property_name": "#psl"
+        "source_property_name": "(#fl = 'r')",
+        "target_property_name": "#is_raw"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
-        "source_property_name": "(('%.3s' * #psl) = ';vh')",
-        "target_property_name": "#vh"
-      },
-      {
-        "binding_type": "view",
-        "binding_condition": "always",
-        "source_property_name": "(not #vh)",
-        "target_property_name": "#nvh"
+        "source_property_name": "(not #is_raw)",
+        "target_property_name": "#not_raw"
       },
       {
         "binding_type": "view",
         "binding_condition": "always",
         "source_property_name": "(#ok and #nvh)",
+        "target_property_name": "#ok_nvh"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ok_nvh and #not_raw)",
         "target_property_name": "#mvis"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#ok_nvh and #is_raw)",
+        "target_property_name": "#raw_active"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_property_name": "(#raw_active and #not_vc_now)",
+        "target_property_name": "#rvis"
       }
     ]
   },
@@ -3901,6 +3915,11 @@
       {
         "main_ui@VCUI.custom_main_ui": {
           "layer": 5
+        }
+      },
+      {
+        "raw_slot@VCUI.custom_raw_slot_ui": {
+          "layer": 6
         }
       }
     ]
@@ -5144,5 +5163,114 @@
         "target_property_name": "#hover_text"
       }
     ]
+  },
+  "custom_raw_slot_ui": {
+    "type": "panel",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "size": [
+      1,
+      1
+    ],
+    "use_anchored_offset": true,
+    "ignored": "(not $vcui_raw_slot_enabled)",
+    "$item_collection_name": "$custom_collection_name",
+    "property_bag": {
+      "#anchored_offset_value_x": 0,
+      "#anchored_offset_value_y": 0,
+      "#size_binding_x": 18,
+      "#size_binding_y": 18,
+      "#ps": ";"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "binding_condition": "always",
+        "source_control_name": "h_cache",
+        "resolve_sibling_scope": true,
+        "source_property_name": "#rvis",
+        "target_property_name": "#visible"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_control_name": "h_cache",
+        "resolve_sibling_scope": true,
+        "source_property_name": "#ps",
+        "target_property_name": "#ps"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.10s' * #ps) - ('%.6s' * #ps))",
+        "target_property_name": "#sx"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sx * 1.0)",
+        "target_property_name": "#size_binding_x"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.14s' * #ps) - ('%.10s' * #ps))",
+        "target_property_name": "#sy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#sy * 1.0)",
+        "target_property_name": "#size_binding_y"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.18s' * #ps) - ('%.14s' * #ps))",
+        "target_property_name": "#ox"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#ox * 1.0)",
+        "target_property_name": "#anchored_offset_value_x"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(('%.22s' * #ps) - ('%.18s' * #ps))",
+        "target_property_name": "#oy"
+      },
+      {
+        "binding_type": "view",
+        "binding_condition": "always_when_visible",
+        "source_property_name": "(#oy * 1.0)",
+        "target_property_name": "#anchored_offset_value_y"
+      }
+    ],
+    "controls": [
+      {
+        "slot@common.container_item": {
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "$cell_image_size": [
+            "100%",
+            "100%"
+          ],
+          "$item_renderer_panel_size": [
+            "100%",
+            "100%"
+          ],
+          "$item_renderer_size": [
+            "100% - 2px",
+            "100% - 2px"
+          ],
+          "$item_collection_name": "$custom_collection_name"
+        }
+      }
+    ],
+    "$vcui_raw_slot_enabled|default": true
   }
 }

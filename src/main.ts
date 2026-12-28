@@ -2,14 +2,13 @@
  * @file main.ts
  * @description
  * サンプルアドオンのエントリポイント。
- * カスタムコマンド（`/vcui:open`, `/vcui:jucf`, `/vcui:pan`, `/vcui:skill`, `/vcui:custom`, `/vcui:map`, `/vcui:gem`, `/vcui:gacha`, `/vcui:demo`）
+ * カスタムコマンド（`/vcui:open`, `/vcui:custom`, `/vcui:map`, `/vcui:gem`, `/vcui:gacha`, `/vcui:demo`, `/vcui:spellbook`, `/vcui:quest`, `/vcui:loading`）
  * およびテスト用イベント（コンパス使用・`VCUI:test` ログ出力）を登録する。
  */
 
 import { CommandPermissionLevel, CustomCommandParamType, CustomCommandStatus, Player, system, world } from "@minecraft/server";
-import { JucfPanOrigin, registerJucfContainerEvents } from "./VCUI/index";
-import { DEFAULT_CONTAINER_SIZE, VC_TITLE_PREFIX, clampContainerSize, openCustomDemo, openJucfDemo, openJucfPanDemo, openSampleVirtualContainer } from "./demos/basicDemos";
-import { openSkillTreeDemo } from "./demos/skillTreeDemo";
+import { registerJucfContainerEvents } from "./VCUI/index";
+import { DEFAULT_CONTAINER_SIZE, VC_TITLE_PREFIX, clampContainerSize, openCustomDemo, openSampleVirtualContainer } from "./demos/basicDemos";
 import { openMapDemo } from "./demos/mapDemo";
 import { openGemDemo } from "./demos/gemDemo";
 import { openGachaDemo } from "./demos/gachaDemo";
@@ -54,128 +53,6 @@ system.beforeEvents.startup.subscribe((event) => {
 			return {
 				status: CustomCommandStatus.Success,
 				message: `VirtualContainer (${size}) を開きます。`,
-			};
-		},
-	);
-
-	event.customCommandRegistry.registerCommand(
-		{
-			name: "vcui:jucf",
-			description: "旧カスタム UI のデモ画面を開きます",
-			permissionLevel: CommandPermissionLevel.Any,
-			cheatsRequired: false,
-			optionalParameters: [
-				{
-					name: "with_inv",
-					type: CustomCommandParamType.Boolean,
-				},
-			],
-		},
-		(origin, withInv?: boolean) => {
-			const entity = origin.sourceEntity;
-			if (!(entity instanceof Player)) {
-				return {
-					status: CustomCommandStatus.Failure,
-					message: "このコマンドはプレイヤーのみ実行できます。",
-				};
-			}
-
-			const showInventory = withInv === true;
-			system.run(() => {
-				if (entity.isValid) {
-					openJucfDemo(entity, showInventory);
-				}
-			});
-
-			return {
-				status: CustomCommandStatus.Success,
-				message: "旧カスタム UI のデモ画面を開きます。",
-			};
-		},
-	);
-
-	event.customCommandRegistry.registerCommand(
-		{
-			name: "vcui:pan",
-			description: "2D パン移動のデモ画面を開きます",
-			permissionLevel: CommandPermissionLevel.Any,
-			cheatsRequired: false,
-			optionalParameters: [
-				{
-					name: "x",
-					type: CustomCommandParamType.Integer,
-				},
-				{
-					name: "y",
-					type: CustomCommandParamType.Integer,
-				},
-			],
-		},
-		(origin, rawX?: number, rawY?: number) => {
-			const entity = origin.sourceEntity;
-			if (!(entity instanceof Player)) {
-				return {
-					status: CustomCommandStatus.Failure,
-					message: "このコマンドはプレイヤーのみ実行できます。",
-				};
-			}
-
-			const hasCoords = typeof rawX === "number" || typeof rawY === "number";
-			const panOrigin: JucfPanOrigin = hasCoords ? { x: rawX ?? 0, y: rawY ?? 0 } : "center";
-			const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
-
-			system.run(() => {
-				if (entity.isValid) {
-					openJucfPanDemo(entity, panOrigin);
-				}
-			});
-
-			return {
-				status: CustomCommandStatus.Success,
-				message: `2D パン移動のデモ画面を開きます（開始位置: ${label}）。`,
-			};
-		},
-	);
-
-	event.customCommandRegistry.registerCommand(
-		{
-			name: "vcui:skill",
-			description: "スキルツリー風のデモ画面を開きます",
-			permissionLevel: CommandPermissionLevel.Any,
-			cheatsRequired: false,
-			optionalParameters: [
-				{
-					name: "x",
-					type: CustomCommandParamType.Integer,
-				},
-				{
-					name: "y",
-					type: CustomCommandParamType.Integer,
-				},
-			],
-		},
-		(origin, rawX?: number, rawY?: number) => {
-			const entity = origin.sourceEntity;
-			if (!(entity instanceof Player)) {
-				return {
-					status: CustomCommandStatus.Failure,
-					message: "このコマンドはプレイヤーのみ実行できます。",
-				};
-			}
-
-			const hasCoords = typeof rawX === "number" || typeof rawY === "number";
-			const panOrigin: JucfPanOrigin = hasCoords ? { x: rawX ?? 0, y: rawY ?? 0 } : "center";
-			const label = hasCoords ? `(${rawX ?? 0}, ${rawY ?? 0})` : "center";
-
-			system.run(() => {
-				if (entity.isValid) {
-					openSkillTreeDemo(entity, panOrigin);
-				}
-			});
-
-			return {
-				status: CustomCommandStatus.Success,
-				message: `スキルツリー風のデモ画面を開きます（開始位置: ${label}）。`,
 			};
 		},
 	);

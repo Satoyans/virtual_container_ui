@@ -1,4 +1,4 @@
-import { EquipmentSlot, ItemStack, } from "@minecraft/server";
+import { EquipmentSlot, ItemStack, system, } from "@minecraft/server";
 import { JucfContainer, returnItemToPlayer } from "../VCUI/index";
 import { JUCF_HIDDEN_MARKER, hasJucfHeader } from "../VCUI/index";
 const GEM_DYNAMIC_PROP_KEY = "VCUI:gem_sockets";
@@ -152,8 +152,24 @@ function chooseInitialIndex(player) {
 export function openGemDemo(player) {
     const ui = new JucfContainer({
         size: 54,
-        preset: "gem",
+        preset: "custom",
+        showInventory: true,
     });
+    // 宝石ソケット 50..53 を任意座標の素スロットとして配置
+    const socketPositions = [
+        { x: 223, y: 39 },
+        { x: 258, y: 73 },
+        { x: 223, y: 107 },
+        { x: 188, y: 73 },
+    ];
+    for (let i = 0; i < SOCKET_SLOTS.length; i++) {
+        ui.setRawSlot(SOCKET_SLOTS[i], {
+            x: socketPositions[i].x,
+            y: socketPositions[i].y,
+            width: 18,
+            height: 18,
+        });
+    }
     let selectedIndex = chooseInitialIndex(player);
     let syncingRawSlots = false;
     let loadedEquipTypeId;
@@ -184,7 +200,7 @@ export function openGemDemo(player) {
             for (let i = 0; i < 4; i++) {
                 const gemId = gems[i];
                 const stack = gemId ? new ItemStack(gemId, 1) : undefined;
-                ui.container.setItem(SOCKET_SLOTS[i], stack);
+                ui.setRawItem(SOCKET_SLOTS[i], stack);
             }
         }
         finally {
@@ -194,11 +210,7 @@ export function openGemDemo(player) {
     const fillUnusedSlotsWithMarker = () => {
         syncingRawSlots = true;
         try {
-            for (let slot = 0; slot < NON_SOCKET_SLOT_COUNT; slot++) {
-                if (!ui.getElement(slot)) {
-                    ui.hideElement(slot);
-                }
-            }
+            ui.fillUnusedSlots();
         }
         finally {
             syncingRawSlots = false;
@@ -347,14 +359,26 @@ export function openGemDemo(player) {
             if (afterItem &&
                 afterItem.nameTag !== JUCF_HIDDEN_MARKER &&
                 !hasJucfHeader(afterItem.nameTag)) {
+                const misplacedSlot = event.slot;
                 returnItemToPlayer(p, afterItem.clone());
                 syncingRawSlots = true;
                 try {
-                    ui.hideElement(event.slot);
+                    ui.hideElement(misplacedSlot);
                 }
                 finally {
                     syncingRawSlots = false;
                 }
+                system.run(() => {
+                    if (ui.isOpen() && !ui.isRawSlot(misplacedSlot)) {
+                        syncingRawSlots = true;
+                        try {
+                            ui.hideElement(misplacedSlot);
+                        }
+                        finally {
+                            syncingRawSlots = false;
+                        }
+                    }
+                });
             }
             return;
         }
@@ -369,6 +393,11 @@ export function openGemDemo(player) {
             }
             loadRawSocketsForSelected();
             renderCarousel();
+            system.run(() => {
+                if (ui.isOpen()) {
+                    syncRawSocketsFromState(loadedGems);
+                }
+            });
             if (p.isValid) {
                 p.sendMessage("§c[gem] 装備が未装着または変更されたため、宝石を返却しました。");
             }
@@ -376,8 +405,31 @@ export function openGemDemo(player) {
         }
         // 対応外のアイテムが投入された場合
         if (afterItem && !isAllowedGem(afterItem.typeId)) {
+            const beforeItem = event.beforeItemStack;
+            const beforeTypeId = beforeItem?.typeId;
+            const beforeAmount = beforeItem?.amount ?? 0;
             returnItemToPlayer(p, afterItem.clone());
             syncRawSocketsFromState(loadedGems);
+            system.run(() => {
+                if (beforeTypeId && beforeAmount > 0 && p.isValid) {
+                    const cursor = p.getComponent("minecraft:cursor_inventory");
+                    const cursorItem = cursor?.item;
+                    if (cursor && cursorItem && cursorItem.typeId === beforeTypeId) {
+                        const remaining = cursorItem.amount - beforeAmount;
+                        const leftover = remaining > 0 ? cursorItem.clone() : undefined;
+                        if (leftover) {
+                            leftover.amount = remaining;
+                        }
+                        cursor.clear();
+                        if (leftover) {
+                            returnItemToPlayer(p, leftover, false);
+                        }
+                    }
+                }
+                if (ui.isOpen()) {
+                    syncRawSocketsFromState(loadedGems);
+                }
+            });
             if (p.isValid) {
                 p.sendMessage("§c[gem] 装着できるのはダイヤ・エメラルド・アメジスト・クォーツ・ネザースターのみです。");
             }

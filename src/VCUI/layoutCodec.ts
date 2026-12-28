@@ -112,6 +112,8 @@ export interface JucfSlotLayout {
   hideHover?: boolean;
   /** `true` でクリック判定を無効化。 */
   disableClick?: boolean;
+  /** `true` でバニラ同様の素のアイテムスロットとして扱う（flag `"r"`）。 */
+  rawSlot?: boolean;
   /** 付属サブ画像（最大 2 件）。 */
   subImages?: JucfSubImage[];
 }
@@ -136,6 +138,8 @@ export interface DecodedJucfHeader {
   hideHover: boolean;
   /** クリック無効フラグ。 */
   disableClick: boolean;
+  /** 素のアイテムスロットフラグ（flag `"r"`）。 */
+  rawSlot: boolean;
   /** 要素幅（px）。 */
   width: number;
   /** 要素高さ（px）。 */
@@ -466,6 +470,20 @@ export function encodeJucfItemPayload(
   const offX = layout.x - gridCol;
   const offY = layout.y - gridRow;
 
+  if (layout.rawSlot === true) {
+    const nameTag =
+      `${JUCF_HEADER_MARKER}` +
+      `anr` +
+      `${formatSize4(width)}` +
+      `${formatSize4(height)}` +
+      `${formatSigned4(offX)}` +
+      `${formatSigned4(offY)}` +
+      `${EMPTY_SUB_IMAGE}${EMPTY_SUB_IMAGE}` +
+      `${formatUint3(0)}` +
+      `${formatUint3(0)}`;
+    return { nameTag, lore: [] };
+  }
+
   const customTexturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
   const rawLabel = layout.labelText ?? (layout.mode === "text" ? displayName : "");
   const rawHover =
@@ -545,7 +563,7 @@ export function encodeJucfItemPayload(
  * [0..1]   "vc"     (2B: 有効マーカー)
  * [2]      mask     (1B: "a".."h" = bit0:item / bit1:image / bit2:text)
  * [3]      style    (1B: "d" 標準枠 / "n" 枠なし / "g" 金枠 / "a" 緑枠 / "x" 暗枠+くすみ)
- * [4]      flags    (1B: "h" クリック可+ホバー / "n" クリック可+ホバーなし / "k" クリック不可+ホバー / "x" クリック不可+ホバーなし)
+ * [4]      flags    (1B: "h" クリック可+ホバー / "n" クリック可+ホバーなし / "k" クリック不可+ホバー / "x" クリック不可+ホバーなし / "r" 素のアイテムスロット)
  * [5..8]   sizeX    (4B: 幅)
  * [9..12]  sizeY    (4B: 高さ)
  * [13..16] offX     (4B: X座標・セル補正済)
@@ -568,6 +586,20 @@ export function encodeJucfItemName(
   const gridRow = Math.floor(slotIndex / 9);
   const offX = layout.x - gridCol;
   const offY = layout.y - gridRow;
+
+  if (layout.rawSlot === true) {
+    return (
+      `${JUCF_HEADER_MARKER}` +
+      `anr` +
+      `${formatSize4(width)}` +
+      `${formatSize4(height)}` +
+      `${formatSigned4(offX)}` +
+      `${formatSigned4(offY)}` +
+      `${EMPTY_SUB_IMAGE}${EMPTY_SUB_IMAGE}` +
+      `${formatUint3(0)}` +
+      `${formatUint3(0)}`
+    );
+  }
 
   const customTexturePath = layout.texturePath ?? (layout.mode === "image" ? displayName : "");
   const rawLabel = layout.labelText ?? (layout.mode === "text" ? displayName : "");
@@ -684,7 +716,11 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
   if (
     maskIndex < 0 ||
     !frameStyle ||
-    (flagChar !== "h" && flagChar !== "n" && flagChar !== "k" && flagChar !== "x")
+    (flagChar !== "h" &&
+      flagChar !== "n" &&
+      flagChar !== "k" &&
+      flagChar !== "x" &&
+      flagChar !== "r")
   ) {
     return undefined;
   }
@@ -731,6 +767,7 @@ export function decodeJucfHeader(text?: string): DecodedJucfHeader | undefined {
     hideFrame: frameStyle === "none",
     hideHover: flagChar === "n" || flagChar === "x",
     disableClick: flagChar === "k" || flagChar === "x",
+    rawSlot: flagChar === "r",
     width,
     height,
     offsetX,

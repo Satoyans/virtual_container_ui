@@ -127,8 +127,8 @@
         "value": [
           { "VCUI_overlay@VCUI.debug_banner_bound": { "ignored": true } },
           { "VCUI_legacy_root@VCUI.legacy_vc_root": { "ignored": true } },
-          { "VCUI_custom_pan_root@VCUI.custom_pan_vc_root": {} },
-          { "VCUI_custom_skill_root@VCUI.custom_skill_vc_root": {} },
+          { "VCUI_custom_pan_root@VCUI.custom_pan_vc_root": { "ignored": true } },
+          { "VCUI_custom_skill_root@VCUI.custom_skill_vc_root": { "ignored": true } },
           { "VCUI_custom_root@VCUI.custom_vc_root": {} }
         ]
       },

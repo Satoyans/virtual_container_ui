@@ -34,6 +34,7 @@ export type {
   JucfLabelOptions,
   JucfPanOrigin,
   JucfPreset,
+  JucfRawSlotOptions,
   JucfSubImage,
   JucfTextAlign,
   JucfZoomOptions,

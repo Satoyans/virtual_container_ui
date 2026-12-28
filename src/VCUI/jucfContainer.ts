@@ -216,6 +216,20 @@ export interface JucfBackgroundOptions
   texturePath: string;
 }
 
+/** 素のアイテムスロット配置オプション。 */
+export interface JucfRawSlotOptions {
+  /** キャンバス基準の左上 X 座標（px）。 */
+  x: number;
+  /** キャンバス基準の左上 Y 座標（px）。 */
+  y: number;
+  /** スロット幅（px）。省略時は `18`。 */
+  width?: number;
+  /** スロット高さ（px）。省略時は `18`。 */
+  height?: number;
+  /** 初期表示するアイテム。 */
+  item?: ItemStack;
+}
+
 /** `JucfContainer` の生成オプション。 */
 export interface JucfContainerOptions {
   /** 内部コンテナのスロット数（`1..54`）。`custom` 系は既定 `54`。 */
@@ -238,6 +252,8 @@ export interface JucfContainerOptions {
    * 再オープン時に退避先スロット（53, 52 等）へ前回の姿が残るのを防ぐために使用する。
    */
   clearUnusedSlotsOnOpen?: boolean;
+  /** 初回 `open()` 時に素スロットの仮ヘッダをキャッシュへ定着させる待機 tick 数（既定 `20`（約 1 秒））。 */
+  rawSlotBakeTicks?: number;
   /** 管理外スロット（素のアイテムスロット等）が変化した際のコールバック。 */
   onRawSlotChange?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
   /** プレイヤーがコンテナを閉じた際のコールバック。 */
@@ -412,18 +428,66 @@ function purgeJucfItemsFromPlayer(player: Player): void {
   }
 }
 
-/**
- * プレイヤーのインベントリへアイテムを返却する（満杯時は足元へドロップする）。
- */
-export function returnItemToPlayer(player: Player, item: ItemStack): void {
+function dropItemAtPlayer(player: Player, item: ItemStack): void {
+  const loc = player.location;
+  player.dimension.spawnItem(item, { x: loc.x, y: loc.y + 0.5, z: loc.z });
+}
+
+function deliverItemToPlayer(player: Player, item: ItemStack): void {
   if (!player.isValid) {
     return;
   }
   const inv = player.getComponent("minecraft:inventory")?.container;
-  const leftover = inv ? inv.addItem(item) : item;
-  if (leftover) {
-    player.dimension.spawnItem(leftover, player.location);
+  if (!inv) {
+    dropItemAtPlayer(player, item);
+    return;
   }
+
+  let remaining = item.amount;
+  try {
+    if (item.maxAmount > 1) {
+      for (let i = 0; i < inv.size && remaining > 0; i++) {
+        const existing = inv.getItem(i);
+        if (existing && existing.amount < existing.maxAmount && existing.isStackableWith(item)) {
+          const add = Math.min(remaining, existing.maxAmount - existing.amount);
+          existing.amount += add;
+          inv.setItem(i, existing);
+          remaining -= add;
+        }
+      }
+    }
+
+    for (let i = 0; i < inv.size && remaining > 0; i++) {
+      if (inv.getItem(i) === undefined) {
+        const stackToPlace = item.clone();
+        const put = Math.min(stackToPlace.maxAmount, remaining);
+        stackToPlace.amount = put;
+        inv.setItem(i, stackToPlace);
+        remaining -= put;
+      }
+    }
+  } catch {
+    // 途中まで配置できなかった残余は足元ドロップへフォールバックする
+  }
+
+  if (remaining > 0) {
+    const dropStack = item.clone();
+    dropStack.amount = remaining;
+    dropItemAtPlayer(player, dropStack);
+  }
+}
+
+/**
+ * プレイヤーのインベントリへアイテムを返却する（満杯時は足元へドロップする）。
+ * `defer = true`（既定）のとき次 tick に返却し、コンテナ移動トランザクション中の上書き消滅を防ぐ。
+ */
+export function returnItemToPlayer(player: Player, item: ItemStack, defer = true): void {
+  const cloned = item.clone();
+  if (defer) {
+    system.run(() => deliverItemToPlayer(player, cloned));
+    return;
+  }
+  deliverItemToPlayer(player, cloned);
 }
 
 /**
@@ -444,6 +508,9 @@ export function registerJucfContainerEvents(): void {
 
     const logicalSlot = ui.getLogicalSlot(event.slot);
     if (logicalSlot === undefined) {
+      if (event.itemStack && isManagedJucfItemName(event.itemStack.nameTag)) {
+        return;
+      }
       ui.handleRawSlotChange(event);
       return;
     }
@@ -522,6 +589,9 @@ export class JucfContainer {
   private readonly preset: JucfPreset;
   private readonly canvasSlotLimit: number;
   private readonly elements = new Map<number, JucfElementOptions>();
+  private readonly rawSlots = new Map<number, JucfRawSlotOptions>();
+  private readonly pendingRawRestore = new Map<number, ItemStack | undefined>();
+  private rawInitEpoch = 0;
   private readonly logicalToPhysical = new Map<number, number>();
   private readonly physicalToLogical = new Map<number, number>();
   private relocateCursor: number;
@@ -529,6 +599,7 @@ export class JucfContainer {
   private readonly zoomConfig?: ResolvedZoomConfig;
   private zoomIndex = 0;
   private readonly clearUnusedSlotsOnOpen: boolean;
+  private readonly rawSlotBakeTicks: number;
   private rawSlotChangeHandler?: (event: VirtualContainerItemChangeAfterEvent, ui: JucfContainer) => void;
   private closeHandler?: (player: Player, ui: JucfContainer) => void;
 
@@ -541,6 +612,7 @@ export class JucfContainer {
     this.zoomConfig = resolveZoomConfig(options.zoom, preset);
     this.zoomIndex = this.zoomConfig?.defaultIndex ?? 0;
     this.clearUnusedSlotsOnOpen = options.clearUnusedSlotsOnOpen ?? true;
+    this.rawSlotBakeTicks = Math.max(1, Math.trunc(options.rawSlotBakeTicks ?? 20));
     this.rawSlotChangeHandler = options.onRawSlotChange;
     this.closeHandler = options.onClose;
 
@@ -616,10 +688,31 @@ export class JucfContainer {
       return;
     }
     for (let p = 0; p < this.canvasSlotLimit; p++) {
-      if (!this.physicalToLogical.has(p) && this.container.getItem(p) === undefined) {
+      if (
+        !this.physicalToLogical.has(p) &&
+        !this.rawSlots.has(p) &&
+        this.container.getItem(p) === undefined
+      ) {
         this.writeHiddenMarker(p);
       }
     }
+  }
+
+  private buildRawSlotMarkerItem(slot: number, opts: JucfRawSlotOptions): ItemStack {
+    const marker = new ItemStack("minecraft:paper", 1);
+    const payload = encodeJucfItemPayload(
+      "",
+      {
+        x: opts.x,
+        y: opts.y,
+        width: opts.width ?? DEFAULT_SLOT_WIDTH,
+        height: opts.height ?? DEFAULT_SLOT_HEIGHT,
+        rawSlot: true,
+      },
+      slot
+    );
+    marker.nameTag = payload.nameTag;
+    return marker;
   }
 
   private writeElementToPhysical(
@@ -639,7 +732,11 @@ export class JucfContainer {
     }
     for (let i = 0; i < this.canvasSlotLimit; i++) {
       const cand = (this.relocateCursor - i + this.canvasSlotLimit) % this.canvasSlotLimit;
-      if (cand !== excludePhysical && !this.physicalToLogical.has(cand)) {
+      if (
+        cand !== excludePhysical &&
+        !this.physicalToLogical.has(cand) &&
+        !this.rawSlots.has(cand)
+      ) {
         this.relocateCursor = (cand - 1 + this.canvasSlotLimit) % this.canvasSlotLimit;
         return cand;
       }
@@ -851,6 +948,10 @@ export class JucfContainer {
   public setElement(slot: number, element: JucfElementOptions): this {
     if (slot < 0 || slot >= this.size) {
       return this;
+    }
+    if (this.rawSlots.has(slot)) {
+      this.rawSlots.delete(slot);
+      this.pendingRawRestore.delete(slot);
     }
     let physicalSlot = this.logicalToPhysical.get(slot);
     if (physicalSlot === undefined) {
@@ -1138,16 +1239,88 @@ export class JucfContainer {
   public fillUnusedSlots(upToSlot = this.canvasSlotLimit): this {
     const limit = Math.max(0, Math.min(this.size, Math.trunc(upToSlot)));
     for (let slot = 0; slot < limit; slot++) {
-      if (!this.elements.has(slot)) {
+      if (!this.elements.has(slot) && !this.rawSlots.has(slot)) {
         this.hideElement(slot);
       }
     }
     return this;
   }
 
+  /**
+   * 任意座標にバニラ同様の素のアイテムスロットを配置する。
+   * 画面オープン時に `vc` ヘッダ（flag `"r"`）を一時的に書き込んでキャッシュへ記憶させ、
+   * 直後に本来のアイテム（または空）へ差し替える。
+   */
+  public setRawSlot(slot: number, options: JucfRawSlotOptions): this {
+    if (slot < 0 || slot >= this.size) {
+      return this;
+    }
+    if (this.elements.has(slot)) {
+      this.elements.delete(slot);
+      const prevPhys = this.logicalToPhysical.get(slot);
+      if (prevPhys !== undefined) {
+        this.physicalToLogical.delete(prevPhys);
+        if (prevPhys !== slot) {
+          this.writeHiddenMarker(prevPhys);
+        }
+      }
+      this.logicalToPhysical.delete(slot);
+    }
+    const occupant = this.physicalToLogical.get(slot);
+    if (occupant !== undefined && occupant !== slot) {
+      if (!this.relocateLogicalSlot(occupant)) {
+        this.elements.delete(occupant);
+        this.logicalToPhysical.delete(occupant);
+      }
+      this.physicalToLogical.delete(slot);
+    }
+    this.clearTouchSelectionForSlot(slot);
+
+    const stored: JucfRawSlotOptions = { ...options };
+    this.rawSlots.set(slot, stored);
+
+    if (this.isOpen()) {
+      const epoch = ++this.rawInitEpoch;
+      this.pendingRawRestore.set(slot, stored.item);
+      this.container.setItem(slot, this.buildRawSlotMarkerItem(slot, stored));
+      system.runTimeout(() => {
+        if (this.rawInitEpoch !== epoch) {
+          return;
+        }
+        for (const [pendingSlot, restoredItem] of this.pendingRawRestore.entries()) {
+          this.container.setItem(pendingSlot, restoredItem);
+        }
+        this.pendingRawRestore.clear();
+      }, Math.min(this.rawSlotBakeTicks, 4));
+    } else {
+      this.container.setItem(slot, stored.item);
+    }
+    return this;
+  }
+
+  /** 指定した素のアイテムスロット設定を解除して非表示化する。 */
+  public removeRawSlot(slot: number): this {
+    if (slot < 0 || slot >= this.size) {
+      return this;
+    }
+    this.rawSlots.delete(slot);
+    this.pendingRawRestore.delete(slot);
+    this.hideElement(slot);
+    return this;
+  }
+
+  /** 指定スロットが `setRawSlot` により素スロットとして管理されているか返す。 */
+  public isRawSlot(slot: number): boolean {
+    return this.rawSlots.has(slot);
+  }
+
   /** 素のコンテナスロットへアイテムを直接設定する。 */
   public setRawItem(slot: number, item?: ItemStack): this {
     if (slot < 0 || slot >= this.size) {
+      return this;
+    }
+    if (this.pendingRawRestore.has(slot)) {
+      this.pendingRawRestore.set(slot, item);
       return this;
     }
     this.container.setItem(slot, item);
@@ -1159,12 +1332,26 @@ export class JucfContainer {
     if (slot < 0 || slot >= this.size) {
       return undefined;
     }
+    if (this.pendingRawRestore.has(slot)) {
+      return this.pendingRawRestore.get(slot);
+    }
     return this.container.getItem(slot);
   }
 
   /** プレイヤーにこのコンテナ画面を開く（未登録時はグローバルイベントを自動登録する）。 */
   public open(player: Player): void {
     registerJucfContainerEvents();
+    let rawEpoch: number | undefined;
+    if (this.rawSlots.size > 0) {
+      rawEpoch = ++this.rawInitEpoch;
+      this.pendingRawRestore.clear();
+      for (const [slot, opts] of this.rawSlots.entries()) {
+        const current = this.container.getItem(slot);
+        const saved = current && !isManagedJucfItemName(current.nameTag) ? current : undefined;
+        this.pendingRawRestore.set(slot, saved);
+        this.container.setItem(slot, this.buildRawSlotMarkerItem(slot, opts));
+      }
+    }
     if (this.clearUnusedSlotsOnOpen) {
       this.clearUnusedCanvasPhysicalSlots();
     }
@@ -1172,6 +1359,12 @@ export class JucfContainer {
     try {
       this.container.open(player);
     } catch (error) {
+      if (rawEpoch !== undefined && this.rawInitEpoch === rawEpoch) {
+        for (const [slot, item] of this.pendingRawRestore.entries()) {
+          this.container.setItem(slot, item);
+        }
+        this.pendingRawRestore.clear();
+      }
       if (this.container.getViewers().length === 0) {
         activeContainers.delete(this.container);
       }
@@ -1185,6 +1378,19 @@ export class JucfContainer {
       if (player.isValid) {
         player.sendMessage(`§c[VCUI] コンテナを開けませんでした: ${reason}`);
       }
+      return;
+    }
+    if (rawEpoch !== undefined) {
+      const expectedEpoch = rawEpoch;
+      system.runTimeout(() => {
+        if (this.rawInitEpoch !== expectedEpoch) {
+          return;
+        }
+        for (const [slot, item] of this.pendingRawRestore.entries()) {
+          this.container.setItem(slot, item);
+        }
+        this.pendingRawRestore.clear();
+      }, this.rawSlotBakeTicks);
     }
   }
 
