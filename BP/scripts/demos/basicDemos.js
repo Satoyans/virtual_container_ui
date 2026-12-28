@@ -611,7 +611,7 @@ export function openCustomDemo(player) {
         hideFrame: true,
         disableClick: true,
         hideHover: true,
-        labelText: "§bCustom 自前フォーム",
+        labelText: "§bカスタムフォーム",
     });
     ui.setTextElement(6, {
         x: 278,
