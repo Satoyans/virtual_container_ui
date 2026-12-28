@@ -1,9 +1,9 @@
 {
-  "$vcui_raw_slot_row0": true,
-  "$vcui_raw_slot_row1": true,
-  "$vcui_raw_slot_row2": true,
-  "$vcui_raw_slot_row3": true,
-  "$vcui_raw_slot_row4": true,
-  "$vcui_raw_slot_45_49": true,
+  "$vcui_raw_slot_row0": false,
+  "$vcui_raw_slot_row1": false,
+  "$vcui_raw_slot_row2": false,
+  "$vcui_raw_slot_row3": false,
+  "$vcui_raw_slot_row4": false,
+  "$vcui_raw_slot_45_49": false,
   "$vcui_raw_slot_50_53": true
 }
