@@ -1,63 +1,65 @@
-# Virtual Container UI (`virtual_container_ui`)
+# Virtual Container UI (VCUI)
 
 <img width="550" height="290" alt="sample_gacha" src="https://github.com/user-attachments/assets/01ecee63-e75a-4d9e-b399-7c3878538313" />
 
-Minecraft Bedrock Edition **1.26.70** の `VirtualContainer` と JSON UI を組み合わせ、**画面を閉じずにリアルタイム更新できる自由配置 UI** を構築するためのライブラリ兼サンプルです。
+Minecraft Bedrock Edition **1.26.70** の `VirtualContainer` と JSON UI を組み合わせ、**JSON UI を変更することなく Script API 側だけで自由配置 UI を構築できる**ライブラリ兼サンプルです。画面を閉じずにリアルタイムで表示を更新できます。
 
 ## 主な特徴
 
-- **任意の座標・サイズの UI 配置**
-- 背景テクスチャ・アイテムレンダラー・テキスト・ホバーテキスト・クリック判定を独立して制御
-- **プレイヤーインベントリ・コンテナのアイテムスロットを表示可能**
-- **2D パン移動＆ズーム**（`pan` / `skill` プリセット）
-- **スマホ（タッチ）操作対応**
+- **JSON UI の編集不要でスクリプトから UI を作成可能**：VCUI を導入しておけば、JSON UI を書き換えることなく Script API のコードだけで新しい画面を作成・更新可能
+- **画面を閉じずにリアルタイム更新**：座標・サイズ・画像・テキスト・アイテムを動的に変更でき、アニメーションや進捗バーも表現可能
+- **任意の座標・サイズでパーツを独立制御**：背景テクスチャ・アイテム（エンチャントや染色付き `ItemStack` 対応）・テキスト（左／中央／右揃え）・ホバーテキスト・クリック判定を自由に組み合わせ可能
+- **プレイヤーインベントリ・素のスロットを併用可能**：アイテムの出し入れを伴う画面も作成可能
+- **スマホ（タッチ）操作対応**：要素ごとに、タップ時にホバーテキスト（説明）の表示を優先するか、クリック処理をそのまま実行するかを選択可能
 
 ## 動作環境
 
-- Minecraft Bedrock Edition `1.26.70`
-- `@minecraft/server` `2.13.0-beta`（ベータ API）
+- Minecraft Bedrock Edition `1.26.70`（ワールド設定で **ベータ API** を有効化）
+- `@minecraft/server` `2.13.0-beta`
+- `@minecraft/server-ui` `2.0.0`（サンプル `/vcui:spellbook` の入力フォーム連携のみで使用。コアライブラリ `src/VCUI/` 本体は `@minecraft/server` のみで動作）
 - Node.js / npm
 - TypeScript `^5.8.0`
 
-## セットアップ・ビルド・デプロイ
+## クイックスタート
+
+VCUI は **このリポジトリをそのまま開発環境として使う方法** と、**自分の既存アドオンへ組み込む方法** の 2 通りで利用できます。
+
+### 1. このリポジトリでサンプルを試す・UI を作成する方法
+
+まずはサンプル UI を試したい場合や、このリポジトリをベースにそのまま自分の UI を開発したい場合は、以下の手順でビルドして Minecraft へ反映します。
 
 ```bash
 npm install
-npm run build
-npm run deploy
+npm run build:deploy
 ```
 
-- `npm run build`：`src/**/*.ts` をコンパイルし、`BP/scripts/` へ出力します。
-- `npm run deploy`：`BP/` と `RP/` を Minecraft Bedrock の開発用パックフォルダへコピーします。
-  - Windows 環境では `APPDATA`（未設定時はホームディレクトリ配下）から `com.mojang` フォルダを自動解決します。
-  - 別環境やカスタム保存先へ配置する場合は環境変数 `MC_COM_MOJANG` を指定してください。
+- `npm run build:deploy`：`src/**/*.ts` をコンパイルして `BP/scripts/` へ出力し、`BP/` と `RP/` を Minecraft Bedrock の開発用パックフォルダへコピーします（個別に実行したい場合は `npm run build` / `npm run deploy` も利用できます）。
+- Windows 環境では `APPDATA`（未設定時はホームディレクトリ配下）から `com.mojang` フォルダを自動解決します。別の保存先へ配置する場合は環境変数 `MC_COM_MOJANG` を指定してください。
 
 ```powershell
 # PowerShell の例
 $env:MC_COM_MOJANG = "C:\path\to\com.mojang"
-npm run deploy
+npm run build:deploy
 ```
 
-## サンプルコマンド・プリセット一覧
+デプロイ後、ワールド設定で **「ベータ API」を有効化** し、**Behavior Pack と Resource Pack の両方** を適用してワールドを開いてください。
 
-| コマンド | タイトル接頭辞 | 内容 |
-| --- | --- | --- |
-| `/vcui:demo [no ui]` | `VCUI:custom` | 背景・枠色・サイズ切替・アニメーション・素のコンテナ比較（`noUI`）デモ |
-| `/vcui:custom` | `VCUI:custom` | 透明キャンバス（`465×262`）の描画デモ |
-| `/vcui:map` | `VCUI:custom:map` | ワールドマップ |
-| `/vcui:gem` | `VCUI:custom:gem` | ジュエリー装着 |
-| `/vcui:gacha` | `VCUI:custom:gacha` | 武器／素材ガチャ |
-| `/vcui:skill [x] [y]` | `VCUI:custom:skill` | 2D パン＋ズーム対応スキルツリー風デモ |
-| `/vcui:pan [x] [y]` | `VCUI:custom:pan` | 2D パン移動（`640×360`）の試作デモ |
+### 2. 自分のアドオンに組み込む方法
 
-## クイックスタート
+すでに作成している自分のアドオンへ VCUI だけを導入したい場合は、以下のファイルをコピーします。
 
-`src/VCUI/index.ts` から `JucfContainer` を読み込むだけでカスタム UI を作成できます。
+1. **Resource Pack**：`RP/ui/` 配下（`_ui_defs.json` / `virtual_container_screen.json` / `virtual_container_ui.json`）を自分の RP へコピーします（既存の `_ui_defs.json` がある場合は `"ui/virtual_container_ui.json"` を追記してください）。
+2. **Behavior Pack**：`src/VCUI/`（または JS へトランスパイル済みの `BP/scripts/VCUI/`）を自分の BP へコピーし、`./VCUI/index` から `JucfContainer` を読み込んで使用します。
+
+### 3. 最小コード例
+
+導入後、スクリプト側から UI を作成してカスタムコマンドで開く最小例です。
 
 ```ts
 import { CommandPermissionLevel, CustomCommandStatus, Player, system } from "@minecraft/server";
 import { JucfContainer } from "./VCUI/index";
 
+// ボタンを 1 つ配置したシンプルな UI を作成し、プレイヤーへ表示する関数
 function openSimpleMenu(player: Player): void {
   const ui = new JucfContainer({ preset: "custom" });
 
@@ -74,13 +76,13 @@ function openSimpleMenu(player: Player): void {
   }).open(player);
 }
 
+// /vcui:hello コマンドを登録し、実行したプレイヤーへ上の UI を開く処理
 system.beforeEvents.startup.subscribe((event) => {
   event.customCommandRegistry.registerCommand(
     {
       name: "vcui:hello",
       description: "シンプルなカスタム UI を開きます",
       permissionLevel: CommandPermissionLevel.Any,
-      cheatsRequired: false,
     },
     (origin) => {
       const entity = origin.sourceEntity;
@@ -102,56 +104,22 @@ system.beforeEvents.startup.subscribe((event) => {
 
 背景・枠色・サイズ切替やアニメーションを含む応用例は [src/demos/showcaseDemo.ts](src/demos/showcaseDemo.ts)（`/vcui:demo`）を参照してください。
 
-## 主要 API（`JucfContainer`）
+## サンプルコマンド一覧
 
-| メソッド | 用途 |
-| --- | --- |
-| `setBackground(slot, options)` | クリック不可・ホバー無しの背景画像を配置 |
-| `setLabel(slot, options)` | クリック不可のテキスト見出し／ラベルを配置 |
-| `setButton(slot, options)` | クリック可能なボタンを配置（既定で `touchSingleTap: true`） |
-| `setElement(slot, options)` | アイテム・背景・テキスト・枠を自由に組み合わせた要素を配置（`itemStack` クローン対応） |
-| `setImageElement(slot, options)` | 任意テクスチャ画像を配置（ホバーやクリックも付与可能） |
-| `setTextElement(slot, options)` | アイテム非表示のテキスト要素を配置 |
-| `setHitboxElement(slot, options)` | 枠なし・透明なクリック領域を配置 |
-| `updateElement(slot, patch)` | 要素を部分更新して再描画 |
-| `moveElement(slot, x, y)` / `resizeElement(slot, w, h)` | 座標・サイズを変更（既定で空きスロット退避を行いツールチップ残留を回避） |
-| `hideElement(slot)` / `hideRange(from, to)` | 要素を非表示化 |
-| `fillUnusedSlots(upToSlot?)` | 未使用スロットを非表示要素で埋める（Shift+クリック対策） |
-| `setRawItem(slot, item)` / `getRawItem(slot)` | 素のアイテムスロットを直接読み書き |
-| `open(player)` / `close(player?)` / `isOpen()` / `getViewers()` | 画面の開閉と閲覧状態取得 |
+| コマンド | プリセット | 内容 |
+| --- | --- | --- |
+| `/vcui:demo [no ui]` | `custom` | 背景・枠色・サイズ切替・アニメーション・素のコンテナ比較（`no ui`）デモ |
+| `/vcui:custom` | `custom` | 透明キャンバス（`465×262`）の描画デモ |
+| `/vcui:map` | `map` | ワールドマップ（ピン選択・テレポート） |
+| `/vcui:gem` | `gem` | 装備への宝石埋め込み（インベントリ・素のスロット併用） |
+| `/vcui:gacha` | `gacha` | 色付きシュルカー演出付きの武器／素材ガチャ |
+| `/vcui:spellbook` | `custom` | Ars Nouveau 風スペルブック（`ModalFormData` による検索・名前入力連携） |
+| `/vcui:quest` | `custom` | RPG ギルド風クエストボード（進捗バー・討伐／納品イベント連動） |
+| `/vcui:loading [seconds]` | `custom` | 村人とゾンビの追いかけアニメーション付きローディング画面 |
+| `/vcui:skill [x] [y]` | `skill` | 2D パン＋ズーム対応スキルツリー風デモ |
+| `/vcui:pan [x] [y]` | `pan` | 2D パン移動（`640×360`）の試作デモ |
 
-詳細な型定義・オプション説明は [src/VCUI/jucfContainer.ts](src/VCUI/jucfContainer.ts) および [src/VCUI/layoutCodec.ts](src/VCUI/layoutCodec.ts) の JSDoc コメントを参照してください。
+## リファレンス・補足
 
-## 設計メモ・運用上の注意点
-
-- **UIのサイズ**：基準サイズは `465×262` です。スマートフォン画面で上下が見切れないようにする場合は **`y = 24..238`** の範囲に主要 UI を収めると安定します。
-- **描画順（Z 順）**：スロット番号が大きいほど前面に描画されます。背景・枠は若いスロット番号、ボタン・アイテム・マーカーは大きいスロット番号へ配置してください。
-- **タッチ操作（`InputMode.Touch`）**：`touchSingleTap: true` を明示した要素は 1 タップ目で即実行され、未指定の要素は 1 タップ目でホバーテキストが表示され、2回目のタップで実行されます。
-- **LAN マルチプレイ時の RP キャッシュ**：`RP/` 配下（JSON UI やテクスチャ）を変更した際は、`RP/manifest.json` と `BP/manifest.json`（RP 依存バージョン含む）の両方の `version` を上げてください。
-
-## ディレクトリ構成
-
-```text
-.
-├── BP/                         # Behavior Pack（manifest.json / コンパイル済み scripts/）
-├── RP/                         # Resource Pack（manifest.json / ui/ / textures/VCUI/）
-├── scripts/
-│   └── deploy.mjs              # 開発用パック配置スクリプト
-├── src/
-│   ├── main.ts                 # サンプルコマンド登録エントリ
-│   ├── VCUI/                   # コアライブラリ（公開利用時はここを参照）
-│   │   ├── index.ts            # 集約エクスポート
-│   │   ├── jucfContainer.ts    # JucfContainer クラス・イベント管理
-│   │   └── layoutCodec.ts      # 63B ヘッダ v3 エンコーダ / デコーダ
-│   └── demos/                  # 各種サンプル画面
-│       ├── basicDemos.ts       # test / legacy / custom / pan
-│       ├── skillTreeDemo.ts    # skill
-│       ├── mapDemo.ts          # map
-│       ├── gemDemo.ts          # gem
-│       ├── gachaDemo.ts        # gacha
-│       └── showcaseDemo.ts     # demo
-├── docs/                       # 設計・検証ログ（トピック別）
-├── package.json
-├── tsconfig.json
-└── README.md
-```
+- 各メソッドやオプションの詳細は [src/VCUI/jucfContainer.ts](src/VCUI/jucfContainer.ts) および [src/VCUI/layoutCodec.ts](src/VCUI/layoutCodec.ts) の JSDoc コメントを参照してください。
+- 画面サイズ・描画順・タッチ操作・キャッシュ対策などの設計メモは [NOTES.md](NOTES.md) にまとめています。
