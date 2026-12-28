@@ -10,10 +10,10 @@ import { JucfContainer } from "../VCUI/index";
 
 const TEX_BASE = "textures/VCUI/loading";
 const TEX_BG_DARK = `${TEX_BASE}/bg_dark`;
-const TEX_VILLAGER_L = `${TEX_BASE}/villager_l`;
-const TEX_VILLAGER_R = `${TEX_BASE}/villager_r`;
-const TEX_ZOMBIE_L = `${TEX_BASE}/zombie_l`;
-const TEX_ZOMBIE_R = `${TEX_BASE}/zombie_r`;
+const TEX_VILLAGER_STAND = `${TEX_BASE}/villager_stand`;
+const TEX_VILLAGER_STEP = `${TEX_BASE}/villager_step`;
+const TEX_ZOMBIE_STAND = `${TEX_BASE}/zombie_stand`;
+const TEX_ZOMBIE_STEP = `${TEX_BASE}/zombie_step`;
 
 // スロット割り当て（計 14 スロット）
 const SLOT_BG = 0;
@@ -91,24 +91,25 @@ export function openLoadingDemo(player: Player, durationSeconds?: number): void 
   let runStep = 0;
 
   const renderRunners = (): void => {
-    const villagerLeft = runStep % 2 === 0;
-    const zombieLeft = !villagerLeft; // 少し位相をずらして自然な追いかけ感に
+    // 直立（少し高い） <-> 開脚（少し低い）を交互に切り替えて歩行感を出す
+    const villagerStepping = runStep % 2 === 1;
+    const zombieStepping = !villagerStepping; // 村人と半拍ずらして追いかける動きに
     const zombieX = villagerX + ZOMBIE_FOLLOW_GAP;
 
     ui.setBackground(SLOT_VILLAGER, {
       x: villagerX,
-      y: villagerLeft ? RUN_BASE_Y : RUN_BASE_Y - 1,
+      y: villagerStepping ? RUN_BASE_Y + 1 : RUN_BASE_Y,
       width: CHAR_SPRITE_W,
       height: CHAR_SPRITE_H,
-      texturePath: villagerLeft ? TEX_VILLAGER_L : TEX_VILLAGER_R,
+      texturePath: villagerStepping ? TEX_VILLAGER_STEP : TEX_VILLAGER_STAND,
     });
 
     ui.setBackground(SLOT_ZOMBIE, {
       x: zombieX,
-      y: zombieLeft ? RUN_BASE_Y : RUN_BASE_Y - 1,
+      y: zombieStepping ? RUN_BASE_Y + 1 : RUN_BASE_Y,
       width: CHAR_SPRITE_W,
       height: CHAR_SPRITE_H,
-      texturePath: zombieLeft ? TEX_ZOMBIE_L : TEX_ZOMBIE_R,
+      texturePath: zombieStepping ? TEX_ZOMBIE_STEP : TEX_ZOMBIE_STAND,
     });
   };
 

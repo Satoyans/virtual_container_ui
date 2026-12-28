@@ -1,8 +1,9 @@
 /**
  * @file generate_loading_textures.mjs
  * @description
- * ローディング画面用の暗灰単色背景と、村人・ゾンビの白シルエット（各左足前・右足前 = 計4枚）
- * PNG テクスチャを `RP/textures/VCUI/loading/` 配下へ生成する。
+ * ローディング画面用の暗灰単色背景と、Blockbench 実モデル準拠の
+ * 村人・ゾンビ単色白シルエット（各「直立」「開脚」の計 4 枚）PNG を
+ * `RP/textures/VCUI/loading/` 配下へ生成する。
  */
 
 import fs from "node:fs";
@@ -102,16 +103,25 @@ class Canvas {
     }
   }
 
-  /** 太めの斜め線分（足・腕のシルエット描画用） */
-  drawThickLimb(x0, y0, x1, y1, halfW, rgba) {
-    const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)) * 2 + 1;
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const px = x0 + (x1 - x0) * t;
-      const py = y0 + (y1 - y0) * t;
-      for (let dy = -halfW; dy <= halfW; dy++) {
-        for (let dx = -halfW; dx <= halfW; dx++) {
-          this.setPixel(Math.round(px + dx), Math.round(py + dy), rgba);
+  /**
+   * 関節ピボット (pivotX, pivotY) を基準に、幅 w・長さ h のブロック脚を
+   * 角度 angleDeg（正 = 前方/左へ振り出し、負 = 後方/右へ蹴り出し）回転させて塗る。
+   */
+  fillRotatedLeg(pivotX, pivotY, w, h, angleDeg, rgba) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const cos = Math.cos(rad);
+    const sin = Math.sin(rad);
+    const halfW = w / 2;
+
+    for (let py = 0; py < this.height; py++) {
+      for (let px = 0; px < this.width; px++) {
+        const dx = px + 0.5 - pivotX;
+        const dy = py + 0.5 - pivotY;
+        // 逆回転でローカル座標へ戻す（+angleDeg で +y が -x 方向（左）へ傾く）
+        const localX = dx * cos + dy * sin;
+        const localY = -dx * sin + dy * cos;
+        if (localX >= -halfW && localX <= halfW && localY >= 0 && localY <= h) {
+          this.setPixel(px, py, rgba);
         }
       }
     }
@@ -132,6 +142,8 @@ function hex(str, a = 255) {
   ];
 }
 
+const WHITE = hex("#ffffff");
+
 // ============================================================================
 // 1. 暗灰〜黒の単色背景 (8 x 8)
 // ============================================================================
@@ -143,99 +155,89 @@ function generateDarkBg() {
 }
 
 // ============================================================================
-// 2. 村人シルエット (24 x 32, 左向き: 左足前 / 右足前)
-//    特徴: 縦長の頭・突き出た大きな鼻・胸前で組んだ腕
+// 2. 村人シルエット (24 x 32, 左向き, 単色白)
+//    Blockbench 真横モデル準拠:
+//    - 縦長の頭 (8x10) + 突き出た鼻 (2x4)
+//    - 45度斜めに突き出た組んだ腕の三角シルエット
+//    - スリムな長いローブ (幅6) + 下から覗く脚（直立 / 開脚）
 // ============================================================================
 
-function generateVillager(fileName, leftLegForward) {
+function generateVillager(fileName, stepping) {
   const c = new Canvas(24, 32);
-  const FRONT = hex("#ffffff");
-  const BACK = hex("#c2c7d1"); // 奥側の手足を少し淡くして左右の歩幅を視認しやすくする
 
-  // --- 奥側の足（右足）を先に描画 ---
-  if (leftLegForward) {
-    // 左足が前 -> 奥の右足は後方（右）へ
-    c.drawThickLimb(13, 22, 18, 30, 1, BACK);
+  // 縦長の頭 (x: 10..17, y: 1..10)
+  c.fillRect(10, 1, 8, 10, WHITE);
+
+  // 鼻 (x: 8..9, y: 7..10)
+  c.fillRect(8, 7, 2, 4, WHITE);
+
+  // 胴体・長いローブ (x: 11..16, y: 11..25)
+  c.fillRect(11, 11, 6, 15, WHITE);
+
+  // 胸前で組んだ斜め三角の腕 (y: 12..19)
+  c.fillRect(10, 12, 1, 8, WHITE);
+  c.fillRect(9, 13, 1, 6, WHITE);
+  c.fillRect(8, 14, 1, 4, WHITE);
+  c.fillRect(7, 15, 1, 2, WHITE);
+
+  // 脚（股関節 y=21 から足底 y=32）
+  if (!stepping) {
+    // 直立（1 本に揃う）
+    c.fillRect(12, 26, 4, 6, WHITE);
   } else {
-    // 右足が前 -> 奥の右足は前方（左）へ
-    c.drawThickLimb(11, 22, 6, 30, 1, BACK);
+    // 開脚（前後にハの字へ大きく振り出す）
+    c.fillRotatedLeg(14, 20.5, 3.6, 11.5, 34, WHITE);
+    c.fillRotatedLeg(14, 20.5, 3.6, 11.5, -34, WHITE);
   }
-
-  // --- 胴体（ローブ） ---
-  c.fillRect(9, 12, 7, 11, FRONT);
-  // 少し前傾した逃げ感のためローブ裾をわずかに後ろへ広げる
-  c.fillRect(15, 18, 2, 5, FRONT);
-
-  // --- 手前側の足（左足） ---
-  if (leftLegForward) {
-    // 左足が前 -> 手前の左足は前方（左）へ
-    c.drawThickLimb(11, 22, 6, 30, 1, FRONT);
-  } else {
-    // 右足が前 -> 手前の左足は後方（右）へ
-    c.drawThickLimb(13, 22, 18, 30, 1, FRONT);
-  }
-
-  // --- 胸の前で組んだ腕（マイクラ村人特有の斜め前に出た袖） ---
-  c.drawThickLimb(11, 14, 7, 17, 1, FRONT);
-  c.fillRect(6, 16, 4, 3, FRONT);
-
-  // --- 縦長の頭（幅 8 x 高さ 11） ---
-  c.fillRect(8, 1, 8, 11, FRONT);
-
-  // --- 村人の大きな鼻（左へ突き出し、下に垂れる） ---
-  c.fillRect(5, 6, 3, 5, FRONT);
-  c.fillRect(6, 11, 2, 1, FRONT);
 
   c.save(fileName);
 }
 
 // ============================================================================
-// 3. ゾンビシルエット (24 x 32, 左向き: 左足前 / 右足前)
-//    特徴: 正方形の頭・両腕を水平に前（左）へ真っすぐ上げたポーズ
+// 3. ゾンビシルエット (24 x 32, 左向き, 単色白)
+//    Blockbench 真横モデル準拠:
+//    - 正方形の頭 (8x8)
+//    - 頭の下端から左へ真っすぐ水平に伸びる太い腕
+//    - 細身の縦長胴体 (幅4) + 脚（直立 / 開脚）
 // ============================================================================
 
-function generateZombie(fileName, leftLegForward) {
+function generateZombie(fileName, stepping) {
   const c = new Canvas(24, 32);
-  const FRONT = hex("#ffffff");
-  const BACK = hex("#c2c7d1");
 
-  // --- 奥側の腕（水平・わずかに上奥にずらして両腕感） ---
-  c.fillRect(1, 11, 11, 3, BACK);
+  // 正方形の頭 (x: 11..18, y: 2..9)
+  c.fillRect(11, 2, 8, 8, WHITE);
 
-  // --- 奥側の足（右足） ---
-  if (leftLegForward) {
-    // 左足が前 -> 奥の右足は後方（右）へ
-    c.drawThickLimb(14, 22, 19, 30, 1, BACK);
+  // 水平に左へ真っすぐ伸ばした腕 (x: 2..16, y: 10..13)
+  c.fillRect(2, 10, 15, 4, WHITE);
+
+  // スリムな胴体 (x: 13..16, y: 10..20)
+  c.fillRect(13, 10, 4, 11, WHITE);
+
+  // 脚（股関節 y=20 から足底 y=32）
+  if (!stepping) {
+    // 直立（胴体と一体の真っすぐな 1 本柱）
+    c.fillRect(13, 20, 4, 12, WHITE);
   } else {
-    // 右足が前 -> 奥の右足は前方（左）へ
-    c.drawThickLimb(12, 22, 7, 30, 1, BACK);
+    // 開脚（前後にハの字へ大きく振り出す）
+    c.fillRotatedLeg(15, 20, 3.8, 12.2, 34, WHITE);
+    c.fillRotatedLeg(15, 20, 3.8, 12.2, -34, WHITE);
   }
-
-  // --- 胴体 ---
-  c.fillRect(10, 12, 7, 11, FRONT);
-
-  // --- 手前側の足（左足） ---
-  if (leftLegForward) {
-    // 左足が前 -> 手前の左足は前方（左）へ
-    c.drawThickLimb(12, 22, 7, 30, 1, FRONT);
-  } else {
-    // 右足が前 -> 手前の左足は後方（右）へ
-    c.drawThickLimb(14, 22, 19, 30, 1, FRONT);
-  }
-
-  // --- 手前側の腕（水平に左へ真っすぐ伸ばす） ---
-  c.fillRect(2, 13, 12, 3, FRONT);
-
-  // --- 正方形の頭（幅 9 x 高さ 9） ---
-  c.fillRect(9, 3, 9, 9, FRONT);
 
   c.save(fileName);
 }
 
 generateDarkBg();
-generateVillager("villager_l.png", true);
-generateVillager("villager_r.png", false);
-generateZombie("zombie_l.png", true);
-generateZombie("zombie_r.png", false);
+generateVillager("villager_stand.png", false);
+generateVillager("villager_step.png", true);
+generateZombie("zombie_stand.png", false);
+generateZombie("zombie_step.png", true);
 
-console.log(`Generated Loading Screen textures in: ${OUT_DIR}`);
+// 旧左右切替テクスチャが残っていれば削除
+for (const oldName of ["villager_l.png", "villager_r.png", "zombie_l.png", "zombie_r.png"]) {
+  const oldPath = path.join(OUT_DIR, oldName);
+  if (fs.existsSync(oldPath)) {
+    fs.unlinkSync(oldPath);
+  }
+}
+
+console.log(`Generated stand/step Loading Screen textures in: ${OUT_DIR}`);
